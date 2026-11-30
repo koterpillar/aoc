@@ -55,5 +55,7 @@ executables:
     ghc-options: -threaded -with-rtsopts=-N
     source-dirs: main
     main: Main.hs
+    c-sources:
+      - main/cbits/z3_compat.c
     dependencies:
       - aoc
