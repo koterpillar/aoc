@@ -13,23 +13,22 @@ import           Utils
 parser :: Parser Text (Grid2 ())
 parser = charGridP
 
-part1 = Set.size . traceShowId . squares True
+part1 = length . squares True
 
-part2 = Set.size . squares False
+part2 = length . squares False
 
-squares aligned m =
-  Set.fromList $ do
+squares aligned m = do
     p1 <- Map.keys m
     p2 <- Map.keys m
     guard $ p2 /= p1
     let d = pointMinus p2 p1
-    when aligned $ guard $ pY d == 0
+    guard $ pX d >= 0 && if aligned then pY d == 0 else pY d < 0
     let d' = pointRotateRight d
     let p3 = pointPlus p1 d'
     guard $ Map.member p3 m
     let p4 = pointPlus p2 d'
     guard $ Map.member p4 m
-    pure $ Set.fromList [p1, p2, p3, p4]
+    pure [p1, p2, p3, p4]
 
 tasks =
   Tasks
