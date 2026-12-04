@@ -44,10 +44,10 @@ part1 = distances 2
 tasks =
   Tasks
     (AOC 2023 11)
-    (CodeBlock 0)
-    parser
-    [ task part1 374
-    , AssertExample "expand 10" 1030 (distances 10)
-    , AssertExample "expand 100" 8410 (distances 100)
-    , taskBlind part2
+    [ run parser part1 [ex scraper 374, part 1]
+    , run parser (distances 10) [ex scraper 1030]
+    , run parser (distances 100) [ex scraper 8410]
+    , run parser part2 [ex_ scraper, part 2]
     ]
+  where
+    scraper = CodeBlock 0

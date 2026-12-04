@@ -90,14 +90,11 @@ part2 = sum . cMem . foldl' applyInstruction2 (CPU undefined mempty)
 tasks =
   Tasks
     (AOC 2020 14)
-    (CodeBlock 0)
-    (linesP &** parseInstruction)
-    [ task part1 165
-    , Assert
-        "amb"
-        [26, 27, 58, 59]
-        (applyMask2
-           (justParse parseBitMask "000000000000000000000000000000X1001X")
-           42)
-    , task part2 208 & taskScraper (CodeBlock 4)
+    [ run parser part1 [ex (CodeBlock 0) 165, part 1]
+    -- amb
+    , run parseBitMask (`applyMask2` 42) [ex exampleMask [26, 27, 58, 59]]
+    , run parser part2 [ex (CodeBlock 4) 208, part 2]
     ]
+  where
+    parser = linesP &** parseInstruction
+    exampleMask = Inline "000000000000000000000000000000X1001X"

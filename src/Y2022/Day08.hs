@@ -19,7 +19,8 @@ visibleDir g d p h =
     Just ph
       | ph <= h -> rest
       | otherwise -> Map.insert p h rest
-      where rest = visibleDir g d (walk d p) (max h ph)
+      where
+        rest = visibleDir g d (walk d p) (max h ph)
 
 visibleInGrid :: Grid -> Grid
 visibleInGrid g =
@@ -67,4 +68,11 @@ scenicScore g p = product $ [go g d (walk d p) | d <- [N, S, E, W]]
 part2 :: Grid -> Int
 part2 g = maximum $ map (scenicScore g) $ Map.keys g
 
-tasks = Tasks (AOC 2022 8) (CodeBlock 0) digitGridP [Task part1 21, Task part2 8]
+tasks =
+  Tasks
+    (AOC 2022 8)
+    [ run digitGridP part1 [ex scraper 21, part 1]
+    , run digitGridP part2 [ex scraper 8, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

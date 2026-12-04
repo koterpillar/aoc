@@ -74,4 +74,11 @@ floorY g =
   let (_, Position2 _ maxY) = boundsG g
    in maxY + 2
 
-tasks = Tasks (AOC 2022 14) (CodeBlock 0) parser [Task part1 24, Task part2 93]
+tasks =
+  Tasks
+    (AOC 2022 14)
+    [ run parser part1 [ex scraper 24, part 1]
+    , run parser part2 [ex scraper 93, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

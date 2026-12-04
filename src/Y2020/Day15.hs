@@ -57,6 +57,9 @@ part1 n input =
 tasks =
   Tasks
     (AOC 2020 15)
-    (Inline "0,3,6")
-    (tsplitP "," &** integerP)
-    [Task (part1 2020) 436, Task (part1 30000000) 175594]
+    [ run parser (part1 2020) [ex example 436, part 1]
+    , run parser (part1 30000000) [ex example 175594, part 2]
+    ]
+  where
+    parser = tsplitP "," &** integerP
+    example = Inline "0,3,6"

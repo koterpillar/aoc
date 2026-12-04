@@ -57,21 +57,20 @@ discountedPerimeter p g = countIf go allDir4
         p' = walk (turnRight d) p
         pB = walk d p'
 
-part :: PerimeterFn -> Grid2 Char -> Int
-part pf = sum . map (price pf) . findAreas
+go :: PerimeterFn -> Grid2 Char -> Int
+go pf = sum . map (price pf) . findAreas
 
 part1 :: Grid2 Char -> Int
-part1 = part perimeter
+part1 = go perimeter
 
 part2 :: Grid2 Char -> Int
-part2 = part discountedPerimeter
+part2 = go discountedPerimeter
 
 tasks =
   Tasks
     (AOC 2024 12)
-    (CodeBlock 3)
-    parser
-    [ task part1 1930 & taskPart 1
-    , task part2 80 & taskScraper (CodeBlock 0)
-    , task part2 1206 & taskPart 2
+    [ run parser part1 [ex scraper 1930, part 1]
+    , run parser part2 [ex (CodeBlock 0) 80, ex scraper 1206, part 2]
     ]
+  where
+    scraper = CodeBlock 3

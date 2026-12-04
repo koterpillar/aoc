@@ -256,13 +256,12 @@ winning' limit m = traceShowF (m, r, ) $ fmap (totalCost m) r
 estimateToGoal :: Machine -> Presses -> Int
 estimateToGoal m p =
   traceShowF ("distance estimate", m, p, )
-    $ minimum
-    $ do
-        (b, button) <- Map.toList $ mButtons m
-        pCoord <- [pX, pY]
-        let amount =
-              (pCoord prize - pCoord (target m p)) `div` pCoord (bStep button)
-        pure $ pressesCost m $ Map.singleton b amount
+    $ minimum $ do
+    (b, button) <- Map.toList $ mButtons m
+    pCoord <- [pX, pY]
+    let amount =
+          (pCoord prize - pCoord (target m p)) `div` pCoord (bStep button)
+    pure $ pressesCost m $ Map.singleton b amount
   where
     prize = mPrize m
 
@@ -306,9 +305,9 @@ testMachine = mkMachine (Position2 10 1) (Position2 1 10) (Position2 p p)
 tasks =
   Tasks
     (AOC 2024 13)
-    (CodeBlock 0)
-    parser
-    [ task part1 480 & taskPart 1
-    , Assert "testMachine win" (Just 4) $ winning Nothing testMachine
-    , taskBlind part2 & taskPart 2
+    [ run parser part1 [ex scraper 480, part 1]
+    , run_ (winning Nothing) [given testMachine (Just 4)]
+    , run parser part2 [ex_ scraper, part 2]
     ]
+  where
+    scraper = CodeBlock 0

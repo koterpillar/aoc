@@ -65,4 +65,11 @@ part2 =
     . traceShowF (\c -> (length (cycleStart c), length (cycleLoop c)))
     . cycleFind rollCycle
 
-tasks = Tasks (AOC 2023 14) (CodeBlock 0) parser [Task part1 136, Task part2 64]
+tasks =
+  Tasks
+    (AOC 2023 14)
+    [ run parser part1 [ex scraper 136, part 1]
+    , run parser part2 [ex scraper 64, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

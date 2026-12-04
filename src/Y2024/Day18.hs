@@ -64,6 +64,8 @@ part2 falls = format $ (falls !!) $ go 0 (length falls)
 tasks =
   Tasks
     (AOC 2024 18)
-    (CodeBlock 0)
-    parser
-    [task part1 22 & taskPart 1, task part2 "6,1" & taskPart 2]
+    [ run parser part1 [ex scraper 22, part 1]
+    , run parser part2 [ex scraper "6,1", part 2]
+    ]
+  where
+    scraper = CodeBlock 0

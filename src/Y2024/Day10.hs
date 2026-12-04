@@ -45,23 +45,28 @@ trailScore te g = Set.size . go Set.empty
             guard $ Map.lookup pos' g == Just (succ v)
             pure $ go visited' pos'
 
-part :: (Grid2 Int -> Position2 -> Int) -> Grid2 Int -> Int
-part trailEval g = sum $ traceShowId $ map (trailEval g) $ trailHeads g
+go :: (Grid2 Int -> Position2 -> Int) -> Grid2 Int -> Int
+go trailEval g = sum $ traceShowId $ map (trailEval g) $ trailHeads g
 
 part1 :: Grid2 Int -> Int
-part1 = part $ trailScore tEnd
+part1 = go $ trailScore tEnd
 
 part2 :: Grid2 Int -> Int
-part2 = part $ trailScore tPath
+part2 = go $ trailScore tPath
 
 tasks =
   Tasks
     (AOC 2024 10)
-    (CodeBlock 4)
-    parser
-    [ task part1 36 & taskPart 1
-    , task part2 3 & taskScraper (CodeBlock 5)
-    , task part2 13 & taskScraper (CodeBlock 7)
-    , task part2 227 & taskScraper (CodeBlock 8)
-    , task part2 81 & taskPart 2
+    [ run parser part1 [ex scraper 36, part 1]
+    , run
+        parser
+        part2
+        [ ex (CodeBlock 5) 3
+        , ex (CodeBlock 7) 13
+        , ex (CodeBlock 8) 227
+        , ex scraper 81
+        , part 2
+        ]
     ]
+  where
+    scraper = CodeBlock 4

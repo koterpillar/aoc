@@ -115,14 +115,14 @@ targetAreaP =
 tasks =
   Tasks
     (AOC 2021 17)
-    (CodeBlock 0)
-    targetAreaP
-    [ Task part1 45
-    , AssertExample
-        "8,1 hits"
-        True
-        (\a ->
-           let v = Position2 8 1
-            in ttrace (displayScene 1 a v) doesHit a v)
-    , Task part2 112
+    [ run targetAreaP part1 [ex scraper 45, part 1]
+    -- 8,1 hits
+    , run
+        targetAreaP
+        (\a -> ttrace (displayScene 1 a v) doesHit a v)
+        [ex scraper True]
+    , run targetAreaP part2 [ex scraper 112, part 2]
     ]
+  where
+    scraper = CodeBlock 0
+    v = Position2 8 1

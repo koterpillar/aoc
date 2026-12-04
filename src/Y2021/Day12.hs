@@ -68,4 +68,11 @@ part1 = solve False
 
 part2 = solve True
 
-tasks = Tasks (AOC 2021 12) (CodeBlock 0) parseCaves [Task part1 10, Task part2 36]
+tasks =
+  Tasks
+    (AOC 2021 12)
+    [ run parseCaves part1 [ex scraper 10, part 1]
+    , run parseCaves part2 [ex scraper 36, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

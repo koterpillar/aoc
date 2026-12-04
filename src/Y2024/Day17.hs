@@ -177,8 +177,6 @@ part2 (r, t) = traceShow t $ traceShow m $ findStartA t m
 tasks =
   Tasks
     (AOC 2024 17)
-    (CodeBlock 0)
-    parser
-    [ task part1 "4,6,3,5,6,3,5,2,1,0" & taskPart 1
-    , task part2 117440 & taskScraper (CodeBlock 1) & taskPart 2
+    [ run parser part1 [ex (CodeBlock 0) "4,6,3,5,6,3,5,2,1,0", part 1]
+    , run parser part2 [ex (CodeBlock 1) 117440, part 2]
     ]

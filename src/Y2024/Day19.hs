@@ -31,6 +31,8 @@ part2 = uncurry $ sum .: mapTowels
 tasks =
   Tasks
     (AOC 2024 19)
-    (CodeBlock 0)
-    parser
-    [task part1 6 & taskPart 1, task part2 16 & taskPart 2]
+    [ run parser part1 [ex scraper 6, part 1]
+    , run parser part2 [ex scraper 16, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

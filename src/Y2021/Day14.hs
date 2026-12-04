@@ -62,17 +62,19 @@ part2 = solve 40
 tasks =
   Tasks
     (AOC 2021 14)
-    (CodeBlock 0)
-    parse
-    [ AssertExample "step" (toPairs "NCNBCHB") (\(p, i) -> step i $ toPairs p)
-    , AssertExample
-        "step"
-        (toPairs "NBBNBNBBCCNBCNCCNBBNBBNBBBNBBNBBCBHCBHHNHCBBCBHCB")
+    [ run parse (\(p, i) -> step i $ toPairs p) [ex scraper (toPairs "NCNBCHB")]
+    , run
+        parse
         (\(p, i) -> iterateNL 4 (step i) $ toPairs p)
-    , Assert
-        "countMap"
-        (mapFromList [('A', 2), ('B', 2)])
-        (countMap $ toPairs "ABAB")
-    , Task part1 1588
-    , Task part2 2188189693529
+        [ ex
+            scraper
+            (toPairs "NBBNBNBBCCNBCNCCNBBNBBNBBBNBBNBBCBHCBHHNHCBBCBHCB")
+        ]
+    , run_
+        (countMap . toPairs)
+        [given "ABAB" (mapFromList [('A', 2), ('B', 2)])]
+    , run parse part1 [ex scraper 1588, part 1]
+    , run parse part2 [ex scraper 2188189693529, part 2]
     ]
+  where
+    scraper = CodeBlock 0

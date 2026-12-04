@@ -90,4 +90,11 @@ part1 = lightAfter 2
 part2 = lightAfter 50
 
 tasks :: Tasks
-tasks = Tasks (AOC 2021 20) (CodeBlock 0) parse [Task part1 35, Task part2 3351]
+tasks =
+  Tasks
+    (AOC 2021 20)
+    [ run parse part1 [ex scraper 35, part 1]
+    , run parse part2 [ex scraper 3351, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

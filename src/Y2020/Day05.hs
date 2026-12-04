@@ -34,6 +34,8 @@ missing = go . sort
 tasks =
   Tasks
     (AOC 2020 5)
-    (Inline "FBFBBFFRLR\nFBFBBFFLRR")
-    parseCodes
-    [Task maximum 357, Task missing 356]
+    [ run parseCodes maximum [ex example 357, part 1]
+    , run parseCodes missing [ex example 356, part 2]
+    ]
+  where
+    example = Inline "FBFBBFFRLR\nFBFBBFFLRR"

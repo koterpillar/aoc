@@ -26,4 +26,11 @@ part1 = sum . map predict
 
 part2 = part1 . map reverse
 
-tasks = Tasks (AOC 2023 9) (CodeBlock 0) parser [Task part1 114, Task part2 2]
+tasks =
+  Tasks
+    (AOC 2023 9)
+    [ run parser part1 [ex scraper 114, part 1]
+    , run parser part2 [ex scraper 2, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

@@ -38,4 +38,11 @@ part2 input = oxygen * co2
     co2 = bitsValue $ byCriteria (fromJust . leastCommon) input
 
 tasks =
-  Tasks (AOC 2021 3) LastCodeBlock (linesP &** bitsP) [Task part1 198, Task part2 230]
+  Tasks
+    (AOC 2021 3)
+    [ run parser part1 [ex scraper 198, part 1]
+    , run parser part2 [ex scraper 230, part 2]
+    ]
+  where
+    parser = linesP &** bitsP
+    scraper = LastCodeBlock

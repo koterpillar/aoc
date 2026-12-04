@@ -160,12 +160,13 @@ testDirac = Quantum.flatMap droll (\a -> Quantum.map (a +) droll)
 tasks =
   Tasks
     (AOC 2021 21)
-    LastCodeBlock
-    parse
-    [ Task part1 739785
-    , Assert "normal counts" (3 ^ 6) $ ctotal testDirac
-    , Task part2 444356092776315
+    [ run parse part1 [ex scraper 739785, part 1]
+    -- normal counts
+    , run_ ctotal [given testDirac (3 ^ 6)]
+    , run parse part2 [ex scraper 444356092776315, part 2]
     ]
+  where
+    scraper = LastCodeBlock
 
 parse :: Parser Text Positions
 parse = linesP &** tsplitP ": " &* ap2P (\_ x -> x) (constP ()) integerP

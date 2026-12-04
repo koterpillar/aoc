@@ -110,9 +110,8 @@ part2 (g, ms) = gps $ foldl' (flip moveRobot) (ttraceF displayGrid $ widen g) ms
 tasks =
   Tasks
     (AOC 2024 15)
-    (CodeBlock 0)
-    parser
-    [ task part1 2028 & taskScraper (CodeBlock 1)
-    , task part1 10092 & taskPart 1
-    , task part2 9021 & taskPart 2
+    [ run parser part1 [ex (CodeBlock 1) 2028, ex scraper 10092, part 1]
+    , run parser part2 [ex scraper 9021, part 2]
     ]
+  where
+    scraper = CodeBlock 0

@@ -112,4 +112,11 @@ part2 g = l1 + l2 + l3
     (l2, st2) = rt st1 p1
     (l3, _) = rt st2 p2
 
-tasks = Tasks (AOC 2022 24) (CodeBlock 6) parser [Task part1 18, Task part2 54]
+tasks =
+  Tasks
+    (AOC 2022 24)
+    [ run parser part1 [ex scraper 18, part 1]
+    , run parser part2 [ex scraper 54, part 2]
+    ]
+  where
+    scraper = CodeBlock 6

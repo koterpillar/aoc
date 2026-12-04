@@ -46,9 +46,7 @@ part1 = error . show
 tasks =
   Tasks
     (AOC ${YEAR} ${DAY})
-    ShowExamples
-    parser
-    [ task part1 () & taskPart 1
+    [ run parser part1 [ex ShowExamples (), part 1]
     ]
 EOF
 

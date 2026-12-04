@@ -39,8 +39,6 @@ part2 = minInstruction . join
 tasks =
   Tasks
     (AOC 2026 4)
-    (CodeBlock 0)
-    parser
-    [ task part1 16 & taskPart 1
-    , task part2 16 & taskScraper (CodeBlock 1) & taskPart 2
+    [ run parser part1 [ex (CodeBlock 0) 16, part 1]
+    , run parser part2 [ex (CodeBlock 1) 16, part 2]
     ]

@@ -91,4 +91,11 @@ solve (Powers [b, a]) = negate $ b / a
 part2 :: Exprs -> Int
 part2 = round . solve . mapLookupE "part2" "root" . convert . fixup
 
-tasks = Tasks (AOC 2022 21) (CodeBlock 0) parser [Task part1 152, Task part2 301]
+tasks =
+  Tasks
+    (AOC 2022 21)
+    [ run parser part1 [ex scraper 152, part 1]
+    , run parser part2 [ex scraper 301, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

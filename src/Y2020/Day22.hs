@@ -50,8 +50,9 @@ move2 (seen, g)
             Right _ -> toP2
         | c1 > c2 -> toP1
         | otherwise -> toP2
-        where toP1 = Right (setInsert g seen, (h1 ++ [c1, c2], h2))
-              toP2 = Right (setInsert g seen, (h1, h2 ++ [c2, c1]))
+        where
+          toP1 = Right (setInsert g seen, (h1 ++ [c1, c2], h2))
+          toP2 = Right (setInsert g seen, (h1, h2 ++ [c2, c1]))
 
 play2 :: Game -> Result2
 play2 game = iterateEither move2 (mempty, game)
@@ -62,6 +63,8 @@ winHand = either id id
 tasks =
   Tasks
     (AOC 2020 22)
-    (CodeBlock 0)
-    gameP
-    [Task (score . play) 306, Task (score . winHand . play2) 291]
+    [ run gameP (score . play) [ex scraper 306, part 1]
+    , run gameP (score . winHand . play2) [ex scraper 291, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

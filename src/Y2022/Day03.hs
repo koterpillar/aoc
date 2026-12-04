@@ -43,4 +43,11 @@ part2 =
            . map (uncurry Set.union))
     . chunksOf 3
 
-tasks = Tasks (AOC 2022 3) (CodeBlock 0) parser [Task part1 157, Task part2 70]
+tasks =
+  Tasks
+    (AOC 2022 3)
+    [ run parser part1 [ex scraper 157, part 1]
+    , run parser part2 [ex scraper 70, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

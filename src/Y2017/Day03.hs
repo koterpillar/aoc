@@ -40,8 +40,6 @@ part2 input = head $ filter (> input) $ map lastValue manhattanSpiral
 tasks =
   Tasks
     (AOC 2017 3)
-    (Inline "")
-    integerP
-    [ task part1 31 & taskScraper (Inline "1024")
-    , task part2 806 & taskScraper (Inline "800")
+    [ run integerP part1 [given 1024 31, part 1]
+    , run integerP part2 [given 800 806, part 2]
     ]

@@ -64,6 +64,8 @@ betterValid passport =
 tasks =
   Tasks
     (AOC 2020 4)
-    (CodeBlock 0)
-    parsePassports
-    [Task (countIf isValid) 2, Task (countIf betterValid) 2]
+    [ run parsePassports (countIf isValid) [ex scraper 2, part 1]
+    , run parsePassports (countIf betterValid) [ex scraper 2, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

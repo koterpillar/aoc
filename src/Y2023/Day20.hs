@@ -221,9 +221,9 @@ parser =
 tasks =
   Tasks
     (AOC 2023 20)
-    (CodeBlock 0)
-    parser
-    [ AssertExample "simple" 32000000 part1
-    , task part1 11687500 & taskScraper (CodeBlock 2) & taskPart 1
-    , taskBlind part2 & taskPart 2
+    [ run
+        parser
+        part1
+        [ex (CodeBlock 0) 32000000, ex (CodeBlock 2) 11687500, part 1]
+    , run parser part2 [ex_ (CodeBlock 0), part 2]
     ]

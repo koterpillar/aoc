@@ -130,4 +130,11 @@ start2 minutes input =
 -- Takes around 5 minutes
 part2 = start2 26
 
-tasks = Tasks (AOC 2022 16) (CodeBlock 0) parser [Task part1 1651, Task part2 1707]
+tasks =
+  Tasks
+    (AOC 2022 16)
+    [ run parser part1 [ex scraper 1651, part 1]
+    , run parser part2 [ex scraper 1707, part_]
+    ]
+  where
+    scraper = CodeBlock 0

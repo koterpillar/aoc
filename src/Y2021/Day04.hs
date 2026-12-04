@@ -85,15 +85,18 @@ part2 = last . pAllWins
 tasks =
   Tasks
     (AOC 2021 4)
-    (CodeBlock 0)
-    parsePlayP
-    [ Assert "Expected win" True $ bWin drawn board
-    , Assert "Board score" 3 $ bScore drawn board
-    , AssertExample "Parsed numbers count" 27 $ length . pNumbers
-    , AssertExample "Parsed board count" 3 $ length . pBoards
-    , Task part1 4512
-    , Task part2 1924
+    -- Expected win
+    [ run_ (bWin drawn) [given board True]
+    -- Board score
+    , run_ (bScore drawn) [given board 3]
+    -- Parsed numbers count
+    , run parsePlayP (length . pNumbers) [ex scraper 27]
+    -- Parsed board count
+    , run parsePlayP (length . pBoards) [ex scraper 3]
+    , run parsePlayP part1 [ex scraper 4512, part 1]
+    , run parsePlayP part2 [ex scraper 1924, part 2]
     ]
   where
     board = fromMatrixG [[1, 2], [3, 1]]
     drawn = setFromList [1, 2]
+    scraper = CodeBlock 0

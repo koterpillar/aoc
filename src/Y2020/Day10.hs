@@ -29,6 +29,9 @@ countChains allAdapters = go (Map.singleton 0 1) $ sort allAdapters
 tasks =
   Tasks
     (AOC 2020 10)
-    (CodeBlock 1)
-    (linesP &** integerP)
-    [Task oneAndThree 220, Task countChains 19208]
+    [ run parser oneAndThree [ex scraper 220, part 1]
+    , run parser countChains [ex scraper 19208, part 2]
+    ]
+  where
+    parser = linesP &** integerP
+    scraper = CodeBlock 1

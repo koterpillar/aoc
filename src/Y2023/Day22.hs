@@ -104,10 +104,9 @@ fall m = stateMemo go (`shiftAll` m)
     s = Map.fromList [(n, supports m n) | n <- ns]
     go rgo n =
       fmap minimum
-        $ for (Map.toList $ mapLookupE "fall" n s)
-        $ \case
-            (Nothing, d) -> pure d
-            (Just n, d) -> (+) d <$> rgo n
+        $ for (Map.toList $ mapLookupE "fall" n s) $ \case
+        (Nothing, d) -> pure d
+        (Just n, d) -> (+) d <$> rgo n
     shiftAll tf = fmap Map.fromList . traverse (shift tf) . Map.toList
     shift tf ((x, y, z), n) = do
       dz <- tf n
@@ -151,10 +150,9 @@ singlePointsOfFailure ::
 singlePointsOfFailure deps =
   stateMemo go $ \x ->
     fmap mapFromListS
-      $ for names
-      $ \n -> do
-          d <- x n
-          pure (n, d)
+      $ for names $ \n -> do
+      d <- x n
+      pure (n, d)
   where
     names = Map.keys deps
     go :: Monad m => (a -> m (Set a)) -> a -> m (Set a)
@@ -185,6 +183,8 @@ part2 bs = ttrace (dotDependencies deps) $ sum $ fmap Set.size spof
 tasks =
   Tasks
     (AOC 2023 22)
-    (CodeBlock 0)
-    parser
-    [task part1 5 & taskPart 1, task part2 7 & taskPart 2]
+    [ run parser part1 [ex scraper 5, part 1]
+    , run parser part2 [ex scraper 7, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

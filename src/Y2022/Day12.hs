@@ -42,4 +42,11 @@ findPaths = map <$> findPath' <*> starts
 
 part2 = minimum . map length . catMaybes . findPaths
 
-tasks = Tasks (AOC 2022 12) (CodeBlock 0) charGridP [Task part1 31, Task part2 29]
+tasks =
+  Tasks
+    (AOC 2022 12)
+    [ run charGridP part1 [ex scraper 31, part 1]
+    , run charGridP part2 [ex scraper 29, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

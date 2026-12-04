@@ -18,4 +18,11 @@ slidingSum n = map sum . chunks n
 part2 = countTrue . zipWithTail (<) . slidingSum 3
 
 tasks =
-  Tasks (AOC 2021 1) (CodeBlock 0) (linesP &** integerP) [Task part1 7, Task part2 5]
+  Tasks
+    (AOC 2021 1)
+    [ run parser part1 [ex scraper 7, part 1]
+    , run parser part2 [ex scraper 5, part 2]
+    ]
+  where
+    parser = linesP &** integerP
+    scraper = CodeBlock 0

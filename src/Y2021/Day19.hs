@@ -8,7 +8,7 @@ import           Control.Monad.State
 import           Control.Monad.Writer
 
 import           Linear.Matrix
-import           Linear.V4
+import           Linear.V4            (V4 (..))
 import           Linear.Vector        hiding (basis)
 
 import           AOC
@@ -195,35 +195,34 @@ testBasis =
 tasks =
   Tasks
     (AOC 2021 19)
-    (CodeBlock 5)
-    parse
-    [ let p1 = mkPosition 1 2 3
-          p2 = mkPosition 10 20 30
-       in Assert "translationT" p2 $ multiplyPT p1 (translationT $ subP p2 p1)
-    , Assert "rotationsT" 24
-        $ length
-        $ sort
-        $ map (multiplyPT $ mkPosition 1 2 3) rotationsT
-    , let canon = testBasis
-          candidate =
-            setFromList
-              [ mkPosition 0 11 0
-              , mkPosition 0 10 2
-              , mkPosition 0 10 0
-              , mkPosition 3 10 0
-              , mkPosition 30 20 20
-              ]
-       in Assert
-            "unify 1"
-            (Just (mkPosition (-10) 0 0, setInsert (mkPosition 10 20 30) canon))
-            $ first transformOrigin <$> unify' 4 canon candidate
-    , AssertExample "unify 0 and 1" True
-        $ (\(v1:v2:_) -> isJust $ unify v1 v2) . toList
-    , Assert "orientation 1" basis
-        $ (map $ flip multiplyPT $ head rotationsT) basis
-    , Task part1 79
-    , Task part2 3621
+    [ run_ (multiplyPT p1 . translationT) [given (subP p2 p1) p2]
+    , run_ (length . sort . map (multiplyPT p1)) [given rotationsT 24]
+    -- unify 1
+    , run_
+        (fmap (first transformOrigin) . unify' 4 testBasis)
+        [given candidate (Just (mkPosition (-10) 0 0, setInsert p2 testBasis))]
+    -- unify 0 and 1
+    , run
+        parse
+        ((\(v1:v2:_) -> isJust $ unify v1 v2) . toList)
+        [ex scraper True]
+    -- orientation 1
+    , run_ (map $ flip multiplyPT $ head rotationsT) [given basis basis]
+    , run parse part1 [ex scraper 79, part 1]
+    , run parse part2 [ex scraper 3621, part 2]
     ]
+  where
+    scraper = CodeBlock 5
+    p1 = mkPosition 1 2 3
+    p2 = mkPosition 10 20 30
+    candidate =
+      setFromList
+        [ mkPosition 0 11 0
+        , mkPosition 0 10 2
+        , mkPosition 0 10 0
+        , mkPosition 3 10 0
+        , mkPosition 30 20 20
+        ]
 
 parse :: Parser Text Scene
 parse = mapFromList <$> lineGroupsP &** parseReport

@@ -187,12 +187,12 @@ tasks :: Tasks
 tasks =
   Tasks
     (AOC 2021 23)
-    (CodeBlock 0)
-    parse
-    [ AssertExample "top in room" (Just (B, 2)) (`topInRoom` A)
-    , Task part1 12521
-    , Task part2 44169
+    [ run parse (`topInRoom` A) [ex scraper (Just (B, 2))]
+    , run parse part1 [ex scraper 12521, part 1]
+    , run parse part2 [ex scraper 44169, part 2]
     ]
+  where
+    scraper = CodeBlock 0
 
 parse :: Parser Text Situation
 parse = mkSituation <$> charGridMaybeP parseAmphi

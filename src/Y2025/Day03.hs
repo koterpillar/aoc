@@ -1,13 +1,13 @@
-module Y2025.Day03 (
-    tasks,
-) where
+module Y2025.Day03
+  ( tasks
+  ) where
 
-import qualified Data.Map as Map
-import qualified Data.Set as Set
+import qualified Data.Map  as Map
+import qualified Data.Set  as Set
 import qualified Data.Text as Text
 
-import AOC
-import Utils
+import           AOC
+import           Utils
 
 parser :: Parser Text [[Int]]
 parser = linesP &** charactersP &** (pureP Text.singleton &* integerP)
@@ -30,10 +30,10 @@ part1 = go 2
 part2 = go 12
 
 tasks =
-    Tasks
-        (AOC 2025 3)
-        (CodeBlock 0)
-        parser
-        [ task part1 357 & taskPart 1
-        , task part2 3121910778619 & taskPart 2
-        ]
+  Tasks
+    (AOC 2025 3)
+    [ run parser part1 [ex scraper 357, part 1]
+    , run parser part2 [ex scraper 3121910778619, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

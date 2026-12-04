@@ -150,13 +150,15 @@ part2 :: [(Instr, Instr)] -> Int
 part2 = filledArea . map snd
 
 tasks =
-  Tasks (AOC 2023 18) (CodeBlock 0) parser
-    $ let s = shrink $ Set.fromList [2, 5, 6, 10]
-       in [ Assert "shrink map" [0, 0, 1, 2, 2, 3, 5, 6, 6, 6, 7]
-              $ map (shrinkMap s) [0 .. 10]
-          , Assert "shrink factor" [1, 1, 2, 1, 0, 1, 3, 1]
-              $ map (shrinkFactor s) [0 .. 7]
-          ]
-            ++ [ task part1 62 & taskPart 1
-               , task part2 952408144115 & taskPart 2
-               ]
+  Tasks
+    (AOC 2023 18)
+    [ run_
+        (map $ shrinkMap s)
+        [given [0 .. 10] [0, 0, 1, 2, 2, 3, 5, 6, 6, 6, 7]]
+    , run_ (map $ shrinkFactor s) [given [0 .. 7] [1, 1, 2, 1, 0, 1, 3, 1]]
+    , run parser part1 [ex scraper 62, part 1]
+    , run parser part2 [ex scraper 952408144115, part 2]
+    ]
+  where
+    s = shrink $ Set.fromList [2, 5, 6, 10]
+    scraper = CodeBlock 0

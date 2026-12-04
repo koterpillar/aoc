@@ -19,4 +19,11 @@ go requiredDifferent idx lst =
     then idx + requiredDifferent
     else go requiredDifferent (idx + 1) (tail lst)
 
-tasks = Tasks (AOC 2022 6) (InlineCode 3) charactersP [Task part1 11, Task part2 26]
+tasks =
+  Tasks
+    (AOC 2022 6)
+    [ run charactersP part1 [ex scraper 11, part 1]
+    , run charactersP part2 [ex scraper 26, part 2]
+    ]
+  where
+    scraper = InlineCode 3

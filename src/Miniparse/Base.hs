@@ -178,23 +178,20 @@ bitsP = charactersP &** bitP
 jsonP :: Aeson.FromJSON a => Parser Text a
 jsonP = pureP Text.encodeUtf8 &* Parser Aeson.eitherDecodeStrict'
 
+infixr 7 &*
 (&*) :: Parser a b -> Parser b c -> Parser a c
 Parser p1 &* Parser p2 = Parser $ p1 >=> p2
-
-infixr 7 &*
 
 traverseP :: Parser a b -> Parser [a] [b]
 traverseP (Parser p) = Parser $ traverse p
 
+infixr 7 &**
 (&**) :: Parser a [b] -> Parser b c -> Parser a [c]
 p1 &** p2 = p1 &* traverseP p2
 
-infixr 7 &**
-
+infixl 8 &=
 (&=) :: Parser a a' -> Parser b b' -> Parser (a, b) (a', b')
 Parser pa &= Parser pb = Parser (\(a, b) -> liftA2 (,) (pa a) (pb b))
-
-infixl 8 &=
 
 bindP :: Parser a c -> (c -> Parser b d) -> Parser (a, b) d
 bindP pa f =
@@ -211,10 +208,9 @@ tupleBindP = bindP idP
 unconsBindP :: (src -> Parser [src] dest) -> Parser [src] dest
 unconsBindP rest = unconsP &* (idP &=> rest)
 
+infixl 8 &+
 (&+) :: Show a => Parser a b -> Parser a c -> Parser [a] (b, c)
 pa &+ pb = pairP &* (pa &= pb)
-
-infixl 8 &+
 
 (&|) :: Parser a b -> Parser a b -> Parser a b
 pa &| pb = Parser $ runParse pa <> runParse pb

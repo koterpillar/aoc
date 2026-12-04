@@ -46,11 +46,10 @@ parser = lineGroupsP &* stacksP &+ traverseP parseInstruction
 applyInstruction :: Instruction -> Stacks -> Stacks
 applyInstruction i@(Instruction from to count) =
   iterateNL count
-    $ execState
-    $ do
-        ff <- ix from <<%= tail
-        let f = headE "move from empty" ff
-        ix to %= (f :)
+    $ execState $ do
+    ff <- ix from <<%= tail
+    let f = headE "move from empty" ff
+    ix to %= (f :)
 
 applyInstruction2 :: Instruction -> Stacks -> Stacks
 applyInstruction2 i@(Instruction from to count) =
@@ -67,6 +66,8 @@ solve app (stacks, instructions) =
 tasks =
   Tasks
     (AOC 2022 5)
-    (CodeBlock 0)
-    parser
-    [Task (solve applyInstruction) "CMZ", Task (solve applyInstruction2) "MCD"]
+    [ run parser (solve applyInstruction) [ex scraper "CMZ", part 1]
+    , run parser (solve applyInstruction2) [ex scraper "MCD", part 2]
+    ]
+  where
+    scraper = CodeBlock 0

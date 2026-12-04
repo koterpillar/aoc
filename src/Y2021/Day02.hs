@@ -42,6 +42,9 @@ part2 input =
 tasks =
   Tasks
     (AOC 2021 2)
-    LastCodeBlock
-    (linesP &** movementP)
-    [Task part1 150, Task part2 900]
+    [ run parser part1 [ex scraper 150, part 1]
+    , run parser part2 [ex scraper 900, part 2]
+    ]
+  where
+    parser = linesP &** movementP
+    scraper = LastCodeBlock

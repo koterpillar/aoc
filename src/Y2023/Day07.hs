@@ -99,4 +99,11 @@ part2 = totals hType2 . map (first jokers)
     joker1 CJ = CL
     joker1 c  = c
 
-tasks = Tasks (AOC 2023 7) (CodeBlock 0) parser [Task part1 6440, Task part2 5905]
+tasks =
+  Tasks
+    (AOC 2023 7)
+    [ run parser part1 [ex scraper 6440, part 1]
+    , run parser part2 [ex scraper 5905, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

@@ -44,4 +44,11 @@ enlarge times grid = mapFromList $ concatMap copyP $ mapToList grid
 
 part2 = part1 . enlarge 5
 
-tasks = Tasks (AOC 2021 15) (CodeBlock 0) digitGridP [Task part1 40, Task part2 315]
+tasks =
+  Tasks
+    (AOC 2021 15)
+    [ run digitGridP part1 [ex scraper 40, part 1]
+    , run digitGridP part2 [ex scraper 315, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

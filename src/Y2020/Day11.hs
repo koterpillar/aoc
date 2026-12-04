@@ -51,6 +51,8 @@ stabilizedSeats2 = countOccupied . iterateSettleL (step occupiedNeighbors2 5)
 tasks =
   Tasks
     (AOC 2020 11)
-    (CodeBlock 1)
-    charGridP
-    [Task stabilizedSeats 37, Task stabilizedSeats2 26]
+    [ run charGridP stabilizedSeats [ex scraper 37, part 1]
+    , run charGridP stabilizedSeats2 [ex scraper 26, part 2]
+    ]
+  where
+    scraper = CodeBlock 1

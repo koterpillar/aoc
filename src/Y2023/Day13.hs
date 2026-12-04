@@ -59,4 +59,11 @@ part1 = sum . map (reflectionValue findReflectionV)
 part2 :: [Grid] -> Int
 part2 = sum . map (reflectionValue findSmudgeV)
 
-tasks = Tasks (AOC 2023 13) (CodeBlock 0) parser [Task part1 405, Task part2 400]
+tasks =
+  Tasks
+    (AOC 2023 13)
+    [ run parser part1 [ex scraper 405, part 1]
+    , run parser part2 [ex scraper 400, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

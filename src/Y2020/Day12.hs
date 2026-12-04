@@ -61,6 +61,9 @@ part2 instructions = manhattanDistance (sPosition2 start) (sPosition2 end)
 tasks =
   Tasks
     (AOC 2020 12)
-    (CodeBlock 0)
-    (linesP &** parseInstruction)
-    [Task part1 25, Task part2 286]
+    [ run parser part1 [ex scraper 25, part 1]
+    , run parser part2 [ex scraper 286, part 2]
+    ]
+  where
+    parser = linesP &** parseInstruction
+    scraper = CodeBlock 0

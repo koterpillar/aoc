@@ -189,6 +189,8 @@ start n = stHeight . execState (dropRocks n) . stInit
 tasks =
   Tasks
     (AOC 2022 17)
-    (CodeBlock 1)
-    parser
-    [Task (start 2022) 3068, Task (start 1000000000000) 1514285714288]
+    [ run parser (start 2022) [ex scraper 3068, part 1]
+    , run parser (start 1000000000000) [ex scraper 1514285714288, part 2]
+    ]
+  where
+    scraper = CodeBlock 1

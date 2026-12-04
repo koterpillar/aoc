@@ -218,23 +218,20 @@ traceShowIt f x = trace (show $ f x) ()
 tasks =
   Tasks
     (AOC 2021 24)
-    (Inline "")
-    parse
-    [ Assert "part1" (Just [7])
-        $ part1 [Inp Z, Add Z (SrcValue 2), Mod Z (SrcValue 3)]
-    , Assert "part1 two inputs" (Just [7, 8])
-        $ part1
-            [ Inp Z
-            , Add Z (SrcValue 2)
-            , Mod Z (SrcValue 3)
-            , Inp X
-            , Add X (SrcValue 1)
-            , Mod X (SrcValue 3)
-            , Add Z (SrcRegister X)
-            ]
-    , taskBlind (show . part1)
-    , taskBlind (show . part2)
+    [ run
+        parse
+        part1
+        [ ex (Inline "inp z\nadd z 2\nmod z 3") (Just [7])
+        -- part1 two inputs
+        , ex
+            (Inline "inp z\nadd z 2\nmod z 3\ninp x\nadd x 1\nmod x 3\nadd z x")
+            (Just [7, 8])
+        ]
+    , run parse (modelNumber . part1) [ex_ (Inline ""), part 1]
+    , run parse (modelNumber . part2) [ex_ (Inline ""), part 2]
     ]
+  where
+    modelNumber = concatMap show . fromJustE "no model number"
 
 parse :: Parser Text [Instruction]
 parse = linesP &** instructionP

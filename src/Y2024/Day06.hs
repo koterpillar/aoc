@@ -117,6 +117,8 @@ part2 (start, grid, bounds) = countIf makesLoop allObstacles
 tasks =
   Tasks
     (AOC 2024 6)
-    (CodeBlock 0)
-    parser
-    [task part1 41 & taskPart 1, task part2 6 & taskPart 2]
+    [ run parser part1 [ex scraper 41, part 1]
+    , run parser part2 [ex scraper 6, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

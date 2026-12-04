@@ -49,11 +49,13 @@ arrange t@(h:_) m =
 tasks =
   Tasks
     (AOC 2026 2)
-    (Inline "roygbv")
-    parser
-    [ task part1 11 & taskPart 1
-    , Assert "part 2 e 1" 33 (part2 "vrvbvg")
-    , Assert "part 2 e 2" 55 (part2 "groovyyoyo")
-    , Assert "part 2 e 3" 103 (part2 "roygbvroygbvroygbv")
-    , taskBlind part2 & taskPart 2
+    [ run parser part1 [given "roygbv" 11, part 1]
+    , run
+        parser
+        part2
+        [ given "vrvbvg" 33
+        , given "groovyyoyo" 55
+        , given "roygbvroygbvroygbv" 103
+        , part 2
+        ]
     ]

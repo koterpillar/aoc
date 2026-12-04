@@ -35,6 +35,8 @@ countValid = countIf . uncurry
 tasks =
   Tasks
     (AOC 2020 2)
-    (CodeBlock 0)
-    parsePolicy
-    [Task (countValid isValid1) 2, Task (countValid isValid2) 1]
+    [ run parsePolicy (countValid isValid1) [ex scraper 2, part 1]
+    , run parsePolicy (countValid isValid2) [ex scraper 1, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

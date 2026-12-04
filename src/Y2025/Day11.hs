@@ -1,14 +1,14 @@
-module Y2025.Day11 (
-    tasks,
-) where
+module Y2025.Day11
+  ( tasks
+  ) where
 
-import qualified Data.Map as Map
-import qualified Data.Set as Set
+import qualified Data.Map  as Map
+import qualified Data.Set  as Set
 import qualified Data.Text as Text
 
-import AOC
-import Memo
-import Utils
+import           AOC
+import           Memo
+import           Utils
 
 type Input = Map Text [Text]
 
@@ -16,11 +16,12 @@ parser :: Parser Text Input
 parser = fmap Map.fromList $ linesP &** tsplitP ": " &* (idP &+ wordsP)
 
 paths :: (Hashable a, Ord a, Show a) => a -> a -> Map a [a] -> Int
-paths from to graph = traceShowF (from,to,) $ stateMemo go ($ from)
+paths from to graph = traceShowF (from, to, ) $ stateMemo go ($ from)
   where
     go rgo current
-        | current == to = pure 1
-        | otherwise = fmap sum $ traverse rgo $ Map.findWithDefault [] current graph
+      | current == to = pure 1
+      | otherwise =
+        fmap sum $ traverse rgo $ Map.findWithDefault [] current graph
 
 part1 :: Input -> Int
 part1 = paths "you" "out"
@@ -36,10 +37,8 @@ part2 g = a1 * b1 * c1 + a2 * b2 * c2
     c2 = paths "fft" "out" g
 
 tasks =
-    Tasks
-        (AOC 2025 11)
-        (CodeBlock 0)
-        parser
-        [ task part1 5 & taskPart 1
-        , task part2 2 & taskPart 2 & taskScraper (CodeBlock 1)
-        ]
+  Tasks
+    (AOC 2025 11)
+    [ run parser part1 [ex (CodeBlock 0) 5, part 1]
+    , run parser part2 [ex (CodeBlock 1) 2, part 2]
+    ]

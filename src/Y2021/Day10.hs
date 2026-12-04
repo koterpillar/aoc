@@ -65,10 +65,11 @@ part2 lns =
 tasks =
   Tasks
     (AOC 2021 10)
-    LastCodeBlock
-    (linesP &** stringP)
-    [ Assert "incomplete" (Left $ Incomplete ")]}") (parseBR "{[(")
-    , Assert "median" 5 (median [5, 100, 0, 200, 1, 300, 3])
-    , Task part1 26397
-    , Task part2 288957
+    [ run_ parseBR [given "{[(" (Left $ Incomplete ")]}")]
+    , run_ median [given [5, 100, 0, 200, 1, 300, 3] 5]
+    , run parser part1 [ex scraper 26397, part 1]
+    , run parser part2 [ex scraper 288957, part 2]
     ]
+  where
+    parser = linesP &** stringP
+    scraper = LastCodeBlock

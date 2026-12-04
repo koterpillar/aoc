@@ -103,4 +103,10 @@ part2 input = dmin
     dmin = minimum $ map dirSize $ findDirs enough root
 
 tasks =
-  Tasks (AOC 2022 7) (CodeBlock 1) parser [Task part1 95437, Task part2 24933642]
+  Tasks
+    (AOC 2022 7)
+    [ run parser part1 [ex scraper 95437, part 1]
+    , run parser part2 [ex scraper 24933642, part 2]
+    ]
+  where
+    scraper = CodeBlock 1

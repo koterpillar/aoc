@@ -56,6 +56,8 @@ part2 = length . findXMas
 tasks =
   Tasks
     (AOC 2024 4)
-    (CodeBlock 1)
-    parser
-    [task part1 18 & taskPart 1, task part2 9 & taskPart 2]
+    [ run parser part1 [ex scraper 18, part 1]
+    , run parser part2 [ex scraper 9, part 2]
+    ]
+  where
+    scraper = CodeBlock 1

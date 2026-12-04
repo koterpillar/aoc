@@ -40,12 +40,10 @@ normalEvaluate = evaluate normalPriority opApply
 tasks =
   Tasks
     (AOC 2020 18)
-    (InlineCode 4)
-    (linesP &** parseExpr)
-    [ Assert
-        "normalEvaluate"
-        (1 * 2 + 3 * 4)
-        (normalEvaluate $ justParse parseExpr "1 * 2 + 3 * 4")
-    , Task part1 12240
-    , Task part2 669060
+    [ run parseExpr normalEvaluate [ex (Inline "1 * 2 + 3 * 4") (1 * 2 + 3 * 4)]
+    , run parser part1 [ex scraper 12240, part 1]
+    , run parser part2 [ex scraper 669060, part 2]
     ]
+  where
+    parser = linesP &** parseExpr
+    scraper = InlineCode 4

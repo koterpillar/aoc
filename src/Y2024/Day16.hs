@@ -53,17 +53,18 @@ bestPaths g =
   case bestPath mempty g of
     Nothing -> []
     Just p1 -> p1 : unfoldr go (mkSeen p1)
-      where go ps =
-              case bestPath ps g of
-                Nothing -> Nothing
-                Just p
-                  | score p == p1score ->
-                    let s = mkSeen p
-                     in if s `Set.isSubsetOf` ps
-                          then Nothing
-                          else Just (p, s <> ps)
-                  | otherwise -> Nothing
-            p1score = score p1
+      where
+        go ps =
+          case bestPath ps g of
+            Nothing -> Nothing
+            Just p
+              | score p == p1score ->
+                let s = mkSeen p
+                 in if s `Set.isSubsetOf` ps
+                      then Nothing
+                      else Just (p, s <> ps)
+              | otherwise -> Nothing
+        p1score = score p1
 
 moves :: Grid -> Deer -> Path
 moves g (Deer p d) =
@@ -103,10 +104,9 @@ displayPath g s = displayG $ fmap showInGrid g `Map.union` Map.fromList g'
 tasks =
   Tasks
     (AOC 2024 16)
-    (CodeBlock 0)
-    parser
-    [ task part1 7036 & taskPart 1
-    , task part1 11048 & taskScraper (CodeBlock 2)
-    , task part2 45 & taskPart 2
-    , task part2 64 & taskScraper (CodeBlock 2)
+    [ run parser part1 [ex scraper 7036, ex scraper2 11048, part 1]
+    , run parser part2 [ex scraper 45, ex scraper2 64, part 2]
     ]
+  where
+    scraper = CodeBlock 0
+    scraper2 = CodeBlock 2

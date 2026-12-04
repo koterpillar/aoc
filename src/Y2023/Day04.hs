@@ -46,6 +46,8 @@ part2 cards = sum $ Map.elems $ foldl' scratch state0 cards
 tasks =
   Tasks
     (AOC 2023 4)
-    (CodeBlock 0)
-    parser
-    [task part1 13 & taskPart 1, task part2 30 & taskPart 2]
+    [ run parser part1 [ex scraper 13, part 1]
+    , run parser part2 [ex scraper 30, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

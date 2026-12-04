@@ -70,6 +70,9 @@ part2 = go 0
 tasks =
   Tasks
     (AOC 2021 11)
-    (CodeBlock 0)
-    (mkGrid <$> digitGridP)
-    [Task part1 1656, Task part2 195]
+    [ run parser part1 [ex scraper 1656, part 1]
+    , run parser part2 [ex scraper 195, part 2]
+    ]
+  where
+    parser = mkGrid <$> digitGridP
+    scraper = CodeBlock 0

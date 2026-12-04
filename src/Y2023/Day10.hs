@@ -118,10 +118,9 @@ part2 g = countInside l g
 tasks =
   Tasks
     (AOC 2023 10)
-    (CodeBlock 4)
-    parser
-    [ task part1 8
-    , task part2 4 & taskScraper (CodeBlock 9)
-    , task part2 8 & taskScraper (CodeBlock 12)
-    , task part2 10 & taskScraper (CodeBlock 14)
+    [ run parser part1 [ex (CodeBlock 4) 8, part 1]
+    , run
+        parser
+        part2
+        [ex (CodeBlock 9) 4, ex (CodeBlock 12) 8, ex (CodeBlock 14) 10, part 2]
     ]

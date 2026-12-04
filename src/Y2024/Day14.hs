@@ -103,9 +103,7 @@ part2 rs =
 tasks =
   Tasks
     (AOC 2024 14)
-    (CodeBlock 0)
-    parser
-    [ AssertExample "example size" 12 (part1 exampleSize)
-    , taskBlind (part1 realSize) & taskPart 1
-    , taskBlind part2 & taskPart 2
+    [ run parser (part1 exampleSize) [ex (CodeBlock 0) 12]
+    , run parser (part1 realSize) [part 1]
+    , run parser part2 [part 2]
     ]

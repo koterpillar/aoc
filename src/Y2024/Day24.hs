@@ -329,9 +329,6 @@ part2' rules =
 tasks =
   Tasks
     (AOC 2024 24)
-    (CodeBlock 1)
-    parser
-    [ task part1 4 & taskScraper (CodeBlock 0)
-    , task part1 2024 & taskPart 1
-    , taskBlind part2 & taskPart 2
+    [ run parser part1 [ex (CodeBlock 0) 4, ex (CodeBlock 1) 2024, part 1]
+    , run parser part2 [part 2]
     ]

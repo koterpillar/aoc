@@ -67,4 +67,11 @@ setupLens (LAdd x v) m = Map.insert k e' m
 
 part2 = focusingPowers . setupLenses . justParse lensOpsP
 
-tasks = Tasks (AOC 2023 15) (CodeBlock 0) parser [Task part1 1320, Task part2 145]
+tasks =
+  Tasks
+    (AOC 2023 15)
+    [ run parser part1 [ex scraper 1320, part 1]
+    , run parser part2 [ex scraper 145, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

@@ -50,13 +50,12 @@ part2 =
 tasks =
   Tasks
     (AOC 2022 13)
-    (CodeBlock 0)
-    parser
-    [ Assert
-        "nesting matters"
-        LT
-        (let x = PNum 2
-          in compare (PList [x, PList [x, x]]) (PList [PList [x, x], x]))
-    , Task part1 13
-    , Task part2 140
+    -- nesting matters
+    [ run_ (uncurry compare) [given (PList [x, pair], PList [pair, x]) LT]
+    , run parser part1 [ex scraper 13, part 1]
+    , run parser part2 [ex scraper 140, part 2]
     ]
+  where
+    x = PNum 2
+    pair = PList [x, x]
+    scraper = CodeBlock 0

@@ -1,14 +1,14 @@
-module Y2018.Day05 (
-    tasks,
-) where
+module Y2018.Day05
+  ( tasks
+  ) where
 
-import Data.Char
-import qualified Data.Map as Map
-import qualified Data.Set as Set
+import           Data.Char
+import qualified Data.Map  as Map
+import qualified Data.Set  as Set
 import qualified Data.Text as Text
 
-import AOC
-import Utils
+import           AOC
+import           Utils
 
 parser :: Parser Text Text
 parser = pureP ttrim
@@ -19,7 +19,8 @@ alpha = ['a' .. 'z']
 reducePolymer :: Text -> Text
 reducePolymer = foldr ((.) . go) id alpha
   where
-    go c = Text.replace (mk2 c (toUpper c)) "" . Text.replace (mk2 (toUpper c) c) ""
+    go c =
+      Text.replace (mk2 c (toUpper c)) "" . Text.replace (mk2 (toUpper c) c) ""
       where
         mk2 c1 c2 = Text.pack [c1, c2]
 
@@ -32,10 +33,10 @@ part2 p = minimum $ map (\c -> part1 $ removeChar c p) alpha
     removeChar c = Text.filter (\x -> toLower x /= c)
 
 tasks =
-    Tasks
-        (AOC 2018 5)
-        (InlineCode 0)
-        parser
-        [ task part1 10 & taskPart 1
-        , task part2 4 & taskPart 2
-        ]
+  Tasks
+    (AOC 2018 5)
+    [ run parser part1 [ex scraper 10, part 1]
+    , run parser part2 [ex scraper 4, part 2]
+    ]
+  where
+    scraper = InlineCode 0

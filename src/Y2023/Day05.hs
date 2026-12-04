@@ -90,17 +90,17 @@ part2 = plantAll str2
 tasks =
   Tasks
     (AOC 2023 5)
-    (CodeBlock 0)
-    parser
-    [ Assert "dMinimum" (Just 20) (Ranges.minimum $ Ranges.singleton 20 30)
-    , AssertExample
-        "tApply 1 1"
-        (str1 [81])
+    [ run_ Ranges.minimum [given (Ranges.singleton 20 30) (Just 20)]
+    , run
+        parser
         (\(Problem _ (t1:_)) -> tApply t1 $ str1 [79])
-    , AssertExample
-        "tApply 1"
-        (str1 [81, 14, 57, 13])
+        [ex scraper (str1 [81])]
+    , run
+        parser
         (\(Problem s (t1:_)) -> tApply t1 $ str1 s)
-    , Task part1 35
-    , Task part2 46
+        [ex scraper (str1 [81, 14, 57, 13])]
+    , run parser part1 [ex scraper 35, part 1]
+    , run parser part2 [ex scraper 46, part 2]
     ]
+  where
+    scraper = CodeBlock 0

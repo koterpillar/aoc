@@ -29,8 +29,9 @@ findSum count total candidates =
 tasks =
   Tasks
     (AOC 2020 1)
-    (CodeBlock 0)
-    (linesP &** integerP)
-    [ Task (product . findSum 2 2020) 514579
-    , Task (product . findSum 3 2020) 241861950
+    [ run parser (product . findSum 2 2020) [ex scraper 514579, part 1]
+    , run parser (product . findSum 3 2020) [ex scraper 241861950, part 2]
     ]
+  where
+    parser = linesP &** integerP
+    scraper = CodeBlock 0

@@ -69,6 +69,9 @@ part2 foods =
 tasks =
   Tasks
     (AOC 2020 21)
-    (CodeBlock 0)
-    (linesP &** parseFood)
-    [Task part1 5, Task part2 "mxmxvkd,sqjhc,fvjkl"]
+    [ run parser part1 [ex scraper 5, part 1]
+    , run parser part2 [ex scraper "mxmxvkd,sqjhc,fvjkl", part 2]
+    ]
+  where
+    parser = linesP &** parseFood
+    scraper = CodeBlock 0

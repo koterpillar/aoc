@@ -47,9 +47,11 @@ part2 = coordinates . mix 10 . map (811589153 *)
 tasks =
   Tasks
     (AOC 2022 20)
-    (CodeBlock 0)
-    (linesP &** integerP)
-    [ AssertExample "mix 1" [2, 1, -3, 3, -2, 0, 4] assert1
-    , Task part1 3
-    , Task part2 1623178306
+    -- mix 1
+    [ run parser assert1 [ex scraper [2, 1, -3, 3, -2, 0, 4]]
+    , run parser part1 [ex scraper 3, part 1]
+    , run parser part2 [ex scraper 1623178306, part 2]
     ]
+  where
+    parser = linesP &** integerP
+    scraper = CodeBlock 0

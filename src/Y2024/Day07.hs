@@ -44,6 +44,8 @@ part2 = resultsOfSolvable [(+), (*), appendDigits]
 tasks =
   Tasks
     (AOC 2024 7)
-    (CodeBlock 0)
-    parser
-    [task part1 3749 & taskPart 1, task part2 11387 & taskPart 2]
+    [ run parser part1 [ex scraper 3749, part 1]
+    , run parser part2 [ex scraper 11387, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

@@ -115,4 +115,11 @@ part1 = sum . map countSimple
 part2 :: [Reading] -> Int
 part2 = sum . map readDisplay
 
-tasks = Tasks (AOC 2021 8) (CodeBlock 2) readingsP [Task part1 26, Task part2 61229]
+tasks =
+  Tasks
+    (AOC 2021 8)
+    [ run readingsP part1 [ex scraper 26, part 1]
+    , run readingsP part2 [ex scraper 61229, part 2]
+    ]
+  where
+    scraper = CodeBlock 2

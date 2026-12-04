@@ -36,4 +36,11 @@ mergeRaces rs = Race (unkern times) (unkern distances)
 
 part2 = waysToWin . mergeRaces
 
-tasks = Tasks (AOC 2023 6) (CodeBlock 0) parser [Task part1 288, Task part2 71503]
+tasks =
+  Tasks
+    (AOC 2023 6)
+    [ run parser part1 [ex scraper 288, part 1]
+    , run parser part2 [ex scraper 71503, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

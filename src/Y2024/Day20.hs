@@ -73,8 +73,8 @@ singleLinePath g
     walls = length g - 2
     pathLength = length p
 
-part :: Int -> Int -> Grid -> Int
-part cheatLength exampleCutoff g =
+go :: Int -> Int -> Grid -> Int
+go cheatLength exampleCutoff g =
   length
     $ (if isE
          then traceShowId
@@ -102,19 +102,26 @@ part cheatLength exampleCutoff g =
       pure saved
 
 part1 :: Grid -> Int
-part1 = part 2 1
+part1 = go 2 1
 
 part2 :: Grid -> Int
-part2 = part 20 50
+part2 = go 20 50
 
 tasks =
   Tasks
     (AOC 2024 20)
-    (CodeBlock 0)
-    parser
-    [ task part1 (14 + 14 + 2 + 4 + 2 + 3 + 1 + 1 + 1 + 1 + 1) & taskPart 1
-    , task
+    [ run
+        parser
+        part1
+        [ex scraper (14 + 14 + 2 + 4 + 2 + 3 + 1 + 1 + 1 + 1 + 1), part 1]
+    , run
+        parser
         part2
-        (32 + 31 + 29 + 39 + 25 + 23 + 20 + 19 + 12 + 14 + 12 + 22 + 4 + 3)
-        & taskPart 2
+        [ ex
+            scraper
+            (32 + 31 + 29 + 39 + 25 + 23 + 20 + 19 + 12 + 14 + 12 + 22 + 4 + 3)
+        , part 2
+        ]
     ]
+  where
+    scraper = CodeBlock 0

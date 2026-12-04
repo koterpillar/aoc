@@ -25,4 +25,11 @@ part1 = countIf (uncurry subsumes)
 
 part2 = countIf (uncurry overlaps)
 
-tasks = Tasks (AOC 2022 4) (CodeBlock 0) parser [Task part1 2, Task part2 4]
+tasks =
+  Tasks
+    (AOC 2022 4)
+    [ run parser part1 [ex scraper 2, part 1]
+    , run parser part2 [ex scraper 4, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

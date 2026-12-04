@@ -39,6 +39,6 @@ part2 = evolveN 75
 tasks =
   Tasks
     (AOC 2024 11)
-    (Inline "125 17")
-    parser
-    [task part1 55312 & taskPart 1, taskBlind part2 & taskPart 2]
+    [ run parser part1 [given [125, 17] 55312, part 1]
+    , run parser part2 [part 2]
+    ]

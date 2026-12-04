@@ -216,32 +216,45 @@ part2 hs0 =
 tasks =
   Tasks
     (AOC 2023 24)
-    (CodeBlock 0)
-    parser
-    [ Assert "hIntersectXY" (Just (2, 1, (2, 2)))
-        $ hIntersectXY @Rational
-            (Hailstone (0, 0) (1, 1))
-            (Hailstone (2, 1) (0, 1))
-    , Assert
-        "hIntersectXY from task"
-        (Just
-           ( 47551182481306990 % 47919
-           , 6631215366719602 % 15973
-           , (3626653630736638815 % 15973, 3646362195818317820 % 15973)))
-        $ hIntersectXY @Rational
-            (Hailstone (468183773350185, 269960480220160) (-243, -42))
-            (Hailstone (150661115836739, 133213164517594) (184, 229))
-    , AssertExample "part 1" 2 $ part1 exampleRange
-    , taskBlind (part1 taskRange) & taskPart 1
-    , Assert "possible speed 3 0" (Just $ Set.fromList [-3, -1, 1, 3])
-        $ possibleSpeed (Hailstone 0 0) (Hailstone 3 0)
-    , Assert "possible speed 3 1" (Just $ Set.fromList [-2, 0, 2, 4])
-        $ possibleSpeed (Hailstone 0 1) (Hailstone 3 1)
-    , Assert "intersection point" (Just 2)
-        $ intersectionTime 5 2 (Hailstone 0 2) (Hailstone 18 (-1))
-    , Assert "intersection dt" (Just 5)
-        $ intersectionDt 1 (Hailstone 0 0) (Hailstone 5 0)
-    , Assert "intersection dt again" (Just 5)
-        $ intersectionDt 0 (Hailstone 0 (-1)) (Hailstone 5 (-1))
-    , task part2 47 & taskPart 2
+    [ run_
+        (uncurry $ hIntersectXY @Rational)
+        [ given
+            (Hailstone (0, 0) (1, 1), Hailstone (2, 1) (0, 1))
+            (Just (2, 1, (2, 2)))
+        -- hIntersectXY from task
+        , given
+            ( Hailstone (468183773350185, 269960480220160) (-243, -42)
+            , Hailstone (150661115836739, 133213164517594) (184, 229))
+            (Just
+               ( 47551182481306990 % 47919
+               , 6631215366719602 % 15973
+               , (3626653630736638815 % 15973, 3646362195818317820 % 15973)))
+        ]
+    , run parser (part1 exampleRange) [ex scraper 2]
+    , run parser (part1 taskRange) [ex_ scraper, part 1]
+    , run_
+        (uncurry possibleSpeed)
+        -- possible speed 3 0
+        [ given
+            (Hailstone 0 0, Hailstone 3 0)
+            (Just $ Set.fromList [-3, -1, 1, 3])
+        -- possible speed 3 1
+        , given
+            (Hailstone 0 1, Hailstone 3 1)
+            (Just $ Set.fromList [-2, 0, 2, 4])
+        ]
+    -- intersection point
+    , run_
+        (uncurry $ intersectionTime 5 2)
+        [given (Hailstone 0 2, Hailstone 18 (-1)) (Just 2)]
+    , run_
+        (uncurry $ intersectionDt 1)
+        [given (Hailstone 0 0, Hailstone 5 0) (Just 5)]
+    -- intersection dt again
+    , run_
+        (uncurry $ intersectionDt 0)
+        [given (Hailstone 0 (-1), Hailstone 5 (-1)) (Just 5)]
+    , run parser part2 [ex scraper 47, part 2]
     ]
+  where
+    scraper = CodeBlock 0

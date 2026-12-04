@@ -22,8 +22,8 @@ divideDivisible lst =
 tasks =
   Tasks
     (AOC 2017 2)
-    (CodeBlock 0)
-    (linesP &** integersSpaceP)
-    [ task checksum 18
-    , task (sum . map divideDivisible) 9 & taskScraper (CodeBlock 1)
+    [ run parser checksum [ex (CodeBlock 0) 18, part 1]
+    , run parser (sum . map divideDivisible) [ex (CodeBlock 1) 9, part 2]
     ]
+  where
+    parser = linesP &** integersSpaceP

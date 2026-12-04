@@ -87,9 +87,10 @@ pixelVisible pc cpu = traceShowF (pc, spr, scan, ) $ abs (spr - scan) <= 1
 tasks =
   Tasks
     (AOC 2022 10)
-    (CodeBlock 1)
-    (linesP &** instrP)
-    [ task part1test (-1) & taskScraper (CodeBlock 0)
-    , task part1 13140
-    , taskBlind part2
+    [ run parser part1test [ex (CodeBlock 0) (-1), part_]
+    , run parser part1 [ex scraper 13140, part 1]
+    , run parser part2 [ex_ scraper, part_]
     ]
+  where
+    parser = linesP &** instrP
+    scraper = CodeBlock 1

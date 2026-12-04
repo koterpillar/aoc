@@ -34,14 +34,13 @@ inRightOrder os (p1:ps) =
 checkFullOrder :: PageOrderings -> [[Int]] -> [[Int]]
 checkFullOrder os pps =
   either terror (const pps)
-    $ sequence
-    $ do
-        ps <- pps
-        (p1, ps') <- picks ps
-        p2 <- ps'
-        if Set.notMember (p1, p2) os && Set.notMember (p2, p1) os
-          then pure $ Left $ tshow (p1, p2, "not in list")
-          else []
+    $ sequence $ do
+    ps <- pps
+    (p1, ps') <- picks ps
+    p2 <- ps'
+    if Set.notMember (p1, p2) os && Set.notMember (p2, p1) os
+      then pure $ Left $ tshow (p1, p2, "not in list")
+      else []
 
 middle :: [a] -> a
 middle xs = xs !! (length xs `div` 2)
@@ -70,6 +69,8 @@ part2 Input {..} =
 tasks =
   Tasks
     (AOC 2024 5)
-    (CodeBlock 0)
-    parser
-    [task part1 143 & taskPart 1, task part2 123 & taskPart 2]
+    [ run parser part1 [ex scraper 143, part 1]
+    , run parser part2 [ex scraper 123, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

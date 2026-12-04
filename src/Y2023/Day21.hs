@@ -270,46 +270,35 @@ traceGrid :: Grid -> Grid
 traceGrid = lbtraceF displayGrid
 
 tasks =
-  Tasks (AOC 2023 21) (CodeBlock 0) parser
-    $ [ AssertExample "part 1" 16 $ part1 6
-      , taskBlind (part1 64) & taskPart 1
-      , Assert "part 1 test 0" 1 $ part1 0 testInput
-      , Assert "part 1 test 1" 4 $ part1 1 testInput
-      , Assert "part 1 test 2" 7 $ part1 2 testInput
-      , Assert "part 1 test 4" 16 $ part1 4 testInput
-      , Assert "enlarge length" (25 * length (gG testInput))
-          $ length
-          $ gG
-          $ traceGrid
-          $ enlarge 2 testInput
-      , AssertExample "part 1" 16 $ part1 6
-      , taskBlind (part1 64) & taskPart 1
-      , Assert "part 1 test 0" 1 $ part1 0 testInput
-      , Assert "part 1 test 1" 4 $ part1 1 testInput
-      , Assert "part 1 test 2" 7 $ part1 2 testInput
-      , Assert "part 1 test 4" 16 $ part1 4 testInput
-      , Assert "enlarge length" (25 * length (gG testInput))
-          $ length
-          $ gG
-          $ traceGrid
-          $ enlarge 2 testInput
+  Tasks (AOC 2023 21)
+    $ [ run parser (part1 6) [ex scraper 16]
+      , run parser (part1 64) [ex_ scraper, part 1]
       ]
-        ++ [ Assert
-             ("naive check test input " <> tshow i <> " steps " <> tshow steps)
-             ("OK " <> tshow steps)
-             (part2NaiveCheck steps input)
-           | steps <- [0 .. 80] ++ [100, 101, 102, 156, 157]
-           , (i, input) <- zipN 0 [testInput, testInput1]
+        ++ [ run_ (part1 steps) [given testInput expected]
+           | (steps, expected) <- [(0, 1), (1, 4), (2, 7), (4, 16)]
            ]
-        ++ [taskBlind (part2NaiveCheck steps) | steps <- [310, 311, 460, 461]]
-        ++
+    -- enlarge length
+        ++ [run_ enlargedSizeOK [given testInput True]]
+    -- naive check test input for each step count
+        ++ [ run_ (part2NaiveCheck steps) [given grid ("OK " <> tshow steps)]
+           | steps <- [0 .. 80] ++ [100, 101, 102, 156, 157]
+           , grid <- [testInput, testInput1]
+           ]
+        ++ [ run parser (part2NaiveCheck steps) [ex_ scraper, part_]
+           | steps <- [310, 311, 460, 461]
+           ]
     -- can't apply the same algorithm to part 2 _example_ because it doesn't
     -- have the free cross in the middle
-    -- , AssertExample "part 2 1" 2 $ part2 1
-    -- , AssertExample "part 2 2" 4 $ part2 2
-    -- , AssertExample "part 2 6" 16 $ part2 6
-    -- , AssertExample "part 2 10" 50 $ part2 10
-    -- , AssertExample "part 2 100" 6536 $ part2 100
-    -- , AssertExample "part 2 500" 167004 $ part2 500
-    -- , AssertExample "part 2 1000" 668697 $ part2 1000
-         [taskBlind (part2 realSteps) & taskPart 2]
+    -- ++ [ run parser (part2 1) [ex scraper 2]
+    --    , run parser (part2 2) [ex scraper 4]
+    --    , run parser (part2 6) [ex scraper 16]
+    --    , run parser (part2 10) [ex scraper 50]
+    --    , run parser (part2 100) [ex scraper 6536]
+    --    , run parser (part2 500) [ex scraper 167004]
+    --    , run parser (part2 1000) [ex scraper 668697]
+    --    ]
+        ++ [run parser (part2 realSteps) [ex_ scraper, part 2]]
+  where
+    scraper = CodeBlock 0
+    enlargedSizeOK grid =
+      length (gG $ traceGrid $ enlarge 2 grid) == 25 * length (gG grid)

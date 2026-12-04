@@ -96,9 +96,6 @@ part2 cm =
 tasks =
   Tasks
     (AOC 2023 8)
-    (CodeBlock 0)
-    parser
-    [ task part1 2
-    , task part1 6 & taskScraper (CodeBlock 1)
-    , task part2 6 & taskScraper (CodeBlock 2)
+    [ run parser part1 [ex (CodeBlock 0) 2, ex (CodeBlock 1) 6, part 1]
+    , run parser part2 [ex (CodeBlock 2) 6, part 2]
     ]

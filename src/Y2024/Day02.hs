@@ -28,6 +28,8 @@ safeStep x1 x2 = x1 > x2 && x1 <= x2 + 3
 tasks =
   Tasks
     (AOC 2024 2)
-    (CodeBlock 0)
-    parser
-    [task part1 2 & taskPart 1, task part2 4 & taskPart 2]
+    [ run parser part1 [ex scraper 2, part 1]
+    , run parser part2 [ex scraper 4, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

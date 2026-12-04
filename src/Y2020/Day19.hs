@@ -159,20 +159,18 @@ tasks :: Tasks
 tasks =
   Tasks
     (AOC 2020 19)
-
-    (CodeBlock 4)
-    parser
-    [ AssertExample "countValid" 3 countValid
-    , AssertExample
-        "structure . convert . fst"
-        (r2dummy 15)
-        (structure . convert . fst)
-    , AssertExample
-        "structure . convert . doFixups . fst"
-        (R2Magic (r2dummy 5) (r2dummy 5))
+    [ run parser countValid [ex scraper 3]
+    , run parser (structure . convert . fst) [ex scraper (r2dummy 15)]
+    , run
+        parser
         (structure . convert . doFixups . fst)
-    , task (countValid2 id) 3 & taskPart 1
-    , AssertExample "testGoodMessages" testGoodMessages $ \(rs, msgs) ->
-        filter (matches2 (doFixups rs)) msgs
-    , task (countValid2 doFixups) 12 & taskPart 2
+        [ex scraper (R2Magic (r2dummy 5) (r2dummy 5))]
+    , run parser (countValid2 id) [ex scraper 3, part 1]
+    , run
+        parser
+        (\(rs, msgs) -> filter (matches2 (doFixups rs)) msgs)
+        [ex scraper testGoodMessages]
+    , run parser (countValid2 doFixups) [ex scraper 12, part 2]
     ]
+  where
+    scraper = CodeBlock 4

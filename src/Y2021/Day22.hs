@@ -157,22 +157,21 @@ part2 input = dtCount I $ applyInput input initial
 tasks =
   Tasks
     (AOC 2021 22)
-    (CodeBlock 2)
-    parse
-    [ Assert "split range" (Just $ mkRangeLT 10, Just $ mkRangeGE 10)
-        $ splitRangeAt 10 nullRange
-    , Assert "count in one cube" (101 ^ 3) $ dtCountIn I part1cuboid $ Value I
-    , Assert "count example 0 step 1" 27
-        $ dtCount I
-        $ traceShowId
-        $ applyInput (take 1 example0) initial
-    , Assert "count example 0 step 2" (27 + 19)
-        $ dtCount I
-        $ traceShowId
-        $ applyInput (take 2 example0) initial
-    , Task part1 474140
-    , Task part2 2758514936282235
+    [ run_
+        (splitRangeAt 10)
+        [given nullRange (Just $ mkRangeLT 10, Just $ mkRangeGE 10)]
+    -- count in one cube
+    , run_ (dtCountIn I part1cuboid) [given (Value I) (101 ^ 3)]
+    , run_
+        (dtCount I . traceShowId . flip applyInput initial)
+        [ given (take 1 example0) 27 -- count example 0 step 1
+        , given (take 2 example0) (27 + 19) -- count example 0 step 2
+        ]
+    , run parse part1 [ex scraper 474140, part 1]
+    , run parse part2 [ex scraper 2758514936282235, part 2]
     ]
+  where
+    scraper = CodeBlock 2
 
 type Input = [(Bit, Cuboid)]
 

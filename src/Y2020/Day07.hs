@@ -58,6 +58,8 @@ findCost' rules = unsafeMemo go
 tasks =
   Tasks
     (AOC 2020 7)
-    (CodeBlock 0)
-    parseRules
-    [Task findContainers 4, Task findCost 32]
+    [ run parseRules findContainers [ex scraper 4, part 1]
+    , run parseRules findCost [ex scraper 32, part_]
+    ]
+  where
+    scraper = CodeBlock 0

@@ -13,19 +13,21 @@ import           Utils
 parser :: Parser Text [Int]
 parser = linesP &** integerP
 
-part :: Ord a => (Int -> a) -> [Int] -> Int
-part f =
+go :: Ord a => (Int -> a) -> [Int] -> Int
+go f =
   product . take 3 . map fst . sortOn (f . snd) . Map.toList . mapFromListCount
 
 part1 :: [Int] -> Int
-part1 = part Down
+part1 = go Down
 
 part2 :: [Int] -> Int
-part2 = part id
+part2 = go id
 
 tasks =
   Tasks
     (AOC 2026 1)
-    (CodeBlock 0)
-    parser
-    [task part1 186276 & taskPart 1, task part2 193050 & taskPart 2]
+    [ run parser part1 [ex scraper 186276, part 1]
+    , run parser part2 [ex scraper 193050, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

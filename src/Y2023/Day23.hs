@@ -103,9 +103,10 @@ optimizeStraight m =
       Map.adjust (map $ edgePlus right) left
         $ Map.adjust (map $ edgePlus left) right
         $ Map.delete middle m
-      where edgePlus pA e
-              | eTarget e == middle = Edge (w1 + w2) pA
-              | otherwise = e
+      where
+        edgePlus pA e
+          | eTarget e == middle = Edge (w1 + w2) pA
+          | otherwise = e
 
 optimize :: Ord t => Graph t -> Graph t
 optimize = iterateSettleL optimizeStraight
@@ -143,10 +144,12 @@ part2 = maximum . allPathsGrid . ttraceF mkdot . optimize . mkGraph
 tasks =
   Tasks
     (AOC 2023 23)
-    (CodeBlock 0)
-    parser
-    [ AssertExample "all paths" [94, 90, 86, 82, 82, 74]
-        $ reverse . sort . map length . paths
-    , task part1 94 & taskPart 1
-    , task part2 154 & taskPart 2
+    [ run
+        parser
+        (reverse . sort . map length . paths)
+        [ex scraper [94, 90, 86, 82, 82, 74]]
+    , run parser part1 [ex scraper 94, part 1]
+    , run parser part2 [ex scraper 154, part 2]
     ]
+  where
+    scraper = CodeBlock 0

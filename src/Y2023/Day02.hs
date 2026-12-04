@@ -52,4 +52,11 @@ part2 :: [Gm] -> Int
 part2 = sum . map (power . necessary . gmRolls)
 
 tasks :: Tasks
-tasks = Tasks (AOC 2023 2) (CodeBlock 0) parser [Task part1 8, Task part2 2286]
+tasks =
+  Tasks
+    (AOC 2023 2)
+    [ run parser part1 [ex scraper 8, part 1]
+    , run parser part2 [ex scraper 2286, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

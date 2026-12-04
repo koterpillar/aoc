@@ -61,16 +61,11 @@ part2 = traceTail 10
 tasks =
   Tasks
     (AOC 2022 9)
-    (CodeBlock 3)
-    parser
-    [ Assert
-        "drag rope 1"
-        [Position2 2 0, Position2 1 0]
-        (dragRope E [Position2 1 0, Position2 0 0])
-    , Assert
-        "drag rope 2"
-        [Position2 2 1, Position2 1 1]
-        (dragRope E [Position2 1 1, Position2 0 0])
-    , task part1 13
-    , task part2 36 & taskScraper (CodeBlock 7)
+    [ run_
+        (dragRope E)
+        [ given [Position2 1 0, Position2 0 0] [Position2 2 0, Position2 1 0]
+        , given [Position2 1 1, Position2 0 0] [Position2 2 1, Position2 1 1]
+        ]
+    , run parser part1 [ex (CodeBlock 3) 13, part 1]
+    , run parser part2 [ex (CodeBlock 7) 36, part 2]
     ]

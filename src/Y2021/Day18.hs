@@ -117,55 +117,67 @@ part2 ns = maximum [magnitude (snadd n1 n2) | n1 <- ns, n2 <- ns]
 tasks =
   Tasks
     (AOC 2021 18)
-    (CodeBlock 7)
-    (linesP &** snailIntP)
-    [ Assert "split 9" Nothing (snsplit $ PNumber 9)
-    , Assert "split 11" (Just $ parse "[5,6]") (snsplit $ PNumber 11)
-    , Assert "split 12" (Just $ parse "[6,6]") (snsplit $ PNumber 12)
-    , Assert
-        "explode"
-        (Just $ parse "[[[[0,9],2],3],4]")
-        (snexplode $ parse "[[[[[9,8],1],2],3],4]")
-    , Assert
-        "explode 2"
-        (Just $ parse "[7,[6,[5,[7,0]]]]")
-        (snexplode $ parse "[7,[6,[5,[4,[3,2]]]]]")
-    , Assert
-        "explode 3"
-        (Just $ parse "[[3,[2,[8,0]]],[9,[5,[4,[3,2]]]]]")
-        (snexplode $ parse "[[3,[2,[1,[7,3]]]],[6,[5,[4,[3,2]]]]]")
-    , Assert
-        "explode 4"
-        (Just
-           $ parse
-               "[[[[4,0],[5,4]],[[0,[7,6]],[9,5]]],[7,[[[3,7],[4,3]],[[6,3],[8,8]]]]]")
-        (snexplode
-           $ parse
+    [ run_
+        (snsplit . PNumber)
+        [ given 9 Nothing
+        , given 11 (Just $ parse "[5,6]")
+        , given 12 (Just $ parse "[6,6]")
+        ]
+    , run
+        snailIntP
+        snexplode
+        [ ex (Inline "[[[[[9,8],1],2],3],4]") (Just $ parse "[[[[0,9],2],3],4]")
+        , ex (Inline "[7,[6,[5,[4,[3,2]]]]]") (Just $ parse "[7,[6,[5,[7,0]]]]")
+        , ex
+            (Inline "[[3,[2,[1,[7,3]]]],[6,[5,[4,[3,2]]]]]")
+            (Just $ parse "[[3,[2,[8,0]]],[9,[5,[4,[3,2]]]]]")
+        , ex
+            (Inline
                "[[[[4,0],[5,0]],[[[4,5],[2,6]],[9,5]]],[7,[[[3,7],[4,3]],[[6,3],[8,8]]]]]")
-    , Assert "magnitude" 1384
-        $ magnitude
-        $ parse "[[[[0,7],4],[[7,8],[6,0]]],[8,1]]"
-    , Assert "sum example 1" (parse "[[[[1,1],[2,2]],[3,3]],[4,4]]")
-        $ snsum [PPair (PNumber x) (PNumber x) | x <- [1 .. 4]]
-    , Assert "sum example 2" (parse "[[[[3,0],[5,3]],[4,4]],[5,5]]")
-        $ snsum [PPair (PNumber x) (PNumber x) | x <- [1 .. 5]]
-    , Assert "sum example 3" (parse "[[[[5,0],[7,4]],[5,5]],[6,6]]")
-        $ snsum [PPair (PNumber x) (PNumber x) | x <- [1 .. 6]]
-    , Assert "add example 1" (parse "[[[[0,7],4],[[7,8],[6,0]]],[8,1]]")
-        $ snadd (parse "[[[[4,3],4],4],[7,[[8,4],9]]]") (parse "[1,1]")
-    , Assert
-        "add example 2"
-        (parse "[[[[4,0],[5,4]],[[7,7],[6,0]]],[[8,[7,7]],[[7,9],[5,0]]]]")
-        $ snadd
-            (parse "[[[0,[4,5]],[0,0]],[[[4,5],[2,6]],[9,5]]]")
-            (parse "[7,[[[3,7],[4,3]],[[6,3],[8,8]]]]")
-    , AssertExample
-        "sum"
-        (parse "[[[[6,6],[7,6]],[[7,7],[7,0]]],[[[7,7],[7,7]],[[7,8],[9,9]]]]")
+            (Just
+               $ parse
+                   "[[[[4,0],[5,4]],[[0,[7,6]],[9,5]]],[7,[[[3,7],[4,3]],[[6,3],[8,8]]]]]")
+        ]
+    , run
+        snailIntP
+        magnitude
+        [ex (Inline "[[[[0,7],4],[[7,8],[6,0]]],[8,1]]") 1384]
+    , run_
         snsum
-    , Task part1 4140
-    , Task part2 3993
+        -- sum example 1
+        [ given (pairs 4) (parse "[[[[1,1],[2,2]],[3,3]],[4,4]]")
+        -- sum example 2
+        , given (pairs 5) (parse "[[[[3,0],[5,3]],[4,4]],[5,5]]")
+        -- sum example 3
+        , given (pairs 6) (parse "[[[[5,0],[7,4]],[5,5]],[6,6]]")
+        ]
+    , run_
+        (uncurry snadd)
+        -- add example 1
+        [ given
+            (parse "[[[[4,3],4],4],[7,[[8,4],9]]]", parse "[1,1]")
+            (parse "[[[[0,7],4],[[7,8],[6,0]]],[8,1]]")
+        -- add example 2
+        , given
+            ( parse "[[[0,[4,5]],[0,0]],[[[4,5],[2,6]],[9,5]]]"
+            , parse "[7,[[[3,7],[4,3]],[[6,3],[8,8]]]]")
+            (parse "[[[[4,0],[5,4]],[[7,7],[6,0]]],[[8,[7,7]],[[7,9],[5,0]]]]")
+        ]
+    , run
+        parser
+        snsum
+        [ ex
+            scraper
+            (parse
+               "[[[[6,6],[7,6]],[[7,7],[7,0]]],[[[7,7],[7,7]],[[7,8],[9,9]]]]")
+        ]
+    , run parser part1 [ex scraper 4140, part 1]
+    , run parser part2 [ex scraper 3993, part 2]
     ]
+  where
+    pairs n = [PPair (PNumber x) (PNumber x) | x <- [1 .. n]]
+    parser = linesP &** snailIntP
+    scraper = CodeBlock 7
 
 instance FromJSON SnailInt where
   parseJSON p = PNumber <$> parseJSON p <|> mkPair <$> parseJSON p

@@ -60,8 +60,6 @@ part2 = result . parseIn part2Expr
 tasks =
   Tasks
     (AOC 2024 3)
-    (CodeBlock 0)
-    stringP
-    [ task part1 161 & taskPart 1
-    , task part2 48 & taskPart 2 & taskScraper (CodeBlock 1)
+    [ run stringP part1 [ex (CodeBlock 0) 161, part 1]
+    , run stringP part2 [ex (CodeBlock 1) 48, part 2]
     ]

@@ -81,4 +81,11 @@ part2 n =
 decode :: Map Text Int -> Ticket -> Map Text Int
 decode assignment (Ticket fs) = Map.mapWithKey (\t i -> fs !! i) assignment
 
-tasks = Tasks (AOC 2020 16) (CodeBlock 1) notesP [Task part1 71, Task part2 1]
+tasks =
+  Tasks
+    (AOC 2020 16)
+    [ run notesP part1 [ex scraper 71, part 1]
+    , run notesP part2 [ex scraper 1, part 2]
+    ]
+  where
+    scraper = CodeBlock 1

@@ -45,6 +45,6 @@ part2 = sum . map (decimal . extractChars)
 tasks =
   Tasks
     (AOC 2023 1)
-    (CodeBlock 0)
-    parser
-    [task part1 142, task part2 281 & taskScraper (CodeBlock 1)]
+    [ run parser part1 [ex (CodeBlock 0) 142, part 1]
+    , run parser part2 [ex (CodeBlock 1) 281, part 2]
+    ]

@@ -70,4 +70,11 @@ gearRatio :: [Number] -> Maybe Int
 gearRatio [(n1, _), (n2, _)] = Just $ n1 * n2
 gearRatio _                  = Nothing
 
-tasks = Tasks (AOC 2023 3) (CodeBlock 0) parser [Task part1 4361, Task part2 467835]
+tasks =
+  Tasks
+    (AOC 2023 3)
+    [ run parser part1 [ex scraper 4361, part 1]
+    , run parser part2 [ex scraper 467835, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

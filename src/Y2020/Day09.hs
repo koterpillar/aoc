@@ -43,6 +43,9 @@ findSum' target xs rest
 tasks =
   Tasks
     (AOC 2020 9)
-    (CodeBlock 0)
-    (linesP &** integerP)
-    [Task findInvalid 127, Task findSum 62]
+    [ run parser findInvalid [ex scraper 127, part 1]
+    , run parser findSum [ex scraper 62, part 2]
+    ]
+  where
+    parser = linesP &** integerP
+    scraper = CodeBlock 0

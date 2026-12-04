@@ -14,4 +14,11 @@ part1 = sum . maximumOn sum
 part2 :: [[Int]] -> Int
 part2 = sum . join . take 3 . sortOn (negate . sum)
 
-tasks = Tasks (AOC 2022 1) (CodeBlock 0) parser [Task part1 24000, Task part2 45000]
+tasks =
+  Tasks
+    (AOC 2022 1)
+    [ run parser part1 [ex scraper 24000, part 1]
+    , run parser part2 [ex scraper 45000, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

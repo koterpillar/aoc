@@ -330,6 +330,9 @@ testCubify = length . _gGrids . cubify . fst
 tasks =
   Tasks
     (AOC 2022 22)
-    (CodeBlock 0)
-    parser
-    [Task part1 6032, Task testCubify 6, Task part2 5031]
+    [ run parser part1 [ex scraper 6032, part 1]
+    , run parser testCubify [ex scraper 6]
+    , run parser part2 [ex scraper 5031, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

@@ -100,4 +100,11 @@ part2 input =
     invisibleTo p (sensor, beacon) =
       manhattanDistance p sensor > manhattanDistance beacon sensor
 
-tasks = Tasks (AOC 2022 15) (CodeBlock 0) parser [Task part1 26, Task part2 56000011]
+tasks =
+  Tasks
+    (AOC 2022 15)
+    [ run parser part1 [ex scraper 26, part 1]
+    , run parser part2 [ex scraper 56000011, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

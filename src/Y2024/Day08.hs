@@ -55,8 +55,8 @@ antinodes af g =
     (p1, p2) <- pairs g
     af b p1 p2
 
-part :: AntinodesFn -> Grid2 Char -> Int
-part af g =
+go :: AntinodesFn -> Grid2 Char -> Int
+go af g =
   ttrace
     (displayG $ flip Map.union g $ Map.fromList (map (, '#') (Set.toList as)))
     Set.size
@@ -65,14 +65,16 @@ part af g =
     as = antinodes af g
 
 part1 :: Grid2 Char -> Int
-part1 = part antinode1
+part1 = go antinode1
 
 part2 :: Grid2 Char -> Int
-part2 = part antinode2
+part2 = go antinode2
 
 tasks =
   Tasks
     (AOC 2024 8)
-    (CodeBlock 0)
-    parser
-    [task part1 14 & taskPart 1, task part2 34 & taskPart 2]
+    [ run parser part1 [ex scraper 14, part 1]
+    , run parser part2 [ex scraper 34, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

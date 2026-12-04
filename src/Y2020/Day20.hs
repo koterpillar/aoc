@@ -310,25 +310,31 @@ tasks :: Tasks
 tasks =
   Tasks
     (AOC 2020 20)
-    (CodeBlock 0)
-    parseTiles
-    [ task (product . findCorners) 20899048083289 & taskPart 1
-    , AssertExample "findTileSize" tileSize findTileSize
-    , AssertExample "fixupExample . mergeIds" exampleMergedIds
-        $ fixupExample . mergeIds
-    , AssertExample "fixupExampleGrid . mergeT" exampleMerged
-        $ displayG . fixupExampleGrid . mergeT
-    , Assert "monster counts itself" [Position2 0 0] (monsterOrigins monster)
-    , Assert
-        "monster counts itself plus dot"
-        [Position2 0 0]
-        (monsterOrigins $ Map.insert (Position2 100 100) () monster)
-    , Assert
-        "monster counts itself shifted"
-        [Position2 2 2]
-        (monsterOrigins (shiftG (Position2 2 2) monster))
-    , Task (countMonsters . fixupGrid fixupExample . mergeT) 2
-    , AssertExample "countMonsters" (setFromList [0, 2])
-        $ setFromList . map countMonsters . flips . mergeT
-    , task (subtractMonstersFlips . mergeT) 273 & taskPart 2
+    [ run parseTiles (product . findCorners) [ex scraper 20899048083289, part 1]
+    , run parseTiles findTileSize [ex scraper tileSize]
+    , run parseTiles (fixupExample . mergeIds) [ex scraper exampleMergedIds]
+    , run
+        parseTiles
+        (displayG . fixupExampleGrid . mergeT)
+        [ex scraper exampleMerged]
+    , run_
+        monsterOrigins
+        -- monster counts itself
+        [ given monster [Position2 0 0]
+        -- monster counts itself plus dot
+        , given (Map.insert (Position2 100 100) () monster) [Position2 0 0]
+        -- monster counts itself shifted
+        , given (shiftG (Position2 2 2) monster) [Position2 2 2]
+        ]
+    , run
+        parseTiles
+        (countMonsters . fixupGrid fixupExample . mergeT)
+        [ex scraper 2, part_]
+    , run
+        parseTiles
+        (setFromList . map countMonsters . flips . mergeT)
+        [ex scraper (setFromList [0, 2])]
+    , run parseTiles (subtractMonstersFlips . mergeT) [ex scraper 273, part 2]
     ]
+  where
+    scraper = CodeBlock 0

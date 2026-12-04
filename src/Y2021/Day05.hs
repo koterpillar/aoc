@@ -51,10 +51,11 @@ part2 = countOnLines vlOn2
 tasks =
   Tasks
     (AOC 2021 5)
-    (CodeBlock 0)
-    (linesP &** ventLineP)
-    [ Assert "On point" True
-        $ vlOn (Position2 2 4) (Position2 2 5, Position2 2 3)
-    , Task part1 5
-    , Task part2 12
+    -- On point
+    [ run_ (vlOn (Position2 2 4)) [given (Position2 2 5, Position2 2 3) True]
+    , run parser part1 [ex scraper 5, part 1]
+    , run parser part2 [ex scraper 12, part 2]
     ]
+  where
+    parser = linesP &** ventLineP
+    scraper = CodeBlock 0

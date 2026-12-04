@@ -68,16 +68,16 @@ rCPU (Loop cpu)      = cpu
 rCPU (OOB cpu)       = cpu
 rCPU (StrageOOB cpu) = cpu
 
-run :: Program -> CPU -> Result
-run program cpu
+runProgram :: Program -> CPU -> Result
+runProgram program cpu
   | looped cpu = Loop cpu
   | isOOB program cpu = OOB cpu
   | not (mapMember (cPC cpu) program) = StrageOOB cpu
-  | otherwise = run program (step program cpu)
+  | otherwise = runProgram program (step program cpu)
 
 findLoop :: Program -> Int
 findLoop program =
-  let Loop cpu = run program mkCPU
+  let Loop cpu = runProgram program mkCPU
    in cAcc cpu
 
 flipInstruction :: Instruction -> Maybe Instruction
@@ -98,7 +98,7 @@ runOneFlip program cpu =
     Nothing -> runFlip program (step program cpu)
     Just i' ->
       let cpu' = execute i' cpu
-          result' = run program cpu'
+          result' = runProgram program cpu'
        in case result' of
             r@OOB {} -> r
             r        -> runFlip program $ execute instr cpu
@@ -113,4 +113,10 @@ findOOB program =
     r       -> error $ "No OOB, got: " ++ show r
 
 tasks =
-  Tasks (AOC 2020 8) (CodeBlock 0) parseProgram [Task findLoop 5, Task findOOB 8]
+  Tasks
+    (AOC 2020 8)
+    [ run parseProgram findLoop [ex scraper 5, part 1]
+    , run parseProgram findOOB [ex scraper 8, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

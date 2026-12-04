@@ -51,10 +51,13 @@ part2 (p, fs) = displayG $ foldl (flip applyFold) p fs
 tasks =
   Tasks
     (AOC 2021 13)
-    (CodeBlock 1)
-    parseInstructions
-    [ Assert "foldY" (Position2 1 4) (applyFoldPoint (FoldY 7) (Position2 1 10))
-    , Assert "foldY" (Position2 1 4) (applyFoldPoint (FoldY 7) (Position2 1 4))
-    , task part1 17 & taskPart 1
-    , taskBlind part2
+    [ run_
+        (applyFoldPoint (FoldY 7))
+        [ given (Position2 1 10) (Position2 1 4)
+        , given (Position2 1 4) (Position2 1 4)
+        ]
+    , run parseInstructions part1 [ex scraper 17, part 1]
+    , run parseInstructions part2 [ex_ scraper, part_]
     ]
+  where
+    scraper = CodeBlock 1

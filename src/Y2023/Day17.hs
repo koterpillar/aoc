@@ -67,6 +67,8 @@ part2 = solve ultraMoves $ \st -> stL st >= 4
 tasks =
   Tasks
     (AOC 2023 17)
-    (CodeBlock 0)
-    parser
-    [task part1 102 & taskPart 1, task part2 94 & taskPart 2]
+    [ run parser part1 [ex scraper 102, part 1]
+    , run parser part2 [ex scraper 94, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

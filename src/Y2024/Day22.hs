@@ -64,8 +64,6 @@ part2 ss = maximum es
 tasks =
   Tasks
     (AOC 2024 22)
-    (CodeBlock 1)
-    parser
-    [ task part1 37327623 & taskPart 1
-    , task part2 23 & taskPart 2 & taskScraper (CodeBlock 5)
+    [ run parser part1 [ex (CodeBlock 1) 37327623, part 1]
+    , run parser part2 [ex (CodeBlock 5) 23, part 2]
     ]

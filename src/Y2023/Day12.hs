@@ -8,7 +8,6 @@ import           Control.Parallel.Strategies (parMap, rpar)
 
 import qualified Data.Map                    as Map
 import qualified Data.Set                    as Set
-import qualified Data.Text                   as Text
 
 import           AOC
 import           Grid                        (middleDot)
@@ -92,9 +91,10 @@ counts =
     case posSplit ps of
       Nothing -> Map.singleton (knownCounts ps) 1
       Just (pl, k, pr) -> (cl `countsAppend` cr) `mapSum` ca
-        where cl = counts pl
-              cr = counts pr
-              ca = counts $ Map.insert k Y ps
+        where
+          cl = counts pl
+          cr = counts pr
+          ca = counts $ Map.insert k Y ps
 
 lineLength :: Line -> Int
 lineLength ps =
@@ -328,68 +328,65 @@ part2 :: [InputLine] -> Int
 part2 = part1 . map part2unfold
 
 tasks =
-  Tasks (AOC 2023 12) (CodeBlock 1) parser
-    $ [ Assert "countsAppend" (Map.fromList [([], 1), ([1], 2), ([1, 1], 1)])
-          $ let m = Map.fromList [([], 1), ([1], 1)]
-             in countsAppend m m
+  Tasks
+    (AOC 2023 12)
+    [ run_
+        (countsAppend m)
+        [given m (Map.fromList [([], 1), ([1], 2), ([1, 1], 1)])]
+    , run_
+        (counts . mkLine)
+        [given line expected | (line, expected) <- countExamples]
+    , run_
+        (uncurry possibilitiesAlignLast)
+        [ given (mkLine [Y, Y, Y, Y], [4]) (Just 1)
+        , given (mkLine [Q, Y, Q, Q], [3]) Nothing
+        ]
+    , run_ (flip possibilitiesSingle [1]) [given spacedLine (Just 20)]
+    -- part 1 line checks, in example order
+    , run parser (map possibilities) [ex scraper [1, 4, 1, 1, 4, 10]]
+    , run parser part1 [ex scraper 21, part 1]
+    -- part 2 line checks, in example order
+    , run
+        parser
+        (map (possibilities . part2unfold))
+        [ex scraper [1, 16384, 1, 16, 2500, 506250]]
+    , run parser part2 [ex scraper 525152, part 2]
+    ]
+  where
+    scraper = CodeBlock 1
+    m = Map.fromList [([], 1), ([1], 1)]
+    spacedLine =
+      mkLine' $ intercalate [Nothing] $ replicate 4 $ replicate 5 $ Just Q
+    countExamples =
+      [ ([Y], Map.fromList [([1], 1)])
+      , ([Q, Y, Y, Q], Map.fromList [([2], 1), ([3], 2), ([4], 1)])
+      , ( replicate 3 Q
+        , Map.fromList [([], 1), ([1], 3), ([1, 1], 1), ([2], 2), ([3], 1)])
+      , ( replicate 4 Q
+        , Map.fromList
+            [ ([], 1)
+            , ([1], 4)
+            , ([1, 1], 3)
+            , ([1, 2], 1)
+            , ([2], 3)
+            , ([2, 1], 1)
+            , ([3], 2)
+            , ([4], 1)
+            ])
+      , ( replicate 5 Q
+        , Map.fromList
+            [ ([], 1)
+            , ([1], 5)
+            , ([1, 1], 6)
+            , ([1, 1, 1], 1)
+            , ([1, 2], 3)
+            , ([1, 3], 1)
+            , ([2], 4)
+            , ([2, 1], 3)
+            , ([2, 2], 1)
+            , ([3], 3)
+            , ([3, 1], 1)
+            , ([4], 2)
+            , ([5], 1)
+            ])
       ]
-        ++ [ let l' = mkLine l
-            in Assert ("counts " <> Text.pack (lineShow l')) r $ counts l'
-           | (l, r) <-
-               [ ([Y], Map.fromList [([1], 1)])
-               , ([Q, Y, Y, Q], Map.fromList [([2], 1), ([3], 2), ([4], 1)])
-               , ( replicate 3 Q
-                 , Map.fromList
-                     [([], 1), ([1], 3), ([1, 1], 1), ([2], 2), ([3], 1)])
-               , ( replicate 4 Q
-                 , Map.fromList
-                     [ ([], 1)
-                     , ([1], 4)
-                     , ([1, 1], 3)
-                     , ([1, 2], 1)
-                     , ([2], 3)
-                     , ([2, 1], 1)
-                     , ([3], 2)
-                     , ([4], 1)
-                     ])
-               , ( replicate 5 Q
-                 , Map.fromList
-                     [ ([], 1)
-                     , ([1], 5)
-                     , ([1, 1], 6)
-                     , ([1, 1, 1], 1)
-                     , ([1, 2], 3)
-                     , ([1, 3], 1)
-                     , ([2], 4)
-                     , ([2, 1], 3)
-                     , ([2, 2], 1)
-                     , ([3], 3)
-                     , ([3, 1], 1)
-                     , ([4], 2)
-                     , ([5], 1)
-                     ])
-               ]
-           ]
-        ++ [ Assert "possibilitiesAlignLast" (Just 1)
-               $ possibilitiesAlignLast (mkLine [Y, Y, Y, Y]) [4]
-           , Assert "possibilitiesAlignLast" Nothing
-               $ possibilitiesAlignLast (mkLine [Q, Y, Q, Q]) [3]
-           , Assert "possibilitiesSingle" (Just 20)
-               $ possibilitiesSingle
-                   (mkLine'
-                      $ intercalate [Nothing]
-                      $ replicate 4
-                      $ replicate 5
-                      $ Just Q)
-                   [1]
-           ]
-        ++ [ AssertExample ("part 1 line " <> tshow i) r
-             $ possibilities . flip (!!) i
-           | (i, r) <- zip [0 ..] [1, 4, 1, 1, 4, 10]
-           ]
-        ++ [Task part1 21]
-        ++ [ AssertExample ("part 2 line " <> tshow i) r
-             $ possibilities . part2unfold . flip (!!) i
-           | (i, r) <- zip [0 ..] [1, 16384, 1, 16, 2500, 506250]
-           ]
-        ++ [Task part2 525152]

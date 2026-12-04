@@ -26,6 +26,8 @@ part2 (as, bs) = sum $ map similarity as
 tasks =
   Tasks
     (AOC 2024 1)
-    (CodeBlock 0)
-    parser
-    [task part1 11 & taskPart 1, task part2 31 & taskPart 2]
+    [ run parser part1 [ex scraper 11, part 1]
+    , run parser part2 [ex scraper 31, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

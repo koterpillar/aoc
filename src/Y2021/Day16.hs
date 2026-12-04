@@ -116,23 +116,22 @@ part2 (Operator _ 7 [p1, p2]) =
     else 0
 part2 _ = error "unexpected operator"
 
-assertPacket :: Text -> Packet -> Text -> Task a
-assertPacket msg packet input = Assert msg (Right packet) (runParse parse input)
-
 tasks =
   Tasks
     (AOC 2021 16)
-    (InlineCode 8)
-    (pureP ttrim &* parse)
-    [ assertPacket "literal packet" (Literal 6 2021) "D2FE28"
-    , assertPacket
-        "operator packet 1"
-        (Operator 1 6 [Literal 6 10, Literal 2 20])
-        "38006F45291200"
-    , assertPacket
-        "operator packet 2"
-        (Operator 7 3 [Literal 2 1, Literal 4 2, Literal 1 3])
-        "EE00D40C823060"
-    , Task part1 31
-    , Task part2 54
+    [ run_
+        (runParse parse)
+        [ given "D2FE28" (Right $ Literal 6 2021)
+        , given
+            "38006F45291200"
+            (Right $ Operator 1 6 [Literal 6 10, Literal 2 20])
+        , given
+            "EE00D40C823060"
+            (Right $ Operator 7 3 [Literal 2 1, Literal 4 2, Literal 1 3])
+        ]
+    , run parser part1 [ex scraper 31, part 1]
+    , run parser part2 [ex scraper 54, part 2]
     ]
+  where
+    parser = pureP ttrim &* parse
+    scraper = InlineCode 8

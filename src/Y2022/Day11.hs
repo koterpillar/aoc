@@ -134,14 +134,20 @@ moves worryDiv rounds =
     when (r `mod` 100 == 0 || r == 1 || r == 20) $ traceM $ "Round " ++ show r
     when (r `mod` 1000 == 0 || r == 1 || r == 20) traceSeen
 
-part :: Integer -> Int -> Situation -> Int
-part worryDiv rounds = mbusiness . execState (moves worryDiv rounds)
+go :: Integer -> Int -> Situation -> Int
+go worryDiv rounds = mbusiness . execState (moves worryDiv rounds)
 
 part1 :: Situation -> Int
-part1 = part 3 20
+part1 = go 3 20
 
 part2 :: Situation -> Int
-part2 = part 1 10000
+part2 = go 1 10000
 
 tasks =
-  Tasks (AOC 2022 11) (CodeBlock 0) parser [Task part1 10605, Task part2 2713310158]
+  Tasks
+    (AOC 2022 11)
+    [ run parser part1 [ex scraper 10605, part 1]
+    , run parser part2 [ex scraper 2713310158, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

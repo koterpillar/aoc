@@ -29,6 +29,8 @@ splitintwo lst = zip (take half lst) (drop half lst)
 tasks =
   Tasks
     (AOC 2017 1)
-    (Inline "91212129")
-    (linesP &* singleP &* charactersP)
-    [Task go 9, Task go2 6]
+    [ run parser go [given "91212129" 9, part 1]
+    , run parser go2 [given "91212129" 6, part 2]
+    ]
+  where
+    parser = linesP &* singleP &* charactersP

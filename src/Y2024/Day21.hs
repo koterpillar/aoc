@@ -142,8 +142,8 @@ numericValue =
            WButton n -> Just $ head $ show n
            _ -> Nothing)
 
-part :: Int -> [Code] -> Int
-part n = sum . map go
+solve :: Int -> [Code] -> Int
+solve n = sum . map go
   where
     go code = traceShow ("code", waShow code, "nv", nv, "l", l) nv * l
       where
@@ -151,21 +151,22 @@ part n = sum . map go
         l = llength $ superRemotePresses n code
 
 part1 :: [Code] -> Int
-part1 = part 2
+part1 = solve 2
 
 part2 :: [Code] -> Int
-part2 = part 25
+part2 = solve 25
 
 tasks =
   Tasks
     (AOC 2024 21)
-    (CodeBlock 3)
-    parser
-    [ Assert "level 1 keypad" "<A^A^^>AvvvA" -- different from the example but same length
-        $ waShow
-        $ snd
-        $ enterCode (robotAction humanAction numeric)
-        $ justParse codeP "029A"
-    , task part1 126384 & taskPart 1
-    , taskBlind part2 & taskPart 2
+    [ run_ level1Keypad [given "029A" "<A^A^^>AvvvA"] -- different from the example but same length
+    , run parser part1 [ex scraper 126384, part 1]
+    , run parser part2 [ex_ scraper, part 2]
     ]
+  where
+    scraper = CodeBlock 3
+    level1Keypad =
+      waShow
+        . snd
+        . enterCode (robotAction humanAction numeric)
+        . justParse codeP

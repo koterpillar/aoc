@@ -156,17 +156,23 @@ testWorkflows =
 tasks =
   Tasks
     (AOC 2023 19)
-    (CodeBlock 0)
-    parser
-    [ task (uncurry part1) 19114 & taskPart 1
-    , Assert "metaPartCount all" (4000 ^ 4) $ metaPartCount metaPartAll
-    , Assert "metaAccepts empty" (4000 ^ 4)
-        $ metaAccepts (Map.singleton "in" [Accept]) "in" metaPartAll
-    , Assert "metaAccepts x > 2000" (4000 ^ 4 `div` 2)
-        $ metaAccepts testWorkflows "hax" metaPartAll
-    , Assert "metaAccepts x < 2001" (4000 ^ 4 `div` 2)
-        $ metaAccepts testWorkflows "hax" metaPartAll
-    , Assert "metaAccepts m then x" (4000 ^ 4 `div` 2)
-        $ metaAccepts testWorkflows "h1m" metaPartAll
-    , task (part2 . fst) 167409079868000 & taskPart 2
+    [ run parser (uncurry part1) [ex scraper 19114, part 1]
+    -- metaPartCount all
+    , run_ metaPartCount [given metaPartAll (4000 ^ 4)]
+    -- metaAccepts empty
+    , run_
+        (metaAccepts (Map.singleton "in" [Accept]) "in")
+        [given metaPartAll (4000 ^ 4)]
+    , run_
+        (\workflow -> metaAccepts testWorkflows workflow metaPartAll)
+        -- metaAccepts x > 2000
+        [ given "hax" (4000 ^ 4 `div` 2)
+        -- metaAccepts x < 2001
+        , given "hbx" (4000 ^ 4 `div` 2)
+        -- metaAccepts m then x
+        , given "h1m" (4000 ^ 4 `div` 2)
+        ]
+    , run parser (part2 . fst) [ex scraper 167409079868000, part 2]
     ]
+  where
+    scraper = CodeBlock 0

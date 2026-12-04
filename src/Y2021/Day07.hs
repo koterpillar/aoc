@@ -40,11 +40,10 @@ part2 = minimum . fuelOptions fuelConsumption2
 tasks =
   Tasks
     (AOC 2021 7)
-    LastCodeBlock
-    crabsP
-    [ Assert "groupPositions" [2, 0, 1] $ groupPositions [0, 2, 0]
-    , Assert "Fuel consumption 2 for 1" 1 $ fuelConsumption2 1
-    , Assert "Fuel consumption 2 for 4" (1 + 2 + 3 + 4) $ fuelConsumption2 4
-    , Task part1 37
-    , Task part2 168
+    [ run_ groupPositions [given [0, 2, 0] [2, 0, 1]]
+    , run_ fuelConsumption2 [given 1 1, given 4 (1 + 2 + 3 + 4)]
+    , run crabsP part1 [ex scraper 37, part 1]
+    , run crabsP part2 [ex scraper 168, part 2]
     ]
+  where
+    scraper = LastCodeBlock

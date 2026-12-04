@@ -41,4 +41,10 @@ countTrees2 g =
         ]
 
 tasks =
-  Tasks (AOC 2020 3) (CodeBlock 0) dotGridP [Task countTrees1 7, Task countTrees2 336]
+  Tasks
+    (AOC 2020 3)
+    [ run dotGridP countTrees1 [ex scraper 7, part 1]
+    , run dotGridP countTrees2 [ex scraper 336, part 2]
+    ]
+  where
+    scraper = CodeBlock 0

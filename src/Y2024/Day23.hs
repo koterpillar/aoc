@@ -38,8 +38,7 @@ part1 :: Input -> Int
 part1 = countIf hasCH . triads
 
 part2 :: Input -> Text
-part2 =
-  Text.intercalate "," . toList . maximumOn length . brokenCliques
+part2 = Text.intercalate "," . toList . maximumOn length . brokenCliques
 
 -- Not all possible cliques are found, see https://en.wikipedia.org/wiki/Clique_problem
 brokenCliques :: Ord v => Graph v -> [Set v]
@@ -53,6 +52,8 @@ brokenCliques g =
 tasks =
   Tasks
     (AOC 2024 23)
-    (CodeBlock 0)
-    parser
-    [task part1 7 & taskPart 1, task part2 "co,de,ka,ta" & taskPart 2]
+    [ run parser part1 [ex scraper 7, part 1]
+    , run parser part2 [ex scraper "co,de,ka,ta", part 2]
+    ]
+  where
+    scraper = CodeBlock 0
