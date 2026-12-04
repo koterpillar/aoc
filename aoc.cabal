@@ -188,6 +188,7 @@ library
       Y2026.Day01
       Y2026.Day02
       Y2026.Day03
+      Y2026.Day04
       Z3A
   other-modules:
       Paths_aoc
