@@ -66,15 +66,6 @@ literalBits = bitsValue <$> go
 mkPacket :: BitString -> Packet
 mkPacket = evalState spacket
 
-hexDigitP :: Parser Char Int
-hexDigitP = Parser go
-  where
-    go c
-      | isDigit c = Right $ ord c - ord '0'
-      | inRange 'a' 'f' c = Right $ ord c - ord 'a' + 10
-      | inRange 'A' 'F' c = Right $ ord c - ord 'A' + 10
-      | otherwise = Left $ "Invalid hex digit " <> show c
-
 hexToBits :: [Int] -> BitString
 hexToBits = concatMap (htb 4)
   where

@@ -12,9 +12,6 @@ import           Utils
 parser :: Parser Text [[Int]]
 parser = linesP &** charactersP &** (pureP Text.singleton &* integerP)
 
-calc :: [Int] -> Int
-calc = foldr (\x acc -> acc * 10 + x) 0 . reverse
-
 findBatt :: Int -> [Int] -> [Int]
 findBatt 0 _ = []
 findBatt n xs = md : findBatt (pred n) rest
@@ -23,7 +20,7 @@ findBatt n xs = md : findBatt (pred n) rest
     rest = drop 1 $ dropWhile (/= md) xs
 
 go :: Int -> [[Int]] -> Int
-go n = sum . map (calc . findBatt n)
+go n = sum . map (fromDigits . findBatt n)
 
 part1 = go 2
 

@@ -11,6 +11,7 @@ module Utils
   , module Utils.Base
   , module Utils.Iterate
   , module Utils.Map
+  , module Utils.Numeric
   , module Utils.Set
   , module Utils.Text
   , module Utils.Trace
@@ -100,6 +101,7 @@ import           Text.Read
 import           Utils.Base
 import           Utils.Iterate
 import           Utils.Map
+import           Utils.Numeric
 import           Utils.Set
 import           Utils.Text
 import           Utils.Trace

@@ -77,8 +77,7 @@ guessNumbers allnumbers = flip mapLookup result
         ]
 
 readDisplay :: Reading -> Int
-readDisplay (Reading allnumbers digits) =
-  foldl (\n d -> n * 10 + d) 0 digitsValues
+readDisplay (Reading allnumbers digits) = fromDigits digitsValues
   where
     guess = guessNumbers allnumbers
     digitsValues = map (fromJust . guess) digits

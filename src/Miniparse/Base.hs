@@ -99,20 +99,6 @@ readP = stringP &* Parser readEitherErr
 integerP :: Parser Text Int
 integerP = readP
 
-hexP :: Parser Text Int
-hexP =
-  Parser
-    $ Data.Text.Read.hexadecimal >=> \(i, t) ->
-        if Text.null t
-          then pure i
-          else Left $ "hexP: trailing input: " <> show t
-  where
-    go c
-      | isDigit c = Right $ ord c - ord '0'
-      | inRange 'a' 'f' c = Right $ ord c - ord 'a' + 10
-      | inRange 'A' 'F' c = Right $ ord c - ord 'A' + 10
-      | otherwise = Left $ "Invalid hex digit " <> show c
-
 integersP :: Text -> Parser Text [Int]
 integersP sep = tsplitP sep &** integerP
 
@@ -129,10 +115,30 @@ stringP :: Parser Text String
 stringP = charactersP
 
 digitP :: Parser Char Int
-digitP = pureP Text.singleton &* integerP
+digitP = digitBaseP 10
 
 digitsP :: Parser Text [Int]
 digitsP = charactersP &** digitP
+
+hexDigitP :: Parser Char Int
+hexDigitP = digitBaseP 16
+
+hexP :: Parser Text Int
+hexP = fromDigitsBase 16 <$> charactersP &** hexDigitP
+
+digitBaseP :: Int -> Parser Char Int
+digitBaseP base = Parser p
+  where
+    p c
+      | inRange '0' '9' c = go '0' 0 c
+      | inRange 'a' 'z' c = go 'a' 10 c
+      | inRange 'A' 'Z' c = go 'A' 10 c
+    go bc bn c =
+      let d = ord c - ord bc + bn
+       in if d < base
+            then Right d
+            else Left
+                   $ "digitBaseP " <> show base <> ": invalid digit " <> show c
 
 position2P :: Parser Text Position2
 position2P = tsplitP "," &* ap2P Position2 integerP integerP

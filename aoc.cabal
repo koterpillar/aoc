@@ -44,6 +44,7 @@ library
       Utils.Base
       Utils.Iterate
       Utils.Map
+      Utils.Numeric
       Utils.Set
       Utils.Text
       Utils.Trace
