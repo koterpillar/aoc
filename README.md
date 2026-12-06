@@ -7,14 +7,16 @@ Cookies and copy the _value_ of `session` cookie to `.session-cookie`.
 
 ## Running
 
+Requires [watchexec](https://github.com/watchexec/watchexec#install).
+
 ```shell
-stack build --file-watch --exec main
+./run
 
 # specific year, last day
-stack build --file-watch --exec 'main 2017'
+./run 2017
 
 # specific year and day
-stack build --file-watch --exec 'main 2017 05'
+./run 2017 05
 
 # See main/Main.hs for more
 ```

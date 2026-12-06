@@ -1,0 +1,8 @@
+#!/bin/sh
+
+cd "$(dirname "$0")" || exit 1
+
+exec watchexec --on-busy-update queue --shell=none \
+    --filter '*.hs' --filter '*.c' --filter '*.h' --filter '*.cabal' \
+    --filter package.yaml --filter stack.yaml --filter stack.yaml.lock \
+    -- stack build --exec "main $*"
