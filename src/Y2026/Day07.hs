@@ -1,3 +1,5 @@
+{-# LANGUAGE OverloadedRecordDot #-}
+
 module Y2026.Day07
   ( tasks
   ) where
@@ -7,123 +9,103 @@ import qualified Data.Set  as Set
 import qualified Data.Text as Text
 
 import           AOC
-import           Grid
+import           Path
 import           Utils
-import           Z3A
 
-data Instr
-  = Direct Position2
-  | Offset Text Position2
-  | Between Text Text
-  deriving (Eq, Ord, Show)
+data LE = LE
+  { m :: Map Text Rational
+  , x :: Rational
+  , y :: Rational
+  } deriving (Eq, Ord, Show, Generic) -- sum of all points * coefficients plus c
 
-iKeys :: Instr -> [Text]
-iKeys (Direct _)    = []
-iKeys (Offset a _)  = [a]
-iKeys (Between a b) = [a, b]
+instance Hashable LE
 
-iUnseen :: Set Text -> Instr -> Bool
-iUnseen s = all (flip Set.notMember s) . iKeys
+leMul :: Rational -> LE -> LE
+leMul a l = LE (fmap (* a) l.m) (l.x * a) (l.y * a)
 
-type Input = Map Text [Instr]
+leAdd :: LE -> LE -> LE
+leAdd a b = LE (Map.unionWith (+) a.m b.m) (a.x + b.x) (a.y + b.y)
+
+leMC :: Text -> LE -> Rational
+leMC t l = mapLookupE "leMC" t l.m
+
+type Input = [LE] -- every le equals zero
 
 parser :: Parser Text Input
-parser =
-  Map.fromListWith (++) . map (second (: []))
-    <$> linesP &** (wordsP &* unconsP &* (idP &= Parser go))
+parser = linesP &** (wordsP &* Parser go)
   where
-    go ["is", "at", p]                  = Direct <$> runParse pp p
-    go ["is", p, "from", o]             = Offset o <$> runParse pp p
-    go ["is", "between", o1, "and", o2] = Right $ Between o1 o2
-    pp = pureP (Text.replace "+" "") &* position2P
+    go [a, "is", "at", p] = mk (Map.singleton a (-1)) <$> runParse pp p
+    go [a, "is", p, "from", b] =
+      mk (Map.fromList [(a, -1), (b, 1)]) <$> runParse pp p
+    go [b, "is", "between", a, "and", c] =
+      Right $ LE (Map.fromList [(a, 1), (b, -2), (c, 1)]) 0 0
+    mk :: Map Text Rational -> (Int, Int) -> LE
+    mk m (x, y) = LE m (fromInteger $ toInteger x) (fromInteger $ toInteger y)
+    pp = pureP (Text.replace "+" "") &* tsplitP "," &* (integerP &+ integerP)
 
-comma (Position2 px py) = tshow px <> "," <> tshow py
+zeroed :: Text -> LE -> LE
+zeroed t l =
+  case Map.lookup t l.m of
+    Just 0 -> LE (Map.filter (/= 0) l.m) l.x l.y
+    _      -> error $ "Expected to zero " ++ show t ++ " but got " ++ show l
 
-part1 :: Input -> Text
-part1 = comma . flip getItem "SHOVEL"
-
-getItem :: Input -> Text -> Position2
-getItem m t = fromJustE "getItem" $ go mempty t
+substitute :: Text -> LE -> LE -> LE
+substitute t replacement original =
+  zeroed t $ leAdd original $ leMul (negate oc / rc) replacement
   where
-    go seen t =
-      if Set.member t seen
-        then Nothing
-        else ch (Set.insert t seen) t
-               $ traceShowId
-               $ filter (iUnseen seen)
-               $ fromMaybe []
-               $ Map.lookup (traceShowF (length seen, ) t) m
-    ch _ _ [] = Nothing
-    ch _ _ (Direct p:_) = Just p
-    ch seen t (Offset o p:rest) = (pointPlus p <$> go seen o) <|> ch seen t rest
-    ch seen t (Between o1 o2:rest) =
-      (half <$> go seen o1 <*> go seen o2) <|> ch seen t rest
+    rc = leMC t replacement
+    oc = leMC t original
 
-half :: Position2 -> Position2 -> Position2
-half (Position2 x1 y1) (Position2 x2 y2) =
-  Position2 ((x1 + x2) `div` 2) ((y1 + y2) `div` 2)
+getItem :: Input -> Text -> (Rational, Rational)
+getItem m t =
+  result
+    $ last
+    $ fromJustE "getItem"
+    $ aStarDepthGoal go estimate (m, LE (Map.singleton t 1) 0 0)
+  where
+    result (_, t) = (t.x, t.y)
+    estimate (_, le) = length le.m
+    go (m, l) = do
+      (ls, m') <- picks m
+      common <- intersect (Map.keys ls.m) (Map.keys l.m)
+      let l' = substitute common ls l
+      pure (m', l')
 
-part2 :: Input -> Text
-part2 = comma . runZ3 . solve2 "X"
+simp = simplifySingle
 
-allKeys :: Input -> Set Text
-allKeys m =
-  Set.fromList $ do
-    (k, is) <- Map.toList m
-    i <- is
-    k : iKeys i
+isSingle :: LE -> Maybe (Text, LE)
+isSingle l =
+  case Map.keys l.m of
+    [t] ->
+      if t /= "X" && t /= "SHOVEL"
+        then Just (t, l)
+        else Nothing
+    _ -> Nothing
 
-mkZPoint :: Position2 -> Z3 (AST, AST)
-mkZPoint (Position2 x y) = do
-  vx <- mkInteger (fromIntegral x)
-  vy <- mkInteger (fromIntegral y)
-  pure (vx, vy)
+substitute' :: Text -> LE -> LE -> Maybe LE
+substitute' t replacement original
+  | replacement == original = Nothing
+  | Map.member t original.m = Just $ substitute t replacement original
+  | otherwise = Just original
 
-solve2 :: Text -> Input -> Z3 Position2
-solve2 t m = do
-  ks <-
-    fmap Map.fromList
-      $ for (Set.toList $ allKeys m) $ \k -> do
-      x <- mkFreshIntVar $ Text.unpack k ++ "x"
-      y <- mkFreshIntVar $ Text.unpack k ++ "y"
-      pure (k, (x, y))
-  let kx k = fst $ mapLookupE "kx" k ks
-  let ky k = snd $ mapLookupE "ky" k ks
-  for_ (Map.toList m) $ \(b, is) ->
-    for_ is $ \case
-      Direct p -> do
-        (vx, vy) <- mkZPoint p
-        optimizeAssert =<< mkEq (kx b) vx
-        optimizeAssert =<< mkEq (ky b) vy
-      Offset a p -> do
-        (vx, vy) <- mkZPoint p
-        optimizeAssert =<< mkEq (kx b) =<< mkAdd [kx a, vx]
-        optimizeAssert =<< mkEq (ky b) =<< mkAdd [ky a, vy]
-      Between a c -> do
-        xab <- mkSub [kx b, kx a]
-        yab <- mkSub [ky b, ky a]
-        xbc <- mkSub [kx c, kx b]
-        ybc <- mkSub [ky c, ky b]
-        optimizeAssert =<< mkEq xab xbc
-        optimizeAssert =<< mkEq yab ybc
-  m <- optimizeRun
-  tx <- fromInteger . fromJustE "tx" <$> evalInt m (kx t)
-  ty <- fromInteger . fromJustE "ty" <$> evalInt m (ky t)
-  let result = Position2 tx ty
-  when (result == Position2 0 0) $ error "zero result"
-  pure result
+simplifySingle :: Input -> Input
+simplifySingle m =
+  case listToMaybe (mapMaybe isSingle m) of
+    Just (t, l) -> mapMaybe (substitute' t l) m
+    Nothing     -> m
 
-test =
-  Map.fromList
-    [ ("A", [Between "X" "B"])
-    , ("B", [Between "A" "Y", Direct (Position2 3 6)])
-    , ("Y", [Direct (Position2 4 8)])
-    ]
+out :: (Rational, Rational) -> Text
+out (px, py) = s px <> "," <> s py
+  where
+    s = tshow . round
+
+part1 :: Text -> Input -> Text
+part1 t = out . flip getItem t . traceShowId . iterateSettleL simp
 
 tasks =
   Tasks
     (AOC 2026 7)
-    [ run parser part1 [ex (CodeBlock 0) "10185,13797", part 1] & taskTimeout 2
-    , run_ part2 [given test "1,2"]
-    , run parser part2 [part 2] & taskTimeout 2
+    [ run parser (part1 "SHOVEL") [ex (CodeBlock 0) "10185,13797", part 1]
+        & taskTimeout 1
+    , run parser (part1 "X") [part 2] & taskTimeout 2
     ]
