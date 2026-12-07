@@ -15,7 +15,7 @@ data Instr
   = Direct Position2
   | Offset Text Position2
   | Between Text Text
-  deriving (Show)
+  deriving (Eq, Ord, Show)
 
 iKeys :: Instr -> [Text]
 iKeys (Direct _)    = []
@@ -40,7 +40,7 @@ parser =
 comma (Position2 px py) = tshow px <> "," <> tshow py
 
 part1 :: Input -> Text
-part1 = comma . flip getItem "SHOVEL" . traceShowId
+part1 = comma . flip getItem "SHOVEL"
 
 getItem :: Input -> Text -> Position2
 getItem m t = fromJustE "getItem" $ go mempty t
@@ -88,7 +88,7 @@ solve2 t m = do
       y <- mkFreshIntVar $ Text.unpack k ++ "y"
       pure (k, (x, y))
   let kx k = fst $ mapLookupE "kx" k ks
-  let ky k = fst $ mapLookupE "ky" k ks
+  let ky k = snd $ mapLookupE "ky" k ks
   for_ (Map.toList m) $ \(b, is) ->
     for_ is $ \case
       Direct p -> do
@@ -109,11 +109,21 @@ solve2 t m = do
   m <- optimizeRun
   tx <- fromInteger . fromJustE "tx" <$> evalInt m (kx t)
   ty <- fromInteger . fromJustE "ty" <$> evalInt m (ky t)
-  pure $ Position2 tx ty
+  let result = Position2 tx ty
+  when (result == Position2 0 0) $ error "zero result"
+  pure result
+
+test =
+  Map.fromList
+    [ ("A", [Between "X" "B"])
+    , ("B", [Between "A" "Y", Direct (Position2 3 6)])
+    , ("Y", [Direct (Position2 4 8)])
+    ]
 
 tasks =
   Tasks
     (AOC 2026 7)
     [ run parser part1 [ex (CodeBlock 0) "10185,13797", part 1] & taskTimeout 2
+    , run_ part2 [given test "1,2"]
     , run parser part2 [part 2] & taskTimeout 2
     ]
