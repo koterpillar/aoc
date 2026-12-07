@@ -71,14 +71,16 @@ getItem m t =
       let l' = substitute common ls l
       pure (m', l')
 
-simp = simplifySingle
-
-isSingle :: LE -> Maybe (Text, LE)
-isSingle l =
+canExclude :: Text -> LE -> Maybe (Text, LE)
+canExclude t l =
   case Map.keys l.m of
-    [t] ->
-      if t /= "X" && t /= "SHOVEL"
-        then Just (t, l)
+    [k] ->
+      if k /= t
+        then Just (k, l)
+        else Nothing
+    [k, _] ->
+      if k /= t
+        then Just (k, l)
         else Nothing
     _ -> Nothing
 
@@ -88,9 +90,9 @@ substitute' t replacement original
   | Map.member t original.m = Just $ substitute t replacement original
   | otherwise = Just original
 
-simplifySingle :: Input -> Input
-simplifySingle m =
-  case listToMaybe (mapMaybe isSingle m) of
+exclude :: Text -> Input -> Input
+exclude t m =
+  case listToMaybe (mapMaybe (canExclude t) m) of
     Just (t, l) -> mapMaybe (substitute' t l) m
     Nothing     -> m
 
@@ -100,7 +102,7 @@ out (px, py) = s px <> "," <> s py
     s = tshow . round
 
 part1 :: Text -> Input -> Text
-part1 t = out . flip getItem t . traceShowId . iterateSettleL simp
+part1 t = out . flip getItem t . traceShowId . iterateSettleL (exclude t)
 
 tasks =
   Tasks
