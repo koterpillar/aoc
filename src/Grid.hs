@@ -17,7 +17,10 @@ import           Utils
 data Position2 = Position2
   { pX :: !Int
   , pY :: !Int
-  } deriving (Eq, Ord, Show, Generic)
+  } deriving (Eq, Ord, Generic)
+
+instance Show Position2 where
+  showsPrec d (Position2 pX pY) = showParen (d > 10) $ showString "P\8322 " . showsPrec 11 pX . showString " " . showsPrec 11 pY
 
 instance Hashable Position2
 
@@ -29,6 +32,9 @@ instance Monoid Position2 where
 
 pointM :: Int -> Position2 -> Position2
 pointM m (Position2 x y) = Position2 (m * x) (m * y)
+
+pointDiv :: Int -> Position2 -> Position2
+pointDiv d (Position2 x y) = Position2 (x `div` d) (y `div` d)
 
 pointPlus :: Position2 -> Position2 -> Position2
 pointPlus (Position2 x1 y1) (Position2 x2 y2) = Position2 (x1 + x2) (y1 + y2)
@@ -87,11 +93,12 @@ compressValues :: [Int] -> Int -> Int
 compressValues xs = f
   where
     xss = sort xs
-    mv = Map.fromList $ zip xss [1, 3 ..]
-    f x = case Map.lookupLE x mv of
+    mv = Map.fromList $ zip xss [1,3 ..]
+    f x =
+      case Map.lookupLE x mv of
         Just (x', v)
-            | x == x' -> v
-            | otherwise -> succ v
+          | x == x' -> v
+          | otherwise -> succ v
         Nothing -> 0
 
 -- | Compress X and Y ranges of the points separately.
