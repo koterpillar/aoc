@@ -1,22 +1,21 @@
 module Ranges where
 
-import Data.List (uncons)
-import Data.List.Extra (unsnoc)
+import           Data.List       (uncons)
+import           Data.List.Extra (unsnoc)
 
 -- Ranges are a list of non-overlapping half-open intervals [a, b)
 newtype Ranges = Ranges
-    { toList :: [(Int, Int)]
-    }
-    deriving (Ord, Eq, Show)
+  { toList :: [(Int, Int)]
+  } deriving (Ord, Eq, Show)
 
 empty :: Ranges
 empty = Ranges []
 
 _mk1 :: Int -> Int -> (Int, Int)
 _mk1 a b
-    | a == b = error $ "singleton: empty interval " <> show (a, b)
-    | a > b = error $ "singleton: negative interval " <> show (a, b)
-    | otherwise = (a, b)
+  | a == b = error $ "singleton: empty interval " <> show (a, b)
+  | a > b = error $ "singleton: negative interval " <> show (a, b)
+  | otherwise = (a, b)
 
 unsafeFromList :: [(Int, Int)] -> Ranges
 unsafeFromList = Ranges . map (uncurry _mk1)
@@ -31,10 +30,10 @@ _add1 :: Int -> Int -> Ranges -> Ranges
 _add1 a b = unsafeFromList . go a b . toList
   where
     go a b [] = [(a, b)]
-    go a b ((c, d) : rs)
-        | b < c = (a, b) : (c, d) : rs
-        | d < a = (c, d) : go a b rs
-        | otherwise = go (min a c) (max b d) rs
+    go a b ((c, d):rs)
+      | b < c = (a, b) : (c, d) : rs
+      | d < a = (c, d) : go a b rs
+      | otherwise = go (min a c) (max b d) rs
 
 union :: Ranges -> Ranges -> Ranges
 union = _apply _add1
@@ -46,13 +45,13 @@ _remove1 :: Int -> Int -> Ranges -> Ranges
 _remove1 a b = unsafeFromList . go . toList
   where
     go [] = []
-    go ((c, d) : rs)
-        | b <= c = (c, d) : rs
-        | d <= a = (c, d) : go rs
-        | a <= c && d <= b = go rs
-        | a <= c = (b, d) : go rs
-        | d <= b = (c, a) : go rs
-        | otherwise = (c, a) : (b, d) : go rs
+    go ((c, d):rs)
+      | b <= c = (c, d) : rs
+      | d <= a = (c, d) : go rs
+      | a <= c && d <= b = go rs
+      | a <= c = (b, d) : go rs
+      | d <= b = (c, a) : go rs
+      | otherwise = (c, a) : (b, d) : go rs
 
 subtract :: Ranges -> Ranges -> Ranges
 subtract = _apply _remove1

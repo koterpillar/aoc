@@ -7,12 +7,12 @@ module Utils.Trace
   , traceShowM
   ) where
 
-import           Data.ByteString (ByteString)
-import qualified Data.ByteString as ByteString
+import           Data.ByteString      (ByteString)
+import qualified Data.ByteString      as ByteString
 import qualified Data.ByteString.Lazy as LBS
 
-import           Data.Text       (Text)
-import qualified Data.Text       as Text
+import           Data.Text            (Text)
+import qualified Data.Text            as Text
 
 import           Debug.Trace
 import           GHC.IO

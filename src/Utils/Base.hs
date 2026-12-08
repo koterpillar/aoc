@@ -124,7 +124,7 @@ inRange :: Ord k => k -> k -> k -> Bool
 inRange lo hi k = lo <= k && k <= hi
 
 zipTail :: [a] -> [(a, a)]
-zipTail [] = []
+zipTail []      = []
 zipTail a@(_:t) = zip a t
 
 zipWithTail :: (a -> a -> b) -> [a] -> [b]
@@ -164,7 +164,14 @@ lastE _ x    = last x
 indexE :: Show a => String -> Int -> [a] -> a
 indexE msg i xs
   | i < 0 = error $ "indexE: " <> show i <> " is negative: " <> msg
-  | i >= length xs = error $ "indexE: " <> show i <> " too large (length " <> show (length xs) <> "): " <> msg
+  | i >= length xs =
+    error
+      $ "indexE: "
+          <> show i
+          <> " too large (length "
+          <> show (length xs)
+          <> "): "
+          <> msg
   | otherwise = xs !! i
 
 findTuple :: Foldable t => (a -> Bool) -> t (k, a) -> Maybe k
