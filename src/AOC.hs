@@ -362,7 +362,7 @@ runSteps ::
      forall raw input answer.
      Parser raw input -> (input -> answer) -> [Step raw input answer] -> Task
 runSteps parser solve steps =
-  Task 40 $ \puzzle ->
+  Task 5 $ \puzzle ->
     for_ steps $ \(Step source action) -> execute puzzle source action
   where
     loadInput :: Puzzle -> StepInput raw input -> IO input
