@@ -44,13 +44,11 @@ example :: [Component]
 example =
   map parseComp ["0/2", "2/2", "2/3", "3/4", "3/5", "0/1", "10/1", "9/10"]
 
-data BridgeState =
-  BridgeState
-    { bsBridge    :: [Component]
-    , bsLastPort  :: Port
-    , bsRemaining :: Set Component
-    }
-  deriving (Ord, Eq, Show)
+data BridgeState = BridgeState
+  { bsBridge    :: [Component]
+  , bsLastPort  :: Port
+  , bsRemaining :: Set Component
+  } deriving (Ord, Eq, Show)
 
 bsInitial :: [Component] -> BridgeState
 bsInitial cs = BridgeState {..}

@@ -36,14 +36,12 @@ type Program = [Instruction]
 
 type Address = Int
 
-data Computer =
-  Computer
-    { _cRegisters   :: Registers
-    , _cProgram     :: Program
-    , _cIP          :: Address
-    , _cMulExecuted :: Int
-    }
-  deriving (Eq, Ord, Show)
+data Computer = Computer
+  { _cRegisters   :: Registers
+  , _cProgram     :: Program
+  , _cIP          :: Address
+  , _cMulExecuted :: Int
+  } deriving (Eq, Ord, Show)
 
 makeLenses ''Computer
 

@@ -20,13 +20,11 @@ import           Text.Parsec.String
 
 import           Utils
 
-data R3 =
-  R3
-    { r3x :: !Int
-    , r3y :: !Int
-    , r3z :: !Int
-    }
-  deriving (Ord, Eq, Show)
+data R3 = R3
+  { r3x :: !Int
+  , r3y :: !Int
+  , r3z :: !Int
+  } deriving (Ord, Eq, Show)
 
 r3add :: R3 -> R3 -> R3
 r3add (R3 x1 y1 z1) (R3 x2 y2 z2) = R3 (x1 + x2) (y1 + y2) (z1 + z2)
@@ -34,25 +32,26 @@ r3add (R3 x1 y1 z1) (R3 x2 y2 z2) = R3 (x1 + x2) (y1 + y2) (z1 + z2)
 r3sub :: R3 -> R3 -> R3
 r3sub (R3 x1 y1 z1) (R3 x2 y2 z2) = R3 (x1 - x2) (y1 - y2) (z1 - z2)
 
-data Pt v =
-  Pt
-    { ppos :: !v
-    , pvel :: !v
-    , pacc :: !v
-    }
-  deriving (Eq, Show, Functor)
+data Pt v = Pt
+  { ppos :: !v
+  , pvel :: !v
+  , pacc :: !v
+  } deriving (Eq, Show, Functor)
 
 type P3 = Pt R3
 
 parsep3 :: Parser P3
 parsep3 =
-  Pt <$> (string "p=" *> parser3) <*> (string ", v=" *> parser3) <*>
-  (string ", a=" *> parser3)
+  Pt
+    <$> (string "p=" *> parser3)
+    <*> (string ", v=" *> parser3)
+    <*> (string ", a=" *> parser3)
 
 parser3 :: Parser R3
 parser3 =
-  string "<" *> (R3 <$> num <*> (string "," *> num) <*> (string "," *> num)) <*
-  string ">"
+  string "<"
+    *> (R3 <$> num <*> (string "," *> num) <*> (string "," *> num))
+    <* string ">"
   where
     num = many (char ' ') *> int
 

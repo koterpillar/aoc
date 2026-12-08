@@ -28,5 +28,5 @@ parsePipes =
     readPipeLine (p':_:ps') =
       let p = read p'
           ps = map read ps'
-       in [(p, Set.singleton p2) | p2 <- ps] ++
-          [(p2, Set.singleton p) | p2 <- ps]
+       in [(p, Set.singleton p2) | p2 <- ps]
+            ++ [(p2, Set.singleton p) | p2 <- ps]

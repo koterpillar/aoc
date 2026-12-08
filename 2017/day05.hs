@@ -10,13 +10,11 @@ type Offset = Int
 
 type Program = M.Map Address Offset
 
-data Computer =
-  Computer
-    { cIP      :: !Address
-    , cProgram :: !Program
-    , cTime    :: !Int
-    }
-  deriving (Show)
+data Computer = Computer
+  { cIP      :: !Address
+  , cProgram :: !Program
+  , cTime    :: !Int
+  } deriving (Show)
 
 step' :: (Int -> Int) -> Computer -> Either Int Computer
 step' changeOffset (Computer idx instrs time) =

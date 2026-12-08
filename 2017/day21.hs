@@ -41,11 +41,9 @@ chunked2 n = chunked2' $ chunksOf n
 chunked2_23 :: Iso' [[a]] [[[[a]]]]
 chunked2_23 = chunked2' chunksOf23
 
-newtype Pattern =
-  Pattern
-    { pItems :: [[Bool]]
-    }
-  deriving (Eq, Ord)
+newtype Pattern = Pattern
+  { pItems :: [[Bool]]
+  } deriving (Eq, Ord)
 
 pIso :: Iso' Pattern [[Bool]]
 pIso = iso pItems Pattern
@@ -64,10 +62,9 @@ instance Show Pattern where
 pSize :: Pattern -> Int
 pSize (Pattern p) = length p
 
-newtype Grid =
-  Grid
-    { gGrid :: [[Bool]]
-    }
+newtype Grid = Grid
+  { gGrid :: [[Bool]]
+  }
 
 gIso :: Iso' Grid [[Bool]]
 gIso = iso gGrid Grid
@@ -88,11 +85,10 @@ gPatternSize g =
 gPatterns :: Iso' Grid [[Pattern]]
 gPatterns = gIso . chunked2_23 . mapping (mapping (from pIso))
 
-data Rule =
-  Rule
-    { rFrom :: Pattern
-    , rTo   :: Pattern
-    }
+data Rule = Rule
+  { rFrom :: Pattern
+  , rTo   :: Pattern
+  }
 
 parseRule :: Parser Rule
 parseRule = Rule <$> parsePattern <*> (string " => " *> parsePattern)
@@ -123,8 +119,8 @@ type Rules = Map Pattern Pattern
 
 pApply :: Rules -> Pattern -> Pattern
 pApply rules p =
-  fromMaybe (error $ "Pattern " ++ show p ++ " not found in rules") $
-  Map.lookup (pCanonical p) rules
+  fromMaybe (error $ "Pattern " ++ show p ++ " not found in rules")
+    $ Map.lookup (pCanonical p) rules
 
 gApply :: Rules -> Grid -> Grid
 gApply rules g = g ^. gPatterns . to (map $ map $ pApply rules) . from gPatterns
@@ -136,19 +132,19 @@ toRules = Map.fromList . map (pCanonical . rFrom &&& rTo)
 
 exampleRules :: Rules
 exampleRules =
-  toRules $
-  map
-    (justParse parseRule)
-    ["../.# => ##./#../...", ".#./..#/### => #..#/..../..../#..#"]
+  toRules
+    $ map
+        (justParse parseRule)
+        ["../.# => ##./#../...", ".#./..#/### => #..#/..../..../#..#"]
 
 gTotalDots :: Grid -> Int
 gTotalDots =
-  sum .
-  map
-    (sum .
-     map
-       (\x ->
-          if x
-            then 1
-            else 0)) .
-  gGrid
+  sum
+    . map
+        (sum
+           . map
+               (\x ->
+                  if x
+                    then 1
+                    else 0))
+    . gGrid

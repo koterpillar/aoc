@@ -16,13 +16,11 @@ type Name = String
 
 type Weight = Int
 
-data Program =
-  Program
-    { pName     :: Name
-    , pWeight   :: Weight
-    , pChildren :: [Name]
-    }
-  deriving (Eq, Show)
+data Program = Program
+  { pName     :: Name
+  , pWeight   :: Weight
+  , pChildren :: [Name]
+  } deriving (Eq, Show)
 
 parseLine :: String -> Program
 parseLine ln =

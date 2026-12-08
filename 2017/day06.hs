@@ -21,8 +21,8 @@ redistribute banks = banks'''
     banks' = M.insert maxIndex 0 banks
     banks'' = M.map (+ uniform) banks'
     leftovers =
-      M.fromList $
-      zip (map (`mod` cnt) [maxIndex + 1 ..]) (replicate leftover 1)
+      M.fromList
+        $ zip (map (`mod` cnt) [maxIndex + 1 ..]) (replicate leftover 1)
     banks''' = M.unionWith (+) banks'' leftovers
 
 mkBanks :: [Int] -> Banks

@@ -70,11 +70,10 @@ tIndexOf a t@Tree {} = i1 <|> i2
     i1 = tIndexOf a (tLeft t)
     i2 = (+ tSize (tLeft t)) <$> tIndexOf a (tRight t)
 
-data SpinList =
-  SpinList
-    { slCurrent  :: !Int
-    , slContents :: !(Tree Int)
-    }
+data SpinList = SpinList
+  { slCurrent  :: !Int
+  , slContents :: !(Tree Int)
+  }
 
 slLength :: SpinList -> Int
 slLength = tSize . slContents

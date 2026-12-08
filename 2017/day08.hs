@@ -18,13 +18,12 @@ type Register = String
 
 type Value = Int
 
-data Instr =
-  Instr
-    { iReg           :: Register
-    , iInc           :: Value
-    , iConditionReg  :: Register
-    , iConditionFunc :: Value -> Bool
-    }
+data Instr = Instr
+  { iReg           :: Register
+  , iInc           :: Value
+  , iConditionReg  :: Register
+  , iConditionFunc :: Value -> Bool
+  }
 
 parseInstr :: String -> Instr
 parseInstr str = Instr {..}

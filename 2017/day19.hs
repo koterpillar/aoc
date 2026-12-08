@@ -17,9 +17,11 @@ type Grid = Map Position2 Char
 
 startPos :: Grid -> Position2
 startPos g =
-  fst $
-  head $
-  mapMaybe (\x -> (,) (Position2 x 0) <$> Map.lookup (Position2 x 0) g) [0 ..]
+  fst
+    $ head
+    $ mapMaybe
+        (\x -> (,) (Position2 x 0) <$> Map.lookup (Position2 x 0) g)
+        [0 ..]
 
 path :: Grid -> String
 path g = go g (startPos g) S

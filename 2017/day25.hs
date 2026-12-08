@@ -30,13 +30,11 @@ data Direction
   | TMRigh
   deriving (Eq, Ord, Show)
 
-data TM =
-  TM
-    { _tmPosition :: !Position
-    , _tmTape     :: !IntSet
-    , _tmState    :: !TMState
-    }
-  deriving (Eq, Ord)
+data TM = TM
+  { _tmPosition :: !Position
+  , _tmTape     :: !IntSet
+  , _tmState    :: !TMState
+  } deriving (Eq, Ord)
 
 makeLenses ''TM
 
@@ -68,11 +66,12 @@ tmAtRelative offset = lens getRelative setRelative
         Just () -> 1
         Nothing -> 0
     setRelative tm v =
-      tm & tmTape %~
-      (case v of
-         1 -> IntSet.insert
-         0 -> IntSet.delete)
-        (pos tm)
+      tm
+        & tmTape
+            %~ (case v of
+                  1 -> IntSet.insert
+                  0 -> IntSet.delete)
+                 (pos tm)
 
 type Program = Map (TMState, Value) (Value, Direction, TMState)
 

@@ -37,8 +37,9 @@ paths r = do
       | Set.null targets = pure 0
       | otherwise = do
         (next, dist) <-
-          Map.toList $
-          Map.filterWithKey (\c d -> c `Set.member` targets) $
-          fromMaybe Map.empty $ Map.lookup start r
+          Map.toList
+            $ Map.filterWithKey (\c d -> c `Set.member` targets)
+            $ fromMaybe Map.empty
+            $ Map.lookup start r
         fromNext <- go next (Set.delete next targets)
         pure $ dist + fromNext

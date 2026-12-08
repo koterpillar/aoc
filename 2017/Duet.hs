@@ -40,13 +40,11 @@ type Program = [Instruction]
 
 type Address = Int
 
-data Computer =
-  Computer
-    { _cRegisters :: Registers
-    , _cProgram   :: Program
-    , _cIP        :: Address
-    }
-  deriving (Eq, Ord, Show)
+data Computer = Computer
+  { _cRegisters :: Registers
+  , _cProgram   :: Program
+  , _cIP        :: Address
+  } deriving (Eq, Ord, Show)
 
 makeLenses ''Computer
 
@@ -55,15 +53,13 @@ data Paused =
   Paused Register Computer
   deriving (Eq, Ord, Show)
 
-data Duet =
-  Duet
-    { _dComp0      :: Either Paused Computer
-    , _dComp1      :: Either Paused Computer
-    , _dSentBy0    :: [Value]
-    , _dSentBy1    :: [Value]
-    , _dTotalSent1 :: Int
-    }
-  deriving (Eq, Ord, Show)
+data Duet = Duet
+  { _dComp0      :: Either Paused Computer
+  , _dComp1      :: Either Paused Computer
+  , _dSentBy0    :: [Value]
+  , _dSentBy1    :: [Value]
+  , _dTotalSent1 :: Int
+  } deriving (Eq, Ord, Show)
 
 makeLenses ''Duet
 
@@ -136,8 +132,8 @@ step c = go (c ^. cInstruction) c
 
 duetStopped :: Duet -> Bool
 duetStopped d =
-  stoppedPair (d ^. dComp0) (d ^. dSentBy1) &&
-  stoppedPair (d ^. dComp1) (d ^. dSentBy0)
+  stoppedPair (d ^. dComp0) (d ^. dSentBy1)
+    && stoppedPair (d ^. dComp1) (d ^. dSentBy0)
   where
     stoppedPair (Right c) _ = stopped c
     stoppedPair (Left _) [] = True

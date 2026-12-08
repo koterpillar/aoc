@@ -53,15 +53,13 @@ gBounds g = (Position2 xmin ymin, Position2 xmax ymax)
     ys = map pY ps
     ps = Map.keys g
 
-data World =
-  World
-    { _wGrid          :: !Grid
-    , _wVirusPos      :: !Position2
-    , _wVirusDir      :: !Direction4
-    , _wTurnsInfected :: !Int
-    , _wSteps         :: !Int
-    }
-  deriving (Ord, Eq)
+data World = World
+  { _wGrid          :: !Grid
+  , _wVirusPos      :: !Position2
+  , _wVirusDir      :: !Direction4
+  , _wTurnsInfected :: !Int
+  , _wSteps         :: !Int
+  } deriving (Ord, Eq)
 
 makeLenses ''World
 
@@ -97,9 +95,12 @@ wAt p = wGrid . at p . non Clean
 
 step :: World -> World
 step (!w) =
-  w & wAt curPos .~ newState & wVirusPos .~ newPos & wVirusDir .~ newDir &
-  wTurnsInfected +~ infected &
-  wSteps +~ progress 10000 (w ^. wSteps) 1
+  w
+    & wAt curPos .~ newState
+    & wVirusPos .~ newPos
+    & wVirusDir .~ newDir
+    & wTurnsInfected +~ infected
+    & wSteps +~ progress 10000 (w ^. wSteps) 1
   where
     curPos = w ^. wVirusPos
     curState = w ^. wAt curPos
