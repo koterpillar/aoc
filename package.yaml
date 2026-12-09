@@ -44,6 +44,7 @@ language: GHC2021
 default-extensions:
   - FunctionalDependencies
   - LambdaCase
+  - OverloadedRecordDot
   - OverloadedStrings
   - RecordWildCards
 

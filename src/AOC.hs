@@ -1,5 +1,4 @@
-{-# LANGUAGE GADTs               #-}
-{-# LANGUAGE OverloadedRecordDot #-}
+{-# LANGUAGE GADTs #-}
 
 module AOC
   ( getExample

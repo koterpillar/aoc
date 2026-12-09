@@ -20,12 +20,12 @@ data Position2 = Position2
   } deriving (Eq, Ord, Generic)
 
 instance Show Position2 where
-  showsPrec d (Position2 pX pY) =
+  showsPrec d p =
     showParen (d > 10)
       $ showString "P\8322 "
-          . showsPrec 11 pX
+          . showsPrec 11 p.pX
           . showString " "
-          . showsPrec 11 pY
+          . showsPrec 11 p.pY
 
 instance Hashable Position2
 

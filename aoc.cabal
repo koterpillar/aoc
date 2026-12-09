@@ -203,6 +203,7 @@ library
   default-extensions:
       FunctionalDependencies
       LambdaCase
+      OverloadedRecordDot
       OverloadedStrings
       RecordWildCards
   build-depends:
@@ -242,6 +243,7 @@ executable main
   default-extensions:
       FunctionalDependencies
       LambdaCase
+      OverloadedRecordDot
       OverloadedStrings
       RecordWildCards
   ghc-options: -threaded -with-rtsopts=-N
