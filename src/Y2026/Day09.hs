@@ -16,7 +16,7 @@ import           Utils
 data Trace
   = Obstruction
   | Damaged
-  | Trace (Set Direction4)
+  | Trace Direction4 Direction4
   deriving (Eq, Ord, Show, Generic)
 
 instance Hashable Trace
@@ -48,7 +48,7 @@ instance GridItem Trace where
      in c
 
 mkTrace :: Direction4 -> Direction4 -> Trace
-mkTrace a b = Trace $ Set.fromList [a, b]
+mkTrace a b = Trace a b
 
 type Board = Grid2 Trace
 
@@ -56,11 +56,11 @@ parser :: Parser Text Board
 parser = charGridP' $ choiceP [(c, i) | (c, _, i, _) <- traceChars]
 
 isTrace :: Trace -> Bool
-isTrace (Trace _) = True
-isTrace _         = False
+isTrace (Trace _ _) = True
+isTrace _           = False
 
 connectsTo :: Direction4 -> Trace -> Bool
-connectsTo d (Trace ds)  = Set.member d ds
+connectsTo d (Trace a b) = a == d || b == d
 connectsTo d Obstruction = False
 connectsTo d Damaged     = False
 
@@ -75,15 +75,15 @@ bCandidates g p = do
   t <- traces
   for_ allDir4 $ \d ->
     for_ (bLookup (walk d p) g) $ \t1 ->
-      guard
-        $ (if connectsTo (reverse4 d) t1
-             then id
-             else not)
-        $ connectsTo d t
+      guard $ connectsTo (reverse4 d) t1 == connectsTo d t
   pure t
 
 other :: Trace -> Direction4 -> Direction4
-other (Trace ds) d = fromSingleE "other" $ toList $ Set.delete d ds
+other (Trace a b) d
+  | a == d = b
+  | b == d = a
+  | otherwise =
+    error $ "other: " <> show d <> " not in " <> show a <> " " <> show b
 
 follow :: Position2 -> Direction4 -> Board -> Position2
 follow p d g = r
@@ -103,8 +103,7 @@ bCandidates2 g p =
   where
     c1 = bCandidates g p
     c2 = do
-      t@(Trace ds) <- c1
-      let [d1, d2] = toList ds
+      t@(Trace d1 d2) <- c1
       guard $ follow p d1 g /= follow p d2 g
       pure t
 
@@ -135,11 +134,7 @@ part1 :: Board -> Int
 part1 = printTime . ttraceF displayG . restoreTraces bCandidates
 
 part2 :: Board -> Int
-part2 =
-  printTime
-    . ttraceF displayG
-    . restoreTraces bCandidates2
-    . restoreTraces bCandidates
+part2 = printTime . ttraceF displayG . restoreTraces bCandidates2
 
 tasks =
   Tasks
