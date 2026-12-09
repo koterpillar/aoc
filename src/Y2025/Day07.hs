@@ -41,9 +41,9 @@ solve :: Split -> Int -> Grid -> Int
 solve split start g =
   sum $ go $ Map.singleton (mapFindValueE "src" (== Src) g) start
   where
-    maxY = pY (maximumOn pY $ Map.keys g)
+    maxY = maximum $ map y $ Map.keys g
     go st
-      | pY (fst $ Map.findMin st) > maxY = st
+      | (fst $ Map.findMin st).y > maxY = st
       | otherwise = go $ step split g st
 
 split1 :: Split

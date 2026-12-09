@@ -15,7 +15,7 @@ parser :: Parser Text [Position2]
 parser = linesP &** (integersP "," &* ap2P Position2 idP idP)
 
 isExample :: [Position2] -> Bool
-isExample = (== 6) . maximum . map pX
+isExample = (== 6) . maximum . map x
 
 findPath :: Int -> Int -> [Position2] -> Maybe [Position2]
 findPath cnt sz falls = aStarDepthGoal moves estimate start
@@ -27,25 +27,18 @@ findPath cnt sz falls = aStarDepthGoal moves estimate start
     moves p = do
       d <- allDir4
       let p' = walk d p
-      guard $ pX p' >= 0 && pY p' >= 0 && pX p' <= sz && pY p' <= sz
+      guard $ p'.x >= 0 && p'.y >= 0 && p'.x <= sz && p'.y <= sz
       guard $ Set.notMember p' corrupted
       pure p'
 
 displayCorrupted :: Set Position2 -> Text
 displayCorrupted = displayG . Map.fromSet (const ())
 
-part1 :: [Position2] -> Int
-part1 falls = length $ fromJustE "part1 result" $ findPath cnt sz falls
-  where
-    cnt
-      | isExample falls = 12
-      | otherwise = 1024
-    sz
-      | isExample falls = 6
-      | otherwise = 70
+part1 :: Int -> Int -> [Position2] -> Int
+part1 cnt sz falls = length $ fromJustE "part1 result" $ findPath cnt sz falls
 
-part2 :: [Position2] -> Text
-part2 falls = format $ (falls !!) $ go 0 (length falls)
+part2 :: Int -> [Position2] -> Text
+part2 sz falls = format $ (falls !!) $ go 0 (length falls)
   where
     format :: Position2 -> Text
     format (Position2 x y) = Text.pack $ show x <> "," <> show y
@@ -57,15 +50,14 @@ part2 falls = format $ (falls !!) $ go 0 (length falls)
          in if isJust $ findPath m sz falls
               then go m n2
               else go n1 m
-    sz
-      | isExample falls = 6
-      | otherwise = 70
 
 tasks =
   Tasks
     (AOC 2024 18)
-    [ run parser part1 [ex scraper 22, part 1]
-    , run parser part2 [ex scraper "6,1", part 2]
+    [ run parser (part1 12 6) [ex scraper 22]
+    , run parser (part1 1024 70) [part 1]
+    , run parser (part2 6) [ex scraper "6,1"]
+    , run parser (part2 70) [part 2]
     ]
   where
     scraper = CodeBlock 0

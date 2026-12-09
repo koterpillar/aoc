@@ -61,19 +61,19 @@ findTransform ops =
     guard $ oa /= ob
     let od = oa ^-^ ob
     let pd = pa ^-^ pb
-    guard $ abs (pX od) /= abs (pY od)
+    guard $ abs od.x /= abs od.y
     let f1 =
-          if abs (pX od) == abs (pX pd)
+          if abs od.x == abs pd.x
             then id
             else \(Position2 x y) -> Position2 y x
     let pd2 = f1 pd
     let f2 =
-          if pX od == pX pd2
+          if od.x == pd2.x
             then id
             else \(Position2 x y) -> Position2 (negate x) y
     let pd3 = f2 pd2
     let f3 =
-          if pY od == pY pd3
+          if od.y == pd3.y
             then id
             else \(Position2 x y) -> Position2 x (negate y)
     let pd4 = f3 pd3

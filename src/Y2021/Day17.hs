@@ -36,12 +36,12 @@ projectilePath area@(Position2 _ ymin, _) v = go v (Position2 0 0)
   where
     go v p
       | insideBounds area p = [p]
-      | pY p < ymin && pY v < 0 = []
+      | p.y < ymin && v.y < 0 = []
       | otherwise = p : go (velocityStep v) (applyVelocity v p)
 
 highestPoint :: TargetArea -> Velocity -> Int
 highestPoint area =
-  fromJustE "highestPoint" . maybeMaximum . map pY . projectilePath area
+  fromJustE "highestPoint" . maybeMaximum . map y . projectilePath area
 
 vxmin :: TargetArea -> Int
 vxmin (Position2 xmin _, _) -- FIXME correct?

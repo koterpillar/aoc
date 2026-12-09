@@ -23,10 +23,10 @@ squares aligned m = do
   guard $ p2 /= p1
   let d = p2 ^-^ p1
   guard
-    $ pX d >= 0
+    $ d.x >= 0
         && if aligned
-             then pY d == 0
-             else pY d < 0
+             then d.y == 0
+             else d.y < 0
   let d' = pointRotateRight d
   let p3 = p1 ^+^ d'
   guard $ Map.member p3 m

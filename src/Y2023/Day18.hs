@@ -104,8 +104,8 @@ shrinkFences :: [Fence] -> (Shrink Position2, [Fence])
 shrinkFences fs = (pShrink, fs')
   where
     ps = Set.fromList $ concatMap fEnds fs
-    xs = Set.map pX ps
-    ys = Set.map pY ps
+    xs = Set.map (.x) ps
+    ys = Set.map (.y) ps
     xShrink = shrink xs
     yShrink = shrink ys
     pShrink = shrinkAp Position2 (\(Position2 x y) -> (x, y)) xShrink yShrink

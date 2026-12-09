@@ -17,15 +17,13 @@ width g = xmax + 1
     (_, Position2 xmax _) = boundsG g
 
 steps :: Grid2 a -> Position2 -> [Position2]
-steps g (Position2 dx dy) =
-  takeWhile (\p -> pY p <= ymax) [Position2 (i * dx) (i * dy) | i <- [0 ..]]
+steps g p =
+  takeWhile (\p -> p.y <= ymax) [p ^* i | i <- [0 ..]]
   where
-    (Position2 _ ymin, Position2 _ ymax) = boundsG g
+    (_, Position2 _ ymax) = boundsG g
 
 countTrees :: Position2 -> Grid -> Int
-countTrees direction g = length $ filter (gridMember g) $ steps g direction
-  where
-    (Position2 _ ymin, Position2 _ ymax) = boundsG g
+countTrees direction g = countIf (gridMember g) $ steps g direction
 
 countTrees1 = countTrees (Position2 3 1)
 

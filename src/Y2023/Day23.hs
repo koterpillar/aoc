@@ -130,8 +130,8 @@ allPaths start end g = go 0 Set.empty start
 allPathsGrid :: Graph Position2 -> [Int]
 allPathsGrid m = allPaths start end m
   where
-    start = minimumOn pY $ Map.keys m
-    end = maximumOn pY $ Map.keys m
+    start = minimumOn y $ Map.keys m
+    end = maximumOn y $ Map.keys m
 
 mkdot :: Graph Position2 -> Text
 mkdot = dot pv . Map.map (Set.fromList . map eTarget)

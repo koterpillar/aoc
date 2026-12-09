@@ -32,8 +32,8 @@ antinode1 b p1 p2 = filter (insideBounds b) $ outside ++ inside
     outside = [p2 ^+^ dp, p1 ^-^ dp]
     inside =
       fromMaybe [] $ do
-        (dx3, 0) <- Just $ pX dp `divMod` 3
-        (dy3, 0) <- Just $ pY dp `divMod` 3
+        (dx3, 0) <- Just $ dp.x `divMod` 3
+        (dy3, 0) <- Just $ dp.y `divMod` 3
         let dp3 = Position2 dx3 dy3
         pure [p1 ^+^ dp3, p2 ^-^ dp3]
 

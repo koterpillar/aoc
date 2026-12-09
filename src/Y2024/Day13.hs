@@ -109,7 +109,7 @@ simplify =
     . traceShowF ("original", )
 
 coordsList :: [(Char, Position2 -> Int)]
-coordsList = [('x', pX), ('y', pY)]
+coordsList = [('x', x), ('y', y)]
 
 forCoords :: (Char -> (Position2 -> Int) -> a -> a) -> a -> a
 forCoords f = flip (foldr $ uncurry f) coordsList
@@ -121,7 +121,7 @@ gcd_ :: (Functor f, Foldable f) => (p -> Int) -> f p -> Int
 gcd_ coord = foldr1 gcd . fmap coord
 
 mGcd :: Machine -> Position2
-mGcd m = Position2 (go pX) (go pY)
+mGcd m = Position2 (go (.x)) (go y)
   where
     go = flip gcd_ m
 
@@ -258,7 +258,7 @@ estimateToGoal m p =
   traceShowF ("distance estimate", m, p, )
     $ minimum $ do
     (b, button) <- Map.toList $ mButtons m
-    pCoord <- [pX, pY]
+    pCoord <- [x, y]
     let amount =
           (pCoord prize - pCoord (target m p)) `div` pCoord (bStep button)
     pure $ pressesCost m $ Map.singleton b amount
@@ -267,10 +267,10 @@ estimateToGoal m p =
 
 winnable :: Machine -> Position2 -> Bool
 winnable m t
-  | pX d < 0 = False
-  | pY d < 0 = False
-  | overshot pX pY = False
-  | overshot pY pX = False
+  | d.x < 0 = False
+  | d.y < 0 = False
+  | overshot x y = False
+  | overshot y x = False
   | otherwise = True
   where
     d = mPrize m ^-^ t

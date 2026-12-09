@@ -68,8 +68,8 @@ rDisplay' sz =
     mids =
       Map.fromList
         $ map (, -1)
-        $ [Position2 mx y | y <- [0 .. pY sz - 1]]
-            ++ [Position2 x my | x <- [0 .. pX sz - 1]]
+        $ [Position2 mx y | y <- [0 .. sz.y - 1]]
+            ++ [Position2 x my | x <- [0 .. sz.x - 1]]
 
 rDisplay :: [Robot] -> LazyByteString
 rDisplay = rDisplay' realSize
@@ -87,7 +87,7 @@ variance xs = sum $ map (\x -> (x - m) ^ 2) xs
     m = sum xs `div` length xs
 
 rVariance :: [Robot] -> Int
-rVariance rs = variance (map (pX . rPos) rs) + variance (map (pY . rPos) rs)
+rVariance rs = variance (map ((.x) . rPos) rs) + variance (map (y . rPos) rs)
 
 part2 :: [Robot] -> Int
 part2 rs =

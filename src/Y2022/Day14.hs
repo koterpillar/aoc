@@ -41,7 +41,7 @@ mkGrid = Map.unions . map go
 
 dropSand :: Maybe Int -> Position2 -> Grid -> Grid
 dropSand floor p g =
-  if pY p > maxY
+  if p.y > maxY
     then g
     else case nextPoint of
            Just p' -> dropSand floor p' g
@@ -51,7 +51,7 @@ dropSand floor p g =
     maxY = fromMaybe maxY' floor
     nextPoint = find free [walk S p, walk SW p, walk SE p]
     free p
-      | Just (pY p) == floor = False
+      | Just p.y == floor = False
       | otherwise = isNothing (Map.lookup p g)
 
 sandInit :: Position2

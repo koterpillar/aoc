@@ -22,10 +22,10 @@ distances expansion g =
     galaxies = Map.keysSet g
     galaxiesL = Set.toList galaxies
     (Position2 xmin ymin, Position2 xmax ymax) = boundsG g
-    ex = filter (none pX) [xmin .. xmax]
-    ey = filter (none pY) [ymin .. ymax]
+    ex = filter (none (.x)) [xmin .. xmax]
+    ey = filter (none (.y)) [ymin .. ymax]
     none acc i = Set.notMember i $ Set.map acc galaxies
-    distance p1 p2 = manhattan ex (pX p1) (pX p2) + manhattan ey (pY p1) (pY p2)
+    distance p1 p2 = manhattan ex p1.x p2.x + manhattan ey p1.y p2.y
     manhattan gaps a b =
       sum
         $ map

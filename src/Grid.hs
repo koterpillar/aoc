@@ -23,17 +23,17 @@ import           Grid.Pixel
 import           Utils
 
 data Position2 = Position2
-  { pX :: !Int
-  , pY :: !Int
+  { x :: !Int
+  , y :: !Int
   } deriving (Eq, Ord, Generic)
 
 instance Show Position2 where
   showsPrec d p =
     showParen (d > 10)
       $ showString "P\8322 "
-          . showsPrec 11 p.pX
+          . showsPrec 11 p.x
           . showString " "
-          . showsPrec 11 p.pY
+          . showsPrec 11 p.y
 
 instance Hashable Position2
 
@@ -47,13 +47,13 @@ instance MonoFunctor Position2 where
   omap f (Position2 x y) = Position2 (f x) (f y)
 
 omap2 :: (Int -> Int -> Int) -> Position2 -> Position2 -> Position2
-omap2 f p q = Position2 (f p.pX q.pX) (f p.pY q.pY)
+omap2 f p q = Position2 (f p.x q.x) (f p.y q.y)
 
 omap3 :: (Int -> Int -> Int -> Int) -> Position2 -> Position2 -> Position2 -> Position2
-omap3 f p q r = Position2 (f p.pX q.pX r.pX) (f p.pY q.pY r.pY)
+omap3 f p q r = Position2 (f p.x q.x r.x) (f p.y q.y r.y)
 
 omapF :: (Functor f, Foldable f) => (f Int -> Int) -> f Position2 -> Position2
-omapF f ps = Position2 (f $ fmap pX ps) (f $ fmap pY ps)
+omapF f ps = Position2 (f $ fmap (.x) ps) (f $ fmap (.y) ps)
 
 pointDiv :: Int -> Position2 -> Position2
 pointDiv d = omap (`div` d)
@@ -83,7 +83,7 @@ boundsG = pointBounds . Map.keys
 
 insideBounds :: (Position2, Position2) -> Position2 -> Bool
 insideBounds (pmin, pmax) p =
-  inRange pmin.pX pmax.pX p.pX && inRange pmin.pY pmax.pY p.pY
+  inRange pmin.x pmax.x p.x && inRange pmin.y pmax.y p.y
 
 wrapBounds :: (Position2, Position2) -> Position2 -> Position2
 wrapBounds = uncurry $ omap3 wrapRange
@@ -112,8 +112,8 @@ compressValues xs = f
 compressPoints :: [Position2] -> Position2 -> Position2
 compressPoints ps = \(Position2 x y) -> Position2 (cx x) (cy y)
   where
-    cx = compressValues $ map pX ps
-    cy = compressValues $ map pY ps
+    cx = compressValues $ map (.x) ps
+    cy = compressValues $ map (.y) ps
 
 class GridItem a where
   showInGrid :: a -> Char
