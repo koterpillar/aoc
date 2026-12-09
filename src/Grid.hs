@@ -1,15 +1,23 @@
+{-# LANGUAGE TypeFamilies #-}
+
 module Grid
   ( module Grid
   , LazyByteString
   , pixelZoom
   , pixelCheckerOffset
   , pixelCheckerSize
+  , AdditiveGroup (..)
+  , VectorSpace (..)
+  , (^*)
+  , MonoFunctor (..)
   ) where
 
 import           Data.Hashable (Hashable (..))
 
 import qualified Data.Map      as Map
+import           Data.MonoTraversable
 import qualified Data.Text     as Text
+import           Data.VectorSpace
 
 import           Grid.Pixel
 import           Utils
@@ -29,27 +37,30 @@ instance Show Position2 where
 
 instance Hashable Position2
 
-instance Semigroup Position2 where
-  Position2 x1 y1 <> Position2 x2 y2 = Position2 (x1 + x2) (y1 + y2)
+instance AdditiveGroup Position2 where
 
-instance Monoid Position2 where
-  mempty = Position2 0 0
+instance VectorSpace Position2 where
 
-pointM :: Int -> Position2 -> Position2
-pointM m (Position2 x y) = Position2 (m * x) (m * y)
+type instance Element Position2 = Int
+
+instance MonoFunctor Position2 where
+  omap f (Position2 x y) = Position2 (f x) (f y)
+
+omap2 :: (Int -> Int -> Int) -> Position2 -> Position2 -> Position2
+omap2 f p q = Position2 (f p.pX q.pX) (f p.pY q.pY)
+
+omap3 :: (Int -> Int -> Int -> Int) -> Position2 -> Position2 -> Position2 -> Position2
+omap3 f p q r = Position2 (f p.pX q.pX r.pX) (f p.pY q.pY r.pY)
+
+omapF :: (Functor f, Foldable f) => (f Int -> Int) -> f Position2 -> Position2
+omapF f ps = Position2 (f $ fmap pX ps) (f $ fmap pY ps)
 
 pointDiv :: Int -> Position2 -> Position2
-pointDiv d (Position2 x y) = Position2 (x `div` d) (y `div` d)
-
-pointPlus :: Position2 -> Position2 -> Position2
-pointPlus (Position2 x1 y1) (Position2 x2 y2) = Position2 (x1 + x2) (y1 + y2)
-
-pointMinus :: Position2 -> Position2 -> Position2
-pointMinus (Position2 x1 y1) (Position2 x2 y2) = Position2 (x1 - x2) (y1 - y2)
+pointDiv d = omap (`div` d)
 
 pointApplyRelative ::
      Position2 -> (Position2 -> Position2) -> Position2 -> Position2
-pointApplyRelative origin fn p = fn (p `pointMinus` origin) `pointPlus` origin
+pointApplyRelative origin fn p = fn (p ^-^ origin) ^+^ origin
 
 pointRotateLeft :: Position2 -> Position2
 pointRotateLeft (Position2 x y) = Position2 y (-x)
@@ -71,26 +82,17 @@ boundsG :: Grid2 a -> (Position2, Position2)
 boundsG = pointBounds . Map.keys
 
 insideBounds :: (Position2, Position2) -> Position2 -> Bool
-insideBounds (Position2 xmin ymin, Position2 xmax ymax) (Position2 x y) =
-  inRange xmin xmax x && inRange ymin ymax y
+insideBounds (pmin, pmax) p =
+  inRange pmin.pX pmax.pX p.pX && inRange pmin.pY pmax.pY p.pY
 
 wrapBounds :: (Position2, Position2) -> Position2 -> Position2
-wrapBounds (Position2 xmin ymin, Position2 xmax ymax) (Position2 x y) =
-  Position2 (wrapRange xmin xmax x) (wrapRange ymin ymax y)
+wrapBounds = uncurry $ omap3 wrapRange
 
-pointBounds :: [Position2] -> (Position2, Position2)
-pointBounds [] = error "No bounds for empty list"
-pointBounds ps = (Position2 xmin ymin, Position2 xmax ymax)
-  where
-    xmin = minimum $ map pX ps
-    ymin = minimum $ map pY ps
-    xmax = maximum $ map pX ps
-    ymax = maximum $ map pY ps
+pointBounds :: (Functor f, Foldable f) => f Position2 -> (Position2, Position2)
+pointBounds ps = (omapF minimum ps, omapF maximum ps)
 
 shrinkWithG :: Int -> (a -> a -> a) -> Grid2 a -> Grid2 a
-shrinkWithG scale fn = Map.mapKeysWith fn scalePoint
-  where
-    scalePoint (Position2 x y) = Position2 (x `div` scale) (y `div` scale)
+shrinkWithG scale fn = Map.mapKeysWith fn $ pointDiv scale
 
 -- | Given significant values, remaps integers to a smaller range, preserving
 -- their relative order to all the significant values.
@@ -247,8 +249,6 @@ toMatrixG m =
     (Position2 xmin ymin, Position2 xmax ymax) = boundsG m
 
 normaliseG :: Grid2 a -> Grid2 a
-normaliseG g = Map.mapKeys shift g
+normaliseG g = Map.mapKeys (^-^ pmin) g
   where
-    xs = map pX $ Map.keys g
-    ys = map pY $ Map.keys g
-    shift (Position2 x y) = Position2 (x - minimum xs) (y - minimum ys)
+    (pmin, _) = boundsG g

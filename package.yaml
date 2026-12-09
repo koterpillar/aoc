@@ -30,6 +30,7 @@ dependencies:
 - linear
 - microlens-platform
 - MissingH
+- mono-traversable
 - mtl
 - parallel
 - random
@@ -37,6 +38,7 @@ dependencies:
 - text
 - time
 - vector
+- vector-space
 - unordered-containers
 - z3
 

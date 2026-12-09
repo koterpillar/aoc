@@ -47,7 +47,7 @@ data Ship2 = Ship2
 
 move2 :: Ship2 -> Instruction -> Ship2
 move2 (Ship2 p w) (Move d i) = Ship2 p (walkN i d w)
-move2 (Ship2 p w) (Forward i) = Ship2 (p `pointPlus` (i `pointM` w)) w
+move2 (Ship2 p w) (Forward i) = Ship2 (p ^+^ (i *^ w)) w
 move2 (Ship2 p w) (RotateLeft i) =
   Ship2 p $ iterateNL (i `div` 90) pointRotateLeft w
 move2 (Ship2 p w) (RotateRight i) =

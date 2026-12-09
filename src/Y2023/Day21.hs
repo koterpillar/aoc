@@ -50,8 +50,7 @@ findGnomeCenter i = Grid {..}
   where
     (start, Just Gnome) =
       fromSingleE "gnome" $ Map.toList $ Map.filter (== Just Gnome) i
-    t = flip pointMinus start
-    gG = Map.mapKeys t $ void $ Map.filter (== Just Sand) i
+    gG = Map.mapKeys (^-^ start) $ void $ Map.filter (== Just Sand) i
     gBounds@(Position2 xmin ymin, Position2 xmax ymax) = boundsG i
     gSizeX = xmax - xmin + 1
     gSizeY = ymax - ymin + 1
@@ -108,7 +107,7 @@ enlarge n (Grid g sz osz) = Grid g' sz' osz
     range = [negate n .. n]
     g' = Map.fromList $ concatMap mkP $ Map.toList g
     mkP (p, ()) = [(offset x y p, ()) | x <- range, y <- range]
-    offset x y p = p `pointPlus` Position2 (x * sz) (y * sz)
+    offset x y p = p ^+^ Position2 (x * sz) (y * sz)
     sz' = length range * sz
 
 type PointPredicate = Position2 -> Bool
@@ -166,7 +165,7 @@ reachableQuadrant q g n =
   Set.filter (maxDistance $ pred sz) $ reachableInSteps valid n origin
   where
     maxDistance n p =
-      let Position2 dx dy = pointMinus p origin
+      let Position2 dx dy = p ^-^ origin
        in abs dx <= n && abs dy <= n
     sz = gSize g
     valid p = inQuadrant q p && gFreeWrap p g && maxDistance sz p

@@ -28,25 +28,25 @@ type AntinodesFn
 antinode1 :: AntinodesFn
 antinode1 b p1 p2 = filter (insideBounds b) $ outside ++ inside
   where
-    dp = p2 `pointMinus` p1
-    outside = [p2 `pointPlus` dp, p1 `pointMinus` dp]
+    dp = p2 ^-^ p1
+    outside = [p2 ^+^ dp, p1 ^-^ dp]
     inside =
       fromMaybe [] $ do
         (dx3, 0) <- Just $ pX dp `divMod` 3
         (dy3, 0) <- Just $ pY dp `divMod` 3
         let dp3 = Position2 dx3 dy3
-        pure [p1 `pointPlus` dp3, p2 `pointMinus` dp3]
+        pure [p1 ^+^ dp3, p2 ^-^ dp3]
 
 antinode2 :: AntinodesFn
 antinode2 b p1 p2 = res
   where
-    dp@(Position2 dx dy) = p2 `pointMinus` p1
+    dp@(Position2 dx dy) = p2 ^-^ p1
     c = gcd dx dy
     dpc = Position2 (dx `div` c) (dy `div` c)
     tw = takeWhile $ insideBounds b
     res =
       [[0 ..], [-1,-2 ..]]
-        >>= (tw . map (\d -> p1 `pointPlus` (d `pointM` dpc)))
+        >>= (tw . map (\d -> p1 ^+^ (d *^ dpc)))
 
 antinodes :: AntinodesFn -> Grid2 Char -> Set Position2
 antinodes af g =

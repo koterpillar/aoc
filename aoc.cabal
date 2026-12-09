@@ -223,6 +223,7 @@ library
     , http-conduit
     , linear
     , microlens-platform
+    , mono-traversable
     , mtl
     , parallel
     , random
@@ -231,6 +232,7 @@ library
     , time
     , unordered-containers
     , vector
+    , vector-space
     , z3
   default-language: GHC2021
 
@@ -267,6 +269,7 @@ executable main
     , http-conduit
     , linear
     , microlens-platform
+    , mono-traversable
     , mtl
     , parallel
     , random
@@ -275,5 +278,6 @@ executable main
     , time
     , unordered-containers
     , vector
+    , vector-space
     , z3
   default-language: GHC2021

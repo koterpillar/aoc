@@ -124,7 +124,7 @@ printTime g =
     (p, i) <- Map.toList g
     guard $ i /= Obstruction
     let (_, _, _, t) = traceInfo i
-    let (Position2 x y) = p `pointMinus` p0
+    let (Position2 x y) = p ^-^ p0
     let factor = 1 + y + 1000 * x
     pure $ t * factor
 

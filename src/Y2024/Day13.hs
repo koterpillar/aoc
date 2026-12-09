@@ -21,7 +21,7 @@ bMultiply :: Int -> Button Position2 -> Button Position2
 bMultiply n b
   | n <= 0 = error $ "bMultiply: " <> show n
   | otherwise =
-    b {bStep = pointM n $ bStep b, bCost = n * bCost b, bScale = n * bScale b}
+    b {bStep = n *^ bStep b, bCost = n * bCost b, bScale = n * bScale b}
 
 data Machine' p = Machine
   { mButtons   :: Map Char (Button p)
@@ -47,7 +47,7 @@ mMultiply b n m = m {mButtons = Map.adjust (bMultiply n) b $ mButtons m}
 mPress :: Char -> Int -> Machine -> Machine
 mPress b n m =
   m
-    { mPrize = mPrize m `pointMinus` (n `pointM` bStep button)
+    { mPrize = mPrize m ^-^ (n *^ bStep button)
     , mExtraCost = mExtraCost m + n * bCost button
     }
   where
@@ -98,9 +98,9 @@ moveCost :: Machine -> Presses -> Presses -> Int
 moveCost m = (-) `on` pressesCost m
 
 target :: Machine -> Presses -> Position2
-target m = foldMap (uncurry go) . Map.toList
+target m = foldr (^+^) zeroV . map (uncurry go) . Map.toList
   where
-    go b n = pointM n $ bStep $ mButton b m
+    go b n = n *^ bStep (mButton b m)
 
 simplify :: Machine -> Machine
 simplify =
@@ -273,7 +273,7 @@ winnable m t
   | overshot pY pX = False
   | otherwise = True
   where
-    d = mPrize m `pointMinus` t
+    d = mPrize m ^-^ t
     overshot :: (Position2 -> Int) -> (Position2 -> Int) -> Bool
     overshot pTry pResult =
       all (overshotButton pTry pResult) $ Map.elems $ mButtons m
@@ -290,7 +290,7 @@ part1 :: [Machine] -> Int
 part1 = sum . mapMaybe (winning $ Just 100)
 
 harderPrize :: Machine -> Machine
-harderPrize m = m {mPrize = mPrize m `pointPlus` Position2 offset offset}
+harderPrize m = m {mPrize = mPrize m ^+^ Position2 offset offset}
   where
     offset = 10000000000000
 

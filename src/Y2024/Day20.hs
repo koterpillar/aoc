@@ -37,7 +37,7 @@ isExample :: Grid -> Bool
 isExample g =
   let (p1, p2) = boundsG g
       sz = 14
-   in p2 `pointMinus` p1 == Position2 sz sz
+   in p2 ^-^ p1 == Position2 sz sz
 
 gStart :: Grid -> Position2
 gStart = mapFindValueE "gStart" (== Start)

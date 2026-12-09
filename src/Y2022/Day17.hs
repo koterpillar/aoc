@@ -69,7 +69,7 @@ putInChamber rock = do
   (Position2 cxmin cymin, Position2 cxmax cymax) <- gets $ boundsG . _stChamber
   let dx = cxmin + 2 - rxmin
   let dy = cymin - 4 - rymax
-  let r' = Map.mapKeys (pointPlus (Position2 dx dy)) rock
+  let r' = Map.mapKeys (^+^ (Position2 dx dy)) rock
   stRock .= Just r'
 
 data GI

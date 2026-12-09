@@ -218,7 +218,7 @@ joinTiles gss =
   Map.unions [shift x y g | (x, gs) <- zip stops gss, (y, g) <- zip stops gs]
   where
     stops = [0,8 ..]
-    shift x y = Map.mapKeys (pointPlus (Position2 x y))
+    shift x y = Map.mapKeys (^+^ (Position2 x y))
 
 mergeIds :: [Tile] -> [[Int]]
 mergeIds = mapmap tid . merge1
@@ -274,7 +274,7 @@ tileSize :: Position2
 tileSize = Position2 9 9
 
 findTileSize :: [Tile] -> Position2
-findTileSize ts = pmax `pointMinus` pmin
+findTileSize ts = pmax ^-^ pmin
   where
     (pmin, pmax) = boundsG $ tgrid $ headE "findTileSize: empty list" ts
 
@@ -286,7 +286,7 @@ monster =
         ["                  # ", "#    ##    ##    ###", " #  #  #  #  #  #   "]
 
 shiftG :: Position2 -> Grid -> Grid
-shiftG d = Map.mapKeys (pointPlus d)
+shiftG d = Map.mapKeys (^+^ d)
 
 hasAll :: Grid -> Grid -> Bool
 hasAll pattern space = all (`Map.member` space) $ Map.keys pattern
@@ -295,7 +295,7 @@ monsterOrigins :: Grid -> [Position2]
 monsterOrigins g = filter (\d -> hasAll (shiftG d monster) g) deltas
   where
     monsterOrigin = fst $ Map.findMin monster
-    deltas = [pointMinus d monsterOrigin | d <- Map.keys g]
+    deltas = [d ^-^ monsterOrigin | d <- Map.keys g]
 
 countMonsters :: Grid -> Int
 countMonsters = length . monsterOrigins

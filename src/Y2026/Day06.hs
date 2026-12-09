@@ -59,8 +59,8 @@ findTransform ops =
     (oa, pa) <- ops
     (ob, pb) <- ops
     guard $ oa /= ob
-    let od = oa `pointMinus` ob
-    let pd = pa `pointMinus` pb
+    let od = oa ^-^ ob
+    let pd = pa ^-^ pb
     guard $ abs (pX od) /= abs (pY od)
     let f1 =
           if abs (pX od) == abs (pX pd)
@@ -79,7 +79,7 @@ findTransform ops =
     let pd4 = f3 pd3
     let f = f1 . f2 . f3
     let oa' = f oa
-    let f4 o = o `pointMinus` oa' `pointPlus` pa
+    let f4 o = o ^-^ oa' ^+^ pa
     let f' = f4 . f
     let pa'' = f' pa
     let maps :: Position2 -> Position2 -> [()]
