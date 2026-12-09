@@ -41,12 +41,15 @@ import           Utils
 parser :: Parser Text ()
 parser = error "parser"
 
+scraper :: ExampleScraper
+scraper = ShowExamples
+
 part1 = error . show
 
 tasks =
   Tasks
     (AOC ${YEAR} ${DAY})
-    [ run parser part1 [ex ShowExamples (), part 1]
+    [ run parser part1 [ex scraper (), part 1]
     ]
 EOF
 
