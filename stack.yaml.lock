@@ -24,7 +24,7 @@ packages:
     git: https://github.com/IagoAbal/haskell-z3.git
 snapshots:
 - completed:
-    sha256: 54d96d7f7b73fac39a82d73c3211c3436065cfdfa045061ffcadcf881bc40a07
-    size: 731898
-    url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/lts/24/70.yaml
-  original: lts-24.70
+    sha256: 57e776c19b7441fde3bd411961223be78c2e67d39f7394f721397b7a17d418d2
+    size: 732112
+    url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/lts/24/71.yaml
+  original: lts-24.71
