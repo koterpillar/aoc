@@ -30,7 +30,7 @@ data Position2 = Position2
 instance Show Position2 where
   showsPrec d p =
     showParen (d > 10)
-      $ showString "P\8322 "
+      $ showString "P "
           . showsPrec 11 p.x
           . showString " "
           . showsPrec 11 p.y
