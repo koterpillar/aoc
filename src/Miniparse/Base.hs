@@ -1,17 +1,15 @@
 module Miniparse.Base where
 
-import           Control.Applicative
+import Control.Applicative
+import Data.Aeson qualified as Aeson
+import Data.Map qualified as Map
+import Data.Text qualified as Text
+import Data.Text.Encoding qualified as Text
+import Data.Text.Read qualified
 
-import qualified Data.Aeson          as Aeson
-
-import qualified Data.Map            as Map
-import qualified Data.Text           as Text
-import qualified Data.Text.Encoding  as Text
-import qualified Data.Text.Read
-
-import           Bit
-import           Grid
-import           Utils
+import Bit
+import Grid
+import Utils
 
 newtype Parser src dest = Parser
   { runParse :: src -> Either String dest
@@ -35,7 +33,7 @@ failP = Parser . const . Left
 justParse :: Parser src dest -> src -> dest
 justParse parser src =
   case runParse parser src of
-    Left err   -> error err
+    Left err -> error err
     Right dest -> dest
 
 choiceP :: (Ord src, Show src) => [(src, dest)] -> Parser src dest
@@ -45,23 +43,23 @@ choiceP choices =
         case mapLookup src cmap of
           Just dest -> Right dest
           Nothing ->
-            Left
-              $ "Unexpected: "
-                  ++ show src
-                  ++ ", expected one of: "
-                  ++ intercalate "," (map (show . fst) choices)
+            Left $
+              "Unexpected: "
+                ++ show src
+                ++ ", expected one of: "
+                ++ intercalate "," (map (show . fst) choices)
 
 choiceEBP ::
-     (Ord src, Show src, Bounded dest, Enum dest) => [src] -> Parser src dest
+  (Bounded dest, Enum dest, Ord src, Show src) => [src] -> Parser src dest
 choiceEBP = choiceP . (`zip` enumerate)
 
-requireP :: (Show a, Eq a) => a -> Parser a ()
+requireP :: (Eq a, Show a) => a -> Parser a ()
 requireP expected =
   Parser $ \case
     actual
       | actual == expected -> Right ()
       | otherwise ->
-        Left $ "Expected " ++ show expected ++ ", got " ++ show actual
+          Left $ "Expected " ++ show expected ++ ", got " ++ show actual
 
 linesP :: Parser Text [Text]
 linesP = pureP Text.lines
@@ -78,7 +76,7 @@ lineGroupsP = linesP &* splitP [""]
 unconsP :: Parser [a] (a, [a])
 unconsP =
   Parser $ \case
-    (x:xs) -> Right (x, xs)
+    (x : xs) -> Right (x, xs)
     [] -> Left "unconsP: unexpected empty list"
 
 tsplitP :: Text -> Parser Text [Text]
@@ -91,7 +89,7 @@ readEitherErr :: Read a => String -> Either String a
 readEitherErr t =
   case readEither t of
     Left err -> Left $ "readP: " ++ err ++ "; input: " ++ show t
-    Right x  -> Right x
+    Right x -> Right x
 
 readP :: Read a => Parser Text a
 readP = stringP &* Parser readEitherErr
@@ -128,17 +126,18 @@ hexP = fromDigitsBase 16 <$> charactersP &** hexDigitP
 
 digitBaseP :: Int -> Parser Char Int
 digitBaseP base = Parser p
-  where
-    p c
-      | inRange '0' '9' c = go '0' 0 c
-      | inRange 'a' 'z' c = go 'a' 10 c
-      | inRange 'A' 'Z' c = go 'A' 10 c
-    go bc bn c =
-      let d = ord c - ord bc + bn
-       in if d < base
-            then Right d
-            else Left
-                   $ "digitBaseP " <> show base <> ": invalid digit " <> show c
+ where
+  p c
+    | inRange '0' '9' c = go '0' 0 c
+    | inRange 'a' 'z' c = go 'a' 10 c
+    | inRange 'A' 'Z' c = go 'A' 10 c
+  go bc bn c =
+    let d = ord c - ord bc + bn
+     in if d < base
+          then Right d
+          else
+            Left $
+              "digitBaseP " <> show base <> ": invalid digit " <> show c
 
 position2P :: Parser Text Position2
 position2P = tsplitP "," &* ap2P Position2 integerP integerP
@@ -152,12 +151,12 @@ charGridP' elemP =
   charGridMaybeP $ (Just <$> elemP) &| (Nothing <$ requireP '.')
 
 gridItemP ::
-     (Bounded item, Enum item, GridItem item, Show item) => Parser Char item
+  (Bounded item, Enum item, GridItem item, Show item) => Parser Char item
 gridItemP = choiceP $ map (showInGrid &&& id) enumerate
 
 charGridP ::
-     (Bounded item, Enum item, GridItem item, Show item)
-  => Parser Text (Grid2 item)
+  (Bounded item, Enum item, GridItem item, Show item) =>
+  Parser Text (Grid2 item)
 charGridP = charGridP' gridItemP
 
 digitGridP :: Parser Text (Grid2 Int)
@@ -165,9 +164,9 @@ digitGridP = charGridP' digitP
 
 dotGridP :: Parser Text (Grid2 ())
 dotGridP = charGridMaybeP $ boolToMaybe <$> dotP
-  where
-    boolToMaybe True  = Just ()
-    boolToMaybe False = Nothing
+ where
+  boolToMaybe True = Just ()
+  boolToMaybe False = Nothing
 
 dotP :: Parser Char Bool
 dotP = choiceEBP ".#"
@@ -185,6 +184,7 @@ jsonP :: Aeson.FromJSON a => Parser Text a
 jsonP = pureP Text.encodeUtf8 &* Parser Aeson.eitherDecodeStrict'
 
 infixr 7 &*
+
 (&*) :: Parser a b -> Parser b c -> Parser a c
 Parser p1 &* Parser p2 = Parser $ p1 >=> p2
 
@@ -192,10 +192,12 @@ traverseP :: Parser a b -> Parser [a] [b]
 traverseP (Parser p) = Parser $ traverse p
 
 infixr 7 &**
+
 (&**) :: Parser a [b] -> Parser b c -> Parser a [c]
 p1 &** p2 = p1 &* traverseP p2
 
 infixl 8 &=
+
 (&=) :: Parser a a' -> Parser b b' -> Parser (a, b) (a', b')
 Parser pa &= Parser pb = Parser (\(a, b) -> liftA2 (,) (pa a) (pb b))
 
@@ -215,6 +217,7 @@ unconsBindP :: (src -> Parser [src] dest) -> Parser [src] dest
 unconsBindP rest = unconsP &* (idP &=> rest)
 
 infixl 8 &+
+
 (&+) :: Show a => Parser a b -> Parser a c -> Parser [a] (b, c)
 pa &+ pb = pairP &* (pa &= pb)
 
@@ -240,37 +243,37 @@ ap1P :: Show src => (b -> c) -> Parser src b -> Parser [src] c
 ap1P f p = f <$> singleP &* p
 
 ap2P ::
-     Show src => (b -> c -> d) -> Parser src b -> Parser src c -> Parser [src] d
+  Show src => (b -> c -> d) -> Parser src b -> Parser src c -> Parser [src] d
 ap2P f pb pc = uncurry f <$> pb &+ pc
 
 ap3P ::
-     Show src
-  => (b -> c -> d -> e)
-  -> Parser src b
-  -> Parser src c
-  -> Parser src d
-  -> Parser [src] e
+  Show src =>
+  (b -> c -> d -> e) ->
+  Parser src b ->
+  Parser src c ->
+  Parser src d ->
+  Parser [src] e
 ap3P f pb pc pd = unconsP &* (pb &=> \b -> ap2P (f b) pc pd)
 
 ap4P ::
-     Show src
-  => (b -> c -> d -> e -> f)
-  -> Parser src b
-  -> Parser src c
-  -> Parser src d
-  -> Parser src e
-  -> Parser [src] f
+  Show src =>
+  (b -> c -> d -> e -> f) ->
+  Parser src b ->
+  Parser src c ->
+  Parser src d ->
+  Parser src e ->
+  Parser [src] f
 ap4P f pb pc pd pe = unconsP &* (pb &=> \b -> ap3P (f b) pc pd pe)
 
 ap5P ::
-     Show src
-  => (b -> c -> d -> e -> f -> g)
-  -> Parser src b
-  -> Parser src c
-  -> Parser src d
-  -> Parser src e
-  -> Parser src f
-  -> Parser [src] g
+  Show src =>
+  (b -> c -> d -> e -> f -> g) ->
+  Parser src b ->
+  Parser src c ->
+  Parser src d ->
+  Parser src e ->
+  Parser src f ->
+  Parser [src] g
 ap5P f pb pc pd pe pf = unconsP &* (pb &=> \b -> ap4P (f b) pc pd pe pf)
 
 filterP :: Show a => (a -> Bool) -> Parser a a

@@ -1,14 +1,14 @@
-module Y2024.Day10
-  ( tasks
-  ) where
+module Y2024.Day10 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 parser :: Parser Text (Grid2 Int)
 parser = digitGridP
@@ -25,25 +25,26 @@ tPath :: TrailEval (Set Position2)
 tPath path end = Set.insert end path
 
 trailScore ::
-     forall a. (Ord a, Show a)
-  => TrailEval a
-  -> Grid2 Int
-  -> Position2
-  -> Int
+  forall a.
+  (Ord a, Show a) =>
+  TrailEval a ->
+  Grid2 Int ->
+  Position2 ->
+  Int
 trailScore te g = Set.size . go Set.empty
-  where
-    go :: Set Position2 -> Position2 -> Set a
-    go visited pos =
-      case Map.lookup pos g of
-        Just 9 -> Set.singleton $ te visited pos
-        Nothing -> Set.empty
-        Just v ->
-          Set.unions $ do
-            let visited' = Set.insert pos visited
-            dir <- allDir4
-            let pos' = walk dir pos
-            guard $ Map.lookup pos' g == Just (succ v)
-            pure $ go visited' pos'
+ where
+  go :: Set Position2 -> Position2 -> Set a
+  go visited pos =
+    case Map.lookup pos g of
+      Just 9 -> Set.singleton $ te visited pos
+      Nothing -> Set.empty
+      Just v ->
+        Set.unions $ do
+          let visited' = Set.insert pos visited
+          dir <- allDir4
+          let pos' = walk dir pos
+          guard $ Map.lookup pos' g == Just (succ v)
+          pure $ go visited' pos'
 
 go :: (Grid2 Int -> Position2 -> Int) -> Grid2 Int -> Int
 go trailEval g = sum $ traceShowId $ map (trailEval g) $ trailHeads g
@@ -68,5 +69,5 @@ tasks =
         , part 2
         ]
     ]
-  where
-    scraper = CodeBlock 4
+ where
+  scraper = CodeBlock 4

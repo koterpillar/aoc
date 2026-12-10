@@ -1,11 +1,10 @@
-import qualified Data.Map           as Map
-import qualified Data.Text          as Text
+import Data.Map qualified as Map
+import Data.Text qualified as Text
+import System.Environment (getArgs)
 
-import           System.Environment (getArgs)
-
-import           AllTasks
-import           AOC
-import           Utils
+import AOC
+import AllTasks
+import Utils
 
 data Selector
   = All
@@ -29,12 +28,12 @@ selectTasks (Year y) = filterYear y
 selectTasks (One y d) = filter $ \(Tasks (AOC ty td) _) -> ty == y && td == d
 
 parseSelector :: [String] -> Selector
-parseSelector []          = Last
-parseSelector ["all"]     = All
-parseSelector [ys]        = LastInYear (read ys)
+parseSelector [] = Last
+parseSelector ["all"] = All
+parseSelector [ys] = LastInYear (read ys)
 parseSelector [ys, "all"] = Year (read ys)
-parseSelector [ys, ds]    = One (read ys) (read ds)
-parseSelector _           = error "invalid selector"
+parseSelector [ys, ds] = One (read ys) (read ds)
+parseSelector _ = error "invalid selector"
 
 main = do
   selector <- parseSelector <$> getArgs

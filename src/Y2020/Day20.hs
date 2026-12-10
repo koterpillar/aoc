@@ -1,15 +1,14 @@
-module Y2020.Day20
-  ( tasks
-  ) where
+module Y2020.Day20 (
+  tasks,
+) where
 
-import           Control.Monad.State
+import Control.Monad.State
+import Data.Map.Strict qualified as Map
+import Data.Text qualified as Text
 
-import qualified Data.Map.Strict     as Map
-import qualified Data.Text           as Text
-
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 mapmap :: (a -> b) -> [[a]] -> [[b]]
 mapmap = map . map
@@ -17,12 +16,13 @@ mapmap = map . map
 type Grid = Grid2 ()
 
 data Tile = Tile
-  { tid   :: Int
+  { tid :: Int
   , tgrid :: Grid
-  } deriving (Eq, Ord)
+  }
+  deriving (Eq, Ord)
 
 instance Show Tile where
-  show Tile {..} = "Tile " ++ show tid ++ ":\n" ++ Text.unpack (displayG tgrid)
+  show Tile{..} = "Tile " ++ show tid ++ ":\n" ++ Text.unpack (displayG tgrid)
 
 parseTiles :: Parser Text [Tile]
 parseTiles = lineGroupsP &* pureP (filter $ not . null) &** parseTile
@@ -31,20 +31,21 @@ parseTile :: Parser [Text] Tile
 parseTile =
   uncurry Tile
     <$> unconsP
-          &* (pureP (Text.replace "Tile " "" . Text.replace ":" "") &* integerP)
-          &= (pureP Text.unlines &* dotGridP)
+      &* (pureP (Text.replace "Tile " "" . Text.replace ":" "") &* integerP)
+      &= (pureP Text.unlines &* dotGridP)
 
-newtype Edge =
-  Edge [Bool]
+newtype Edge
+  = Edge [Bool]
   deriving (Eq, Ord)
 
 instance Show Edge where
   show (Edge bs) =
     map
-      (showInGridMaybe . \b ->
-         if b
-           then Just ()
-           else Nothing)
+      ( showInGridMaybe . \b ->
+          if b
+            then Just ()
+            else Nothing
+      )
       bs
 
 flipsT :: Tile -> [Tile]
@@ -57,28 +58,29 @@ flips g =
   , b <- [id, flipY]
   , c <- [id, flipXY]
   ]
-  where
-    flipX (Position2 x y) = Position2 (xmax + xmin - x) y
-    flipY (Position2 x y) = Position2 x (ymax + ymin - y)
-    flipXY (Position2 x y) = Position2 y x
-    (Position2 xmin ymin, Position2 xmax ymax) = boundsG g
+ where
+  flipX (Position2 x y) = Position2 (xmax + xmin - x) y
+  flipY (Position2 x y) = Position2 x (ymax + ymin - y)
+  flipXY (Position2 x y) = Position2 y x
+  (Position2 xmin ymin, Position2 xmax ymax) = boundsG g
 
 edge :: Direction4 -> Tile -> Edge
-edge d Tile {tgrid = g} = Edge [Map.member p g | p <- points d]
-  where
-    (Position2 xmin ymin, Position2 xmax ymax) = boundsG g
-    points E = [Position2 xmax y | y <- [ymin .. ymax]]
-    points N = [Position2 x ymin | x <- [xmin .. xmax]]
-    points W = [Position2 xmin y | y <- [ymin .. ymax]]
-    points S = [Position2 x ymax | x <- [xmin .. xmax]]
+edge d Tile{tgrid = g} = Edge [Map.member p g | p <- points d]
+ where
+  (Position2 xmin ymin, Position2 xmax ymax) = boundsG g
+  points E = [Position2 xmax y | y <- [ymin .. ymax]]
+  points N = [Position2 x ymin | x <- [xmin .. xmax]]
+  points W = [Position2 xmin y | y <- [ymin .. ymax]]
+  points S = [Position2 x ymax | x <- [xmin .. xmax]]
 
 data GridLink = GridLink
   { glT :: Tile
   , glE :: Map Direction4 Edge
-  } deriving (Eq, Ord, Show)
+  }
+  deriving (Eq, Ord, Show)
 
 glD :: Direction4 -> GridLink -> Edge
-glD d GridLink {..} = glE Map.! d
+glD d GridLink{..} = glE Map.! d
 
 glId :: GridLink -> Int
 glId = tid . glT
@@ -87,8 +89,8 @@ glId = tid . glT
 -- Thankfully the edges are all unique even with rotations.
 links :: Tile -> [GridLink]
 links = map go . flipsT
-  where
-    go t = GridLink t (Map.fromList [(d, edge d t) | d <- allDir4])
+ where
+  go t = GridLink t (Map.fromList [(d, edge d t) | d <- allDir4])
 
 edges :: Tile -> [Edge]
 edges = map (glD N) . links
@@ -99,11 +101,11 @@ allEdges tiles =
 
 findCorners :: [Tile] -> [Int]
 findCorners tiles = Map.keys $ Map.filter (== 4) unmatchedWithCount -- 4 because of flips
-  where
-    hasCid cid Tile {..} = cid == tid
-    ae = allEdges tiles
-    unmatched = Map.filter ((== 1) . length) ae
-    unmatchedWithCount = mapFromListCount $ join $ Map.elems unmatched
+ where
+  hasCid cid Tile{..} = cid == tid
+  ae = allEdges tiles
+  unmatched = Map.filter ((== 1) . length) ae
+  unmatchedWithCount = mapFromListCount $ join $ Map.elems unmatched
 
 type GridLinks = Map (Direction4, Edge) [GridLink]
 
@@ -119,8 +121,8 @@ showGLd d' = showGL . Map.filterWithKey (\(d, _) _ -> d == d')
 
 gridLinks :: [Tile] -> GridLinks
 gridLinks ts = Map.fromListWith (++) $ concatMap mkKey $ concatMap links ts
-  where
-    mkKey gl = [((d, glD d gl), [gl]) | d <- allDir4]
+ where
+  mkKey gl = [((d, glD d gl), [gl]) | d <- allDir4]
 
 findLink :: Direction4 -> GridLink -> State GridLinks (Maybe GridLink)
 findLink d gl = do
@@ -128,18 +130,18 @@ findLink d gl = do
   let k = (d, e)
   ls <- gets (fromMaybe [] . Map.lookup k)
   case ls of
-    []  -> pure Nothing
+    [] -> pure Nothing
     [l] -> Just <$> deleteTile l
-    ls  -> error $ "Multiple grids found: " ++ unwords (map show ls)
+    ls -> error $ "Multiple grids found: " ++ unwords (map show ls)
 
 findUnmatched :: Int -> Direction4 -> State GridLinks (Set GridLink)
 findUnmatched cid d =
-  gets
-    $ setFromList
-        . filter (\l -> glId l == cid)
-        . concatMap snd
-        . filter (\((k, _), v) -> k == d && length v == 1)
-        . Map.toList
+  gets $
+    setFromList
+      . filter (\l -> glId l == cid)
+      . concatMap snd
+      . filter (\((k, _), v) -> k == d && length v == 1)
+      . Map.toList
 
 deleteTile :: GridLink -> State GridLinks GridLink
 deleteTile l@(GridLink (Tile i _) _) = do
@@ -174,7 +176,7 @@ findFirstStrip cid = do
 
 findNextNW :: [GridLink] -> State GridLinks (Maybe GridLink)
 findNextNW [] = error "findNextNW: empty list"
-findNextNW (l:_) = do
+findNextNW (l : _) = do
   next <- findLink W l
   case next of
     Nothing -> pure Nothing
@@ -186,7 +188,7 @@ findNextStrip :: [GridLink] -> State GridLinks (Maybe [GridLink])
 findNextStrip ls = do
   nw <- findNextNW ls
   case nw of
-    Just l  -> Just . (l :) <$> findStrip l
+    Just l -> Just . (l :) <$> findStrip l
     Nothing -> pure Nothing
 
 findAllStrips :: [GridLink] -> State GridLinks [[GridLink]]
@@ -203,22 +205,22 @@ findAll cid = do
 
 merge1 :: [Tile] -> [[Tile]]
 merge1 ts = mapmap glT $ evalState (findAll corner1) links
-  where
-    corner1 = headE "corner1: no corners" $ findCorners ts
-    links = gridLinks ts
+ where
+  corner1 = headE "corner1: no corners" $ findCorners ts
+  links = gridLinks ts
 
 shrink :: Tile -> Tile
 shrink (Tile i g) = Tile i $ Map.filterWithKey (\p _ -> inner p) g
-  where
-    inner (Position2 x y) = x > xmin && x < xmax && y > ymin && y < ymax
-    (Position2 xmin ymin, Position2 xmax ymax) = boundsG g
+ where
+  inner (Position2 x y) = x > xmin && x < xmax && y > ymin && y < ymax
+  (Position2 xmin ymin, Position2 xmax ymax) = boundsG g
 
 joinTiles :: [[Grid]] -> Grid
 joinTiles gss =
   Map.unions [shift x y g | (x, gs) <- zip stops gss, (y, g) <- zip stops gs]
-  where
-    stops = [0,8 ..]
-    shift x y = Map.mapKeys (^+^ (Position2 x y))
+ where
+  stops = [0, 8 ..]
+  shift x y = Map.mapKeys (^+^ (Position2 x y))
 
 mergeIds :: [Tile] -> [[Int]]
 mergeIds = mapmap tid . merge1
@@ -243,47 +245,47 @@ exampleMerged =
   Text.replace "." (Text.singleton middleDot)
     $ Text.unlines
     $ map
-        Text.pack
-        [ ".#.#..#.##...#.##..#####"
-        , "###....#.#....#..#......"
-        , "##.##.###.#.#..######..."
-        , "###.#####...#.#####.#..#"
-        , "##.#....#.##.####...#.##"
-        , "...########.#....#####.#"
-        , "....#..#...##..#.#.###.."
-        , ".####...#..#.....#......"
-        , "#..#.##..#..###.#.##...."
-        , "#.####..#.####.#.#.###.."
-        , "###.#.#...#.######.#..##"
-        , "#.####....##..########.#"
-        , "##..##.#...#...#.#.#.#.."
-        , "...#..#..#.#.##..###.###"
-        , ".#.#....#.##.#...###.##."
-        , "###.#...#..#.##.######.."
-        , ".#.#.###.##.##.#..#.##.."
-        , ".####.###.#...###.#..#.#"
-        , "..#.#..#..#.#.#.####.###"
-        , "#..####...#.#.#.###.###."
-        , "#####..#####...###....##"
-        , "#.##..#..#...#..####...#"
-        , ".#.###..##..##..####.##."
-        , "...###...##...#...#..###"
-        ]
+      Text.pack
+      [ ".#.#..#.##...#.##..#####"
+      , "###....#.#....#..#......"
+      , "##.##.###.#.#..######..."
+      , "###.#####...#.#####.#..#"
+      , "##.#....#.##.####...#.##"
+      , "...########.#....#####.#"
+      , "....#..#...##..#.#.###.."
+      , ".####...#..#.....#......"
+      , "#..#.##..#..###.#.##...."
+      , "#.####..#.####.#.#.###.."
+      , "###.#.#...#.######.#..##"
+      , "#.####....##..########.#"
+      , "##..##.#...#...#.#.#.#.."
+      , "...#..#..#.#.##..###.###"
+      , ".#.#....#.##.#...###.##."
+      , "###.#...#..#.##.######.."
+      , ".#.#.###.##.##.#..#.##.."
+      , ".####.###.#...###.#..#.#"
+      , "..#.#..#..#.#.#.####.###"
+      , "#..####...#.#.#.###.###."
+      , "#####..#####...###....##"
+      , "#.##..#..#...#..####...#"
+      , ".#.###..##..##..####.##."
+      , "...###...##...#...#..###"
+      ]
 
 tileSize :: Position2
 tileSize = Position2 9 9
 
 findTileSize :: [Tile] -> Position2
 findTileSize ts = pmax ^-^ pmin
-  where
-    (pmin, pmax) = boundsG $ tgrid $ headE "findTileSize: empty list" ts
+ where
+  (pmin, pmax) = boundsG $ tgrid $ headE "findTileSize: empty list" ts
 
 monster :: Grid
 monster =
   justParse dotGridP
     $ Text.replace " " "."
     $ Text.unlines
-        ["                  # ", "#    ##    ##    ###", " #  #  #  #  #  #   "]
+      ["                  # ", "#    ##    ##    ###", " #  #  #  #  #  #   "]
 
 shiftG :: Position2 -> Grid -> Grid
 shiftG d = Map.mapKeys (^+^ d)
@@ -293,9 +295,9 @@ hasAll pattern space = all (`Map.member` space) $ Map.keys pattern
 
 monsterOrigins :: Grid -> [Position2]
 monsterOrigins g = filter (\d -> hasAll (shiftG d monster) g) deltas
-  where
-    monsterOrigin = fst $ Map.findMin monster
-    deltas = [d ^-^ monsterOrigin | d <- Map.keys g]
+ where
+  monsterOrigin = fst $ Map.findMin monster
+  deltas = [d ^-^ monsterOrigin | d <- Map.keys g]
 
 countMonsters :: Grid -> Int
 countMonsters = length . monsterOrigins
@@ -321,10 +323,10 @@ tasks =
         monsterOrigins
         -- monster counts itself
         [ given monster [Position2 0 0]
-        -- monster counts itself plus dot
-        , given (Map.insert (Position2 100 100) () monster) [Position2 0 0]
-        -- monster counts itself shifted
-        , given (shiftG (Position2 2 2) monster) [Position2 2 2]
+        , -- monster counts itself plus dot
+          given (Map.insert (Position2 100 100) () monster) [Position2 0 0]
+        , -- monster counts itself shifted
+          given (shiftG (Position2 2 2) monster) [Position2 2 2]
         ]
     , run
         parseTiles
@@ -336,5 +338,5 @@ tasks =
         [ex scraper (setFromList [0, 2])]
     , run parseTiles (subtractMonstersFlips . mergeT) [ex scraper 273, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

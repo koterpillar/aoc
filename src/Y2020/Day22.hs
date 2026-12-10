@@ -1,11 +1,11 @@
-module Y2020.Day22
-  ( tasks
-  ) where
+module Y2020.Day22 (
+  tasks,
+) where
 
-import           Control.Monad.State
+import Control.Monad.State
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 type Card = Int
 
@@ -25,7 +25,7 @@ gameP = lineGroupsP &* handP &+ handP
 move :: Game -> Either Hand Game
 move ([], h) = Left h
 move (h, []) = Left h
-move (c1:h1, c2:h2)
+move (c1 : h1, c2 : h2)
   | c1 > c2 = Right (h1 ++ [c1, c2], h2)
   | otherwise = Right (h1, h2 ++ [c2, c1])
 
@@ -40,17 +40,17 @@ move2 :: Game2 -> Either Result2 Game2
 move2 (seen, g)
   | setMember g seen = Left $ Left $ fst g
   | otherwise =
-    case g of
-      ([], h2) -> Left $ Right h2
-      (h1, []) -> Left $ Left h1
-      (c1:h1, c2:h2)
-        | length h1 >= c1 && length h2 >= c2 ->
-          case play2 (take c1 h1, take c2 h2) of
-            Left _  -> toP1
-            Right _ -> toP2
-        | c1 > c2 -> toP1
-        | otherwise -> toP2
-        where
+      case g of
+        ([], h2) -> Left $ Right h2
+        (h1, []) -> Left $ Left h1
+        (c1 : h1, c2 : h2)
+          | length h1 >= c1 && length h2 >= c2 ->
+              case play2 (take c1 h1, take c2 h2) of
+                Left _ -> toP1
+                Right _ -> toP2
+          | c1 > c2 -> toP1
+          | otherwise -> toP2
+         where
           toP1 = Right (setInsert g seen, (h1 ++ [c1, c2], h2))
           toP2 = Right (setInsert g seen, (h1, h2 ++ [c2, c1]))
 
@@ -66,5 +66,5 @@ tasks =
     [ run gameP (score . play) [ex scraper 306, part 1]
     , run gameP (score . winHand . play2) [ex scraper 291, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

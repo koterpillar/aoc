@@ -1,18 +1,19 @@
-module Search
-  ( decideMapping
-  , decideMappingAll
-  ) where
+module Search (
+  decideMapping,
+  decideMappingAll,
+) where
 
-import qualified Data.Map.Strict as Map
-import qualified Data.Set        as Set
+import Data.Map.Strict qualified as Map
+import Data.Set qualified as Set
 
-import           Path
-import           Utils
+import Path
+import Utils
 
 data Search k v = Search
-  { sFound    :: Map k v
+  { sFound :: Map k v
   , sPossible :: Map k (Set v)
-  } deriving (Eq, Ord, Show)
+  }
+  deriving (Eq, Ord, Show)
 
 sStart :: Ord k => Map k (Set v) -> Search k v
 sStart = Search mempty
@@ -22,11 +23,11 @@ instance (Hashable k, Hashable v) => Hashable (Search k v) where
 
 pick :: Ord k => Map k (Set v) -> ((k, Set v), Map k (Set v))
 pick m = ((k, vs), Map.delete k m)
-  where
-    (k, vs) = minimumBy (compare `on` (Set.size . snd)) $ Map.toList m
+ where
+  (k, vs) = minimumBy (compare `on` (Set.size . snd)) $ Map.toList m
 
 decideMapping ::
-     (Ord k, Hashable k, Ord v, Hashable v) => Map k (Set v) -> Map k v
+  (Hashable k, Hashable v, Ord k, Ord v) => Map k (Set v) -> Map k v
 decideMapping =
   sFound
     . lastE "empty route found"
@@ -35,25 +36,25 @@ decideMapping =
     . sStart
 
 decideMappingAll ::
-     (Ord k, Hashable k, Ord v, Hashable v) => Map k (Set v) -> [Map k v]
+  (Hashable k, Hashable v, Ord k, Ord v) => Map k (Set v) -> [Map k v]
 decideMappingAll = go . sStart
-  where
-    go s =
-      case moves s of
-        Nothing -> [sFound s]
-        Just ms -> concatMap go ms
+ where
+  go s =
+    case moves s of
+      Nothing -> [sFound s]
+      Just ms -> concatMap go ms
 
 moves' :: (Hashable k, Hashable v, Ord k, Ord v) => Search k v -> [Search k v]
 moves' = fromJustE "moves': already assigned everything" . moves
 
 moves ::
-     (Hashable k, Hashable v, Ord k, Ord v) => Search k v -> Maybe [Search k v]
-moves Search {..}
+  (Hashable k, Hashable v, Ord k, Ord v) => Search k v -> Maybe [Search k v]
+moves Search{..}
   | null sPossible = Nothing
   | otherwise =
-    Just $ do
-      let ((r, poss), rp1) = pick sPossible
-      i <- Set.toList poss
-      let rp2 = Map.map (Set.delete i) rp1
-      guard $ not $ any Set.null rp2
-      pure $ Search (Map.insert r i sFound) rp2
+      Just $ do
+        let ((r, poss), rp1) = pick sPossible
+        i <- Set.toList poss
+        let rp2 = Map.map (Set.delete i) rp1
+        guard $ not $ any Set.null rp2
+        pure $ Search (Map.insert r i sFound) rp2

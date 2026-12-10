@@ -1,18 +1,19 @@
-module Y2024.Day07
-  ( tasks
-  ) where
+module Y2024.Day07 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data Calibration = Calibration
-  { cResult  :: Int
+  { cResult :: Int
   , cNumbers :: [Int]
-  } deriving (Ord, Eq, Show)
+  }
+  deriving (Eq, Ord, Show)
 
 parser :: Parser Text [Calibration]
 parser = linesP &** (tsplitP ": " &* ap2P Calibration integerP integersSpaceP)
@@ -22,12 +23,12 @@ type Operator = Int -> Int -> Int
 solvable :: [Operator] -> Calibration -> Bool
 solvable _ (Calibration result []) = error "Empty calibration"
 solvable _ (Calibration result [x]) = x == result
-solvable operators (Calibration result (x1:x2:xs))
+solvable operators (Calibration result (x1 : x2 : xs))
   | x1 > result = False
   | otherwise =
-    any
-      (\op -> solvable operators $ Calibration result (op x1 x2 : xs))
-      operators
+      any
+        (\op -> solvable operators $ Calibration result (op x1 x2 : xs))
+        operators
 
 resultsOfSolvable :: [Operator] -> [Calibration] -> Int
 resultsOfSolvable operators = sum . map cResult . filter (solvable operators)
@@ -47,5 +48,5 @@ tasks =
     [ run parser part1 [ex scraper 3749, part 1]
     , run parser part2 [ex scraper 11387, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

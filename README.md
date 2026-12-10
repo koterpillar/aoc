@@ -35,6 +35,12 @@ Requires [watchexec](https://github.com/watchexec/watchexec#install).
 
 ## Formatting
 
+Install the latest [Fourmolu release](https://github.com/fourmolu/fourmolu/releases/latest)
+to match CI.
+
 ```shell
-hs-format-changed
+./format                # Format unstaged changes
+./format --cached       # Format working copies of files with staged changes
+./format --all          # Format all tracked and non-ignored files
+./format --all --check  # Check formatting without editing files
 ```

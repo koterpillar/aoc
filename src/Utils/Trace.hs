@@ -1,22 +1,20 @@
-module Utils.Trace
-  ( module Utils.Trace
-  , trace
-  , traceM
-  , traceShow
-  , traceShowId
-  , traceShowM
-  ) where
+module Utils.Trace (
+  module Utils.Trace,
+  trace,
+  traceM,
+  traceShow,
+  traceShowId,
+  traceShowM,
+) where
 
-import           Data.ByteString      (ByteString)
-import qualified Data.ByteString      as ByteString
-import qualified Data.ByteString.Lazy as LBS
-
-import           Data.Text            (Text)
-import qualified Data.Text            as Text
-
-import           Debug.Trace
-import           GHC.IO
-import           System.IO
+import Data.ByteString (ByteString)
+import Data.ByteString qualified as ByteString
+import Data.ByteString.Lazy qualified as LBS
+import Data.Text (Text)
+import Data.Text qualified as Text
+import Debug.Trace
+import GHC.IO
+import System.IO
 
 traceF :: (a -> String) -> a -> a
 traceF f a = trace (f a) a
@@ -63,9 +61,9 @@ traceAO :: (Show a, Show o) => String -> (a -> o) -> a -> o
 traceAO msg fn = traceO msg . fn . traceF (prependShow $ msg ++ "<")
 
 traceAO2 ::
-     (Show a1, Show a2, Show o) => String -> (a1 -> a2 -> o) -> a1 -> a2 -> o
+  (Show a1, Show a2, Show o) => String -> (a1 -> a2 -> o) -> a1 -> a2 -> o
 traceAO2 msg fn =
-  curry
-    $ traceO msg
-        . uncurry fn
-        . traceF (\(a1, a2) -> msg ++ "< " ++ show a1 ++ show a2)
+  curry $
+    traceO msg
+      . uncurry fn
+      . traceF (\(a1, a2) -> msg ++ "< " ++ show a1 ++ show a2)

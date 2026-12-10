@@ -1,11 +1,11 @@
 module Bit where
 
-import           Data.List (unfoldr)
+import Data.List (unfoldr)
 
 data Bit
   = O
   | I
-  deriving (Ord, Eq, Show, Enum, Bounded)
+  deriving (Bounded, Enum, Eq, Ord, Show)
 
 bitToBool :: Bit -> Bool
 bitToBool O = False
@@ -13,7 +13,7 @@ bitToBool I = True
 
 boolToBit :: Bool -> Bit
 boolToBit False = O
-boolToBit True  = I
+boolToBit True = I
 
 bitInvert :: Bit -> Bit
 bitInvert = boolToBit . not . bitToBool
@@ -35,15 +35,15 @@ type BitString = [Bit]
 
 bitsValue :: BitString -> Int
 bitsValue = foldl bitMult 0
-  where
-    bitMult n b = n * 2 + fromEnum b
+ where
+  bitMult n b = n * 2 + fromEnum b
 
 toBitString :: Int -> BitString
 toBitString = reverse . unfoldr bitDiv
-  where
-    bitDiv n
-      | n < 0 = error "toBitString: negative number"
-      | n == 0 = Nothing
-      | otherwise =
+ where
+  bitDiv n
+    | n < 0 = error "toBitString: negative number"
+    | n == 0 = Nothing
+    | otherwise =
         let (q, r) = n `divMod` 2
          in Just (toEnum r, q)

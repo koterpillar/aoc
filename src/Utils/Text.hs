@@ -1,9 +1,8 @@
 module Utils.Text where
 
-import           Data.Text (Text)
-import qualified Data.Text as Text
-
-import           GHC.Stack (HasCallStack)
+import Data.Text (Text)
+import Data.Text qualified as Text
+import GHC.Stack (HasCallStack)
 
 pad :: Int -> Text -> Text
 pad sz = Text.justifyRight sz ' '

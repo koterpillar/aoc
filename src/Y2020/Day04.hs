@@ -1,11 +1,11 @@
-module Y2020.Day04
-  ( tasks
-  ) where
+module Y2020.Day04 (
+  tasks,
+) where
 
-import qualified Data.Text as Text
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 type Passport = Map Text Text
 
@@ -38,22 +38,22 @@ iyr = fieldParser "iyr" $ yearParser 2010 2020
 eyr = fieldParser "eyr" $ yearParser 2020 2030
 
 hgt =
-  fieldParser "hgt"
-    $ tspanP isDigit &* integerP &= idP &* filterP (uncurry valid . swap)
-  where
-    valid "cm" = inRange 150 193
-    valid "in" = inRange 59 76
-    valid _    = const False
+  fieldParser "hgt" $
+    tspanP isDigit &* integerP &= idP &* filterP (uncurry valid . swap)
+ where
+  valid "cm" = inRange 150 193
+  valid "in" = inRange 59 76
+  valid _ = const False
 
 hcl = fieldParser "hcl" $ tspanP (== '#') &* filterP (uncurry valid)
-  where
-    valid "#" t = tlength t == 6 && Text.all isHexDigit t
-    valid _ _   = False
-    isHexDigit c = isDigit c || inRange 'a' 'f' c
+ where
+  valid "#" t = tlength t == 6 && Text.all isHexDigit t
+  valid _ _ = False
+  isHexDigit c = isDigit c || inRange 'a' 'f' c
 
 ecl =
-  fieldParser "ecl"
-    $ filterP (`elem` ["amb", "blu", "brn", "gry", "grn", "hzl", "oth"])
+  fieldParser "ecl" $
+    filterP (`elem` ["amb", "blu", "brn", "gry", "grn", "hzl", "oth"])
 
 pid = fieldParser "pid" $ digitsP &* filterP (\t -> length t == 9)
 
@@ -67,5 +67,5 @@ tasks =
     [ run parsePassports (countIf isValid) [ex scraper 2, part 1]
     , run parsePassports (countIf betterValid) [ex scraper 2, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

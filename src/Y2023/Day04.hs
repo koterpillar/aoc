@@ -1,27 +1,30 @@
-module Y2023.Day04
-  ( tasks
-  ) where
+module Y2023.Day04 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data Card = Card
-  { cNo   :: Int
-  , cWin  :: [Int]
+  { cNo :: Int
+  , cWin :: [Int]
   , cYour :: [Int]
-  } deriving (Ord, Eq, Show)
+  }
+  deriving (Eq, Ord, Show)
 
 parser :: Parser Text [Card]
 parser =
   linesP
     &** tsplitP ": "
-    &* (uncurryAgain Card
-          <$> ((pureP (Text.drop 5) &* integerP)
-                 &+ (tsplitP " | " &* (numbersP &+ numbersP))))
+    &* ( uncurryAgain Card
+           <$> ( (pureP (Text.drop 5) &* integerP)
+                   &+ (tsplitP " | " &* (numbersP &+ numbersP))
+               )
+       )
 
 numbersP = wordsP &** integerP
 
@@ -36,12 +39,12 @@ part1 = sum . map (worth . countWinning)
 
 part2 :: [Card] -> Int
 part2 cards = sum $ Map.elems $ foldl' scratch state0 cards
-  where
-    state0 = Map.fromList [(n, 1) | Card n _ _ <- cards]
-    scratch st c@(Card n _ _) =
-      mapSum st $ Map.fromList [(n + i, v) | i <- [1 .. countWinning c]]
-      where
-        Just v = Map.lookup n st
+ where
+  state0 = Map.fromList [(n, 1) | Card n _ _ <- cards]
+  scratch st c@(Card n _ _) =
+    mapSum st $ Map.fromList [(n + i, v) | i <- [1 .. countWinning c]]
+   where
+    Just v = Map.lookup n st
 
 tasks =
   Tasks
@@ -49,5 +52,5 @@ tasks =
     [ run parser part1 [ex scraper 13, part 1]
     , run parser part2 [ex scraper 30, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

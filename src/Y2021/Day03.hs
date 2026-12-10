@@ -1,10 +1,10 @@
-module Y2021.Day03
-  ( tasks
-  ) where
+module Y2021.Day03 (
+  tasks,
+) where
 
-import           AOC
-import           Bit
-import           Utils
+import AOC
+import Bit
+import Utils
 
 leastCommon :: [Bit] -> Maybe Bit
 leastCommon = fmap bitInvert . mostCommon
@@ -24,18 +24,18 @@ byCriteria' _ _ [] = error "Selected zero candidates."
 byCriteria' _ _ [candidate] = candidate
 byCriteria' bitIndex chooseBit candidates
   | bitIndex >= length (head candidates) =
-    error "More than one candidate remaining, no bits left."
+      error "More than one candidate remaining, no bits left."
   | otherwise = byCriteria' (bitIndex + 1) chooseBit remainingCandidates
-  where
-    selectBit bs = bs !! bitIndex
-    bitsSelected = map selectBit candidates
-    resultBit = chooseBit bitsSelected
-    remainingCandidates = filter (\bs -> selectBit bs == resultBit) candidates
+ where
+  selectBit bs = bs !! bitIndex
+  bitsSelected = map selectBit candidates
+  resultBit = chooseBit bitsSelected
+  remainingCandidates = filter (\bs -> selectBit bs == resultBit) candidates
 
 part2 input = oxygen * co2
-  where
-    oxygen = bitsValue $ byCriteria (fromJust . mostCommon) input
-    co2 = bitsValue $ byCriteria (fromJust . leastCommon) input
+ where
+  oxygen = bitsValue $ byCriteria (fromJust . mostCommon) input
+  co2 = bitsValue $ byCriteria (fromJust . leastCommon) input
 
 tasks =
   Tasks
@@ -43,6 +43,6 @@ tasks =
     [ run parser part1 [ex scraper 198, part 1]
     , run parser part2 [ex scraper 230, part 2]
     ]
-  where
-    parser = linesP &** bitsP
-    scraper = LastCodeBlock
+ where
+  parser = linesP &** bitsP
+  scraper = LastCodeBlock

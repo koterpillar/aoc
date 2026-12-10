@@ -1,25 +1,26 @@
 {-# LANGUAGE ExplicitForAll #-}
 
-module Y2021.Day22
-  ( tasks
-  ) where
+module Y2021.Day22 (
+  tasks,
+) where
 
-import           Control.Monad (foldM)
+import Control.Monad (foldM)
 
-import           AOC
-import           Bit
-import           Utils
+import AOC
+import Bit
+import Utils
 
 data Range = Range
   { rangeGreaterOrEqual :: !(Maybe Int)
-  , rangeLessThan       :: !(Maybe Int)
-  } deriving (Ord, Eq)
+  , rangeLessThan :: !(Maybe Int)
+  }
+  deriving (Eq, Ord)
 
 instance Show Range where
   show (Range a b) = "Range [" <> s' a <> ".." <> s' b <> ")"
-    where
-      s' (Just n) = show n
-      s' Nothing  = "∞"
+   where
+    s' (Just n) = show n
+    s' Nothing = "∞"
 
 nullRange :: Range
 nullRange = Range Nothing Nothing
@@ -54,7 +55,7 @@ data Axis
   = AX
   | AY
   | AZ
-  deriving (Ord, Eq, Bounded, Enum, Show)
+  deriving (Bounded, Enum, Eq, Ord, Show)
 
 allAxis :: [Axis]
 allAxis = enumerate
@@ -77,7 +78,7 @@ splitRangeAt c r =
 data DecisionTree value
   = Value value
   | Branch Axis Int (DecisionTree value) (DecisionTree value)
-  deriving (Ord, Eq)
+  deriving (Eq, Ord)
 
 instance Show value => Show (DecisionTree value) where
   show (Value v) = show v
@@ -96,46 +97,47 @@ dtCount :: (Eq value, Show value) => value -> DecisionTree value -> Int
 dtCount v = dtCountIn v mempty
 
 dtCountIn ::
-     (Eq value, Show value) => value -> Cuboid -> DecisionTree value -> Int
+  (Eq value, Show value) => value -> Cuboid -> DecisionTree value -> Int
 dtCountIn v cs (Value v')
   | v == v' =
-    fromJustE
-      ("infinite region while counting " <> show v <> " inside " <> show cs)
-      $ cvolume cs
+      fromJustE
+        ("infinite region while counting " <> show v <> " inside " <> show cs)
+        $ cvolume cs
   | otherwise = 0
 dtCountIn v cs t@(Branch axis c yes no) = sum $ catMaybes [yes', no']
-  where
-    r = cRange axis cs
-    (ryes, rno) =
-      traceF
-        (\yn ->
-           "current range: "
-             <> show r
-             <> " split at: "
-             <> show c
-             <> " result: "
-             <> show yn)
-        $ splitRangeAt c r
-    csWith r' = mapInsert axis r' cs
-    yes' = dtCountIn v <$> fmap csWith ryes <*> pure yes
-    no' = dtCountIn v <$> fmap csWith rno <*> pure no
+ where
+  r = cRange axis cs
+  (ryes, rno) =
+    traceF
+      ( \yn ->
+          "current range: "
+            <> show r
+            <> " split at: "
+            <> show c
+            <> " result: "
+            <> show yn
+      )
+      $ splitRangeAt c r
+  csWith r' = mapInsert axis r' cs
+  yes' = dtCountIn v <$> fmap csWith ryes <*> pure yes
+  no' = dtCountIn v <$> fmap csWith rno <*> pure no
 
 cToTree :: value -> Cuboid -> DecisionTree value -> DecisionTree value
 cToTree v cs rest = go allAxis
-  where
-    go [] = Value v
-    go (axis:as) = Branch axis a rest $ Branch axis b (go as) rest
-      where
-        (Range (Just a) (Just b)) = cRange axis cs
+ where
+  go [] = Value v
+  go (axis : as) = Branch axis a rest $ Branch axis b (go as) rest
+   where
+    (Range (Just a) (Just b)) = cRange axis cs
 
 dtSet :: value -> Cuboid -> DecisionTree value -> DecisionTree value
 dtSet v cs (Branch axis c yes no) = Branch axis c yes' no'
-  where
-    r = cRange axis cs
-    (rYes, rNo) = splitRangeAt c r
-    csWith r = mapInsert axis r cs
-    yes' = foldr (dtSet v . csWith) yes rYes
-    no' = foldr (dtSet v . csWith) no rNo
+ where
+  r = cRange axis cs
+  (rYes, rNo) = splitRangeAt c r
+  csWith r = mapInsert axis r cs
+  yes' = foldr (dtSet v . csWith) yes rYes
+  no' = foldr (dtSet v . csWith) no rNo
 dtSet v cs prim = cToTree v cs prim
 
 part1cuboid :: Cuboid
@@ -160,8 +162,8 @@ tasks =
     [ run_
         (splitRangeAt 10)
         [given nullRange (Just $ mkRangeLT 10, Just $ mkRangeGE 10)]
-    -- count in one cube
-    , run_ (dtCountIn I part1cuboid) [given (Value I) (101 ^ 3)]
+    , -- count in one cube
+      run_ (dtCountIn I part1cuboid) [given (Value I) (101 ^ 3)]
     , run_
         (dtCount I . traceShowId . flip applyInput initial)
         [ given (take 1 example0) 27 -- count example 0 step 1
@@ -170,8 +172,8 @@ tasks =
     , run parse part1 [ex scraper 474140, part 1]
     , run parse part2 [ex scraper 2758514936282235, part 2]
     ]
-  where
-    scraper = CodeBlock 2
+ where
+  scraper = CodeBlock 2
 
 type Input = [(Bit, Cuboid)]
 
@@ -182,13 +184,13 @@ example0 =
   , (O, mkc r3)
   , (I, mkc r4)
   ]
-  where
-    mkc r = mapFromList [(a, r) | a <- allAxis]
-    mkr a b = fromJustE "mkr" $ mkRange a (b + 1)
-    r1 = mkr 10 12
-    r2 = mkr 11 13
-    r3 = mkr 9 11
-    r4 = mkr 10 10
+ where
+  mkc r = mapFromList [(a, r) | a <- allAxis]
+  mkr a b = fromJustE "mkr" $ mkRange a (b + 1)
+  r1 = mkr 10 12
+  r2 = mkr 11 13
+  r3 = mkr 9 11
+  r4 = mkr 10 10
 
 parse :: Parser Text Input
 parse = linesP &** wordsP &* instrP &+ cuboidP
@@ -201,10 +203,11 @@ axisP = choiceEBP ["x", "y", "z"]
 
 cuboidP :: Parser Text Cuboid
 cuboidP =
-  (tsplitP ","
-     &** tsplitP "="
-     &* axisP
-     &+ (tsplitP ".." &* integerP &+ integerP))
+  ( tsplitP ","
+      &** tsplitP "="
+      &* axisP
+      &+ (tsplitP ".." &* integerP &+ integerP)
+  )
     &* pureP mkCuboid
 
 mkCuboid :: [(Axis, (Int, Int))] -> Cuboid

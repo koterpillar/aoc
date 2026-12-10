@@ -1,11 +1,11 @@
-module Y2022.Day06
-  ( tasks
-  ) where
+module Y2022.Day06 (
+  tasks,
+) where
 
-import qualified Data.Set as Set
+import Data.Set qualified as Set
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 part1 :: Ord a => [a] -> Int
 part1 = go 4 0
@@ -25,5 +25,5 @@ tasks =
     [ run charactersP part1 [ex scraper 11, part 1]
     , run charactersP part2 [ex scraper 26, part 2]
     ]
-  where
-    scraper = InlineCode 3
+ where
+  scraper = InlineCode 3

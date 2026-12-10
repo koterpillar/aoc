@@ -1,11 +1,11 @@
-module Y2021.Day14
-  ( tasks
-  ) where
+module Y2021.Day14 (
+  tasks,
+) where
 
-import qualified Data.Text as Text
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 type Element = Char
 
@@ -24,8 +24,8 @@ parse =
     &* unconsP
     &* charactersP
     &= (mapFromList <$> pureP tail &* traverseP parseInsertion)
-  where
-    parseInsertion = tsplitP " -> " &* (charactersP &* pairP) &+ charP
+ where
+  parseInsertion = tsplitP " -> " &* (charactersP &* pairP) &+ charP
 
 type PolymerMap = Map Pair Int
 
@@ -35,12 +35,12 @@ toPairs polymer =
 
 step :: Insertions -> PolymerMap -> PolymerMap
 step instructions = mapFromListSum . concatMap go . mapToList
-  where
-    go (pair, count) = [(pair', count) | pair' <- go' pair]
-    go' pair@(e1, e2) =
-      case mapLookup pair instructions of
-        Nothing -> [pair]
-        Just e  -> [(e1, e), (e, e2)]
+ where
+  go (pair, count) = [(pair', count) | pair' <- go' pair]
+  go' pair@(e1, e2) =
+    case mapLookup pair instructions of
+      Nothing -> [pair]
+      Just e -> [(e1, e), (e, e2)]
 
 countMap :: PolymerMap -> Map Char Int
 countMap =
@@ -52,8 +52,8 @@ countMap =
 
 solve steps (polymer, insertions) =
   diff $ iterateNL steps (step insertions) (toPairs polymer)
-  where
-    diff = (\counts -> last counts - head counts) . sort . toList . countMap
+ where
+  diff = (\counts -> last counts - head counts) . sort . toList . countMap
 
 part1 = solve 10
 
@@ -76,5 +76,5 @@ tasks =
     , run parse part1 [ex scraper 1588, part 1]
     , run parse part2 [ex scraper 2188189693529, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

@@ -1,9 +1,9 @@
-module Y2022.Day04
-  ( tasks
-  ) where
+module Y2022.Day04 (
+  tasks,
+) where
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 type Range = (Int, Int)
 
@@ -31,5 +31,5 @@ tasks =
     [ run parser part1 [ex scraper 2, part 1]
     , run parser part2 [ex scraper 4, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

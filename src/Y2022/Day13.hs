@@ -1,11 +1,11 @@
-module Y2022.Day13
-  ( tasks
-  ) where
+module Y2022.Day13 (
+  tasks,
+) where
 
-import           Data.Aeson
+import Data.Aeson
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data Packet
   = PNum Int
@@ -27,10 +27,10 @@ instance Eq Packet where
   a == b = compare a b == EQ
 
 instance Ord Packet where
-  compare (PNum a) (PNum b)   = a `compare` b
+  compare (PNum a) (PNum b) = a `compare` b
   compare (PList a) (PList b) = a `compare` b
-  compare (PNum a) (PList b)  = compare (packetNumToList a) (PList b)
-  compare (PList a) (PNum b)  = compare (PList a) (packetNumToList b)
+  compare (PNum a) (PList b) = compare (packetNumToList a) (PList b)
+  compare (PList a) (PNum b) = compare (PList a) (packetNumToList b)
 
 part1 :: Input -> Int
 part1 = sum . filterTuple (uncurry (<=)) . zipN 1
@@ -55,7 +55,7 @@ tasks =
     , run parser part1 [ex scraper 13, part 1]
     , run parser part2 [ex scraper 140, part 2]
     ]
-  where
-    x = PNum 2
-    pair = PList [x, x]
-    scraper = CodeBlock 0
+ where
+  x = PNum 2
+  pair = PList [x, x]
+  scraper = CodeBlock 0

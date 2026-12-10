@@ -1,30 +1,30 @@
-module Y2021.Day18
-  ( tasks
-  ) where
+module Y2021.Day18 (
+  tasks,
+) where
 
-import           Data.Aeson
+import Data.Aeson
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data Snail a
   = PNumber Int
   | PPair (Snail a) (Snail a)
-  deriving (Ord, Eq)
+  deriving (Eq, Ord)
 
 instance Show a => Show (Snail a) where
-  show (PNumber n)   = show n
+  show (PNumber n) = show n
   show (PPair n1 n2) = "[" <> show n1 <> "," <> show n2 <> "]"
 
 data SnailCtx a
   = SCRoot
   | SCLeft (SnailCtx a) (Snail a)
   | SCRight (Snail a) (SnailCtx a)
-  deriving (Ord, Eq)
+  deriving (Eq, Ord)
 
 instance Show a => Show (SnailCtx a) where
-  show SCRoot          = "@"
-  show (SCLeft ctx r)  = "[" <> show ctx <> "," <> show r <> "]"
+  show SCRoot = "@"
+  show (SCLeft ctx r) = "[" <> show ctx <> "," <> show r <> "]"
   show (SCRight l ctx) = "[" <> show l <> "," <> show ctx <> "]"
 
 type SLoc a = (Snail a, SnailCtx a)
@@ -33,19 +33,17 @@ sToLoc :: Snail a -> SLoc a
 sToLoc s = (s, SCRoot)
 
 sFromLoc :: SLoc a -> Snail a
-sFromLoc (s, SCRoot)        = s
-sFromLoc (l, SCLeft ctx r)  = sFromLoc (PPair l r, ctx)
+sFromLoc (s, SCRoot) = s
+sFromLoc (l, SCLeft ctx r) = sFromLoc (PPair l r, ctx)
 sFromLoc (r, SCRight l ctx) = sFromLoc (PPair l r, ctx)
 
 scUp, scLeft, scRight :: SLoc a -> Maybe (SLoc a)
-scUp (_, SCRoot)        = Nothing
-scUp (l, SCLeft ctx r)  = Just (PPair l r, ctx)
+scUp (_, SCRoot) = Nothing
+scUp (l, SCLeft ctx r) = Just (PPair l r, ctx)
 scUp (r, SCRight l ctx) = Just (PPair l r, ctx)
-
-scLeft (PNumber _, _)   = Nothing
+scLeft (PNumber _, _) = Nothing
 scLeft (PPair l r, ctx) = Just (l, SCLeft ctx r)
-
-scRight (PNumber _, _)   = Nothing
+scRight (PNumber _, _) = Nothing
 scRight (PPair l r, ctx) = Just (r, SCRight l ctx)
 
 type SnailInt = Snail Int
@@ -53,7 +51,7 @@ type SnailInt = Snail Int
 type SLocInt = SLoc Int
 
 magnitude :: SnailInt -> Int
-magnitude (PNumber n)   = n
+magnitude (PNumber n) = n
 magnitude (PPair n1 n2) = 3 * magnitude n1 + 2 * magnitude n2
 
 snadd :: SnailInt -> SnailInt -> SnailInt
@@ -85,20 +83,20 @@ findExploding d l =
 
 addToLeftmost :: Int -> SnailInt -> SnailInt
 addToLeftmost n (PNumber n') = PNumber (n + n')
-addToLeftmost n (PPair l r)  = PPair (addToLeftmost n l) r
+addToLeftmost n (PPair l r) = PPair (addToLeftmost n l) r
 
 addToRightmost :: Int -> SnailInt -> SnailInt
 addToRightmost n (PNumber n') = PNumber (n + n')
-addToRightmost n (PPair l r)  = PPair l (addToRightmost n r)
+addToRightmost n (PPair l r) = PPair l (addToRightmost n r)
 
 snsplit :: SnailInt -> Maybe SnailInt
 snsplit = fmap sFromLoc . go . sToLoc
-  where
-    go :: SLocInt -> Maybe SLocInt
-    go l@(PPair {}, _) = (scLeft l >>= go) <|> (scRight l >>= go)
-    go (PNumber n, c)
-      | n < 10 = Nothing
-      | otherwise =
+ where
+  go :: SLocInt -> Maybe SLocInt
+  go l@(PPair{}, _) = (scLeft l >>= go) <|> (scRight l >>= go)
+  go (PNumber n, c)
+    | n < 10 = Nothing
+    | otherwise =
         let n' = fromIntegral n / 2
             t' = PPair (PNumber $ floor n') (PNumber $ ceiling n')
          in Just (t', c)
@@ -132,11 +130,13 @@ tasks =
             (Inline "[[3,[2,[1,[7,3]]]],[6,[5,[4,[3,2]]]]]")
             (Just $ parse "[[3,[2,[8,0]]],[9,[5,[4,[3,2]]]]]")
         , ex
-            (Inline
-               "[[[[4,0],[5,0]],[[[4,5],[2,6]],[9,5]]],[7,[[[3,7],[4,3]],[[6,3],[8,8]]]]]")
-            (Just
-               $ parse
-                   "[[[[4,0],[5,4]],[[0,[7,6]],[9,5]]],[7,[[[3,7],[4,3]],[[6,3],[8,8]]]]]")
+            ( Inline
+                "[[[[4,0],[5,0]],[[[4,5],[2,6]],[9,5]]],[7,[[[3,7],[4,3]],[[6,3],[8,8]]]]]"
+            )
+            ( Just $
+                parse
+                  "[[[[4,0],[5,4]],[[0,[7,6]],[9,5]]],[7,[[[3,7],[4,3]],[[6,3],[8,8]]]]]"
+            )
         ]
     , run
         snailIntP
@@ -146,10 +146,10 @@ tasks =
         snsum
         -- sum example 1
         [ given (pairs 4) (parse "[[[[1,1],[2,2]],[3,3]],[4,4]]")
-        -- sum example 2
-        , given (pairs 5) (parse "[[[[3,0],[5,3]],[4,4]],[5,5]]")
-        -- sum example 3
-        , given (pairs 6) (parse "[[[[5,0],[7,4]],[5,5]],[6,6]]")
+        , -- sum example 2
+          given (pairs 5) (parse "[[[[3,0],[5,3]],[4,4]],[5,5]]")
+        , -- sum example 3
+          given (pairs 6) (parse "[[[[5,0],[7,4]],[5,5]],[6,6]]")
         ]
     , run_
         (uncurry snadd)
@@ -157,10 +157,11 @@ tasks =
         [ given
             (parse "[[[[4,3],4],4],[7,[[8,4],9]]]", parse "[1,1]")
             (parse "[[[[0,7],4],[[7,8],[6,0]]],[8,1]]")
-        -- add example 2
-        , given
+        , -- add example 2
+          given
             ( parse "[[[0,[4,5]],[0,0]],[[[4,5],[2,6]],[9,5]]]"
-            , parse "[7,[[[3,7],[4,3]],[[6,3],[8,8]]]]")
+            , parse "[7,[[[3,7],[4,3]],[[6,3],[8,8]]]]"
+            )
             (parse "[[[[4,0],[5,4]],[[7,7],[6,0]]],[[8,[7,7]],[[7,9],[5,0]]]]")
         ]
     , run
@@ -168,21 +169,22 @@ tasks =
         snsum
         [ ex
             scraper
-            (parse
-               "[[[[6,6],[7,6]],[[7,7],[7,0]]],[[[7,7],[7,7]],[[7,8],[9,9]]]]")
+            ( parse
+                "[[[[6,6],[7,6]],[[7,7],[7,0]]],[[[7,7],[7,7]],[[7,8],[9,9]]]]"
+            )
         ]
     , run parser part1 [ex scraper 4140, part 1]
     , run parser part2 [ex scraper 3993, part 2]
     ]
-  where
-    pairs n = [PPair (PNumber x) (PNumber x) | x <- [1 .. n]]
-    parser = linesP &** snailIntP
-    scraper = CodeBlock 7
+ where
+  pairs n = [PPair (PNumber x) (PNumber x) | x <- [1 .. n]]
+  parser = linesP &** snailIntP
+  scraper = CodeBlock 7
 
 instance FromJSON SnailInt where
   parseJSON p = PNumber <$> parseJSON p <|> mkPair <$> parseJSON p
-    where
-      mkPair [l, r] = PPair l r
+   where
+    mkPair [l, r] = PPair l r
 
 snailIntP :: Parser Text SnailInt
 snailIntP = jsonP

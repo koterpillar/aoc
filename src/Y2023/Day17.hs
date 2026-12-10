@@ -1,15 +1,15 @@
-module Y2023.Day17
-  ( tasks
-  ) where
+module Y2023.Day17 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Path
-import           Utils
+import AOC
+import Grid
+import Path
+import Utils
 
 type Grid = Grid2 Int
 
@@ -20,7 +20,8 @@ data St = St
   { stP :: Position2
   , stD :: Direction4
   , stL :: Int
-  } deriving (Ord, Eq, Show, Generic)
+  }
+  deriving (Eq, Generic, Ord, Show)
 
 instance Hashable St
 
@@ -40,15 +41,15 @@ moves st@(St p d l) =
 solve :: (St -> [St]) -> (St -> Bool) -> Grid -> Int
 solve m goalCondition g =
   ttrace (displayG $ overlayPath g path) $ sum $ map heatLossS path
-  where
-    path =
-      fromJustE "no path"
-        $ aStar moves' (const heatLossS) distanceToGoal isGoal start
-    moves' = filter (insideBounds b . stP) . m
-    isGoal c = distanceToGoal c == 0 && goalCondition c
-    distanceToGoal (St p1 _ _) = manhattanDistance p1 goal
-    b@(_, goal) = boundsG g
-    heatLossS (St p _ _) = fromJustE "out of bounds" $ Map.lookup p g
+ where
+  path =
+    fromJustE "no path" $
+      aStar moves' (const heatLossS) distanceToGoal isGoal start
+  moves' = filter (insideBounds b . stP) . m
+  isGoal c = distanceToGoal c == 0 && goalCondition c
+  distanceToGoal (St p1 _ _) = manhattanDistance p1 goal
+  b@(_, goal) = boundsG g
+  heatLossS (St p _ _) = fromJustE "out of bounds" $ Map.lookup p g
 
 overlayPath :: Grid -> [St] -> Grid2 Char
 overlayPath g = foldr (Map.adjust (const 'X') . stP) (Map.map showInGrid g)
@@ -70,5 +71,5 @@ tasks =
     [ run parser part1 [ex scraper 102, part 1]
     , run parser part2 [ex scraper 94, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

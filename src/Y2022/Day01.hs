@@ -1,9 +1,9 @@
-module Y2022.Day01
-  ( tasks
-  ) where
+module Y2022.Day01 (
+  tasks,
+) where
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 parser :: Parser Text [[Int]]
 parser = lineGroupsP &** traverseP integerP
@@ -20,5 +20,5 @@ tasks =
     [ run parser part1 [ex scraper 24000, part 1]
     , run parser part2 [ex scraper 45000, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

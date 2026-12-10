@@ -1,19 +1,18 @@
-{-# LANGUAGE Strict          #-}
+{-# LANGUAGE Strict #-}
 {-# LANGUAGE TemplateHaskell #-}
 
-module Y2022.Day17
-  ( tasks
-  ) where
+module Y2022.Day17 (
+  tasks,
+) where
 
-import           Control.Monad.State.Strict
+import Control.Monad.State.Strict
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import qualified Data.Map                   as Map
-import qualified Data.Set                   as Set
-import qualified Data.Text                  as Text
-
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 parser :: Parser Text [Direction4]
 parser = pureP ttrim &* charactersP &** choiceP [('<', W), ('>', E)]
@@ -23,20 +22,22 @@ type Grid = Grid2 ()
 type Rock = Grid
 
 mkgrid :: [Position2] -> Grid
-mkgrid = Map.fromList . map (, ())
+mkgrid = Map.fromList . map (,())
 
 rocks :: [Rock]
 rocks =
   map
     mkgrid
     [ [Position2 x 0 | x <- [0 .. 3]]
-    , [ Position2 1 1
+    ,
+      [ Position2 1 1
       , Position2 1 0
       , Position2 1 2
       , Position2 0 1
       , Position2 2 1
       ]
-    , [ Position2 0 2
+    ,
+      [ Position2 0 2
       , Position2 1 2
       , Position2 2 2
       , Position2 2 1
@@ -49,19 +50,20 @@ rocks =
 type StKey = (Int, Grid, Int)
 
 data St = St
-  { _stWind    :: [Direction4]
+  { _stWind :: [Direction4]
   , _stWindInd :: Int
   , _stChamber :: Grid
-  , _stRock    :: Maybe Rock
+  , _stRock :: Maybe Rock
   , _stDropped :: Int
-  , _stOffset  :: Int
-  , _stPrev    :: Map StKey St
-  } deriving (Show)
+  , _stOffset :: Int
+  , _stPrev :: Map StKey St
+  }
+  deriving (Show)
 
 $(makeLenses ''St)
 
 stKey :: St -> StKey
-stKey St {..} = (_stWindInd, _stChamber, _stDropped `mod` length rocks)
+stKey St{..} = (_stWindInd, _stChamber, _stDropped `mod` length rocks)
 
 putInChamber :: Rock -> State St ()
 putInChamber rock = do
@@ -75,34 +77,34 @@ putInChamber rock = do
 data GI
   = R
   | C
-  deriving (Ord, Eq, Show)
+  deriving (Eq, Ord, Show)
 
 instance GridItem GI where
   showInGrid R = '@'
   showInGrid C = '#'
 
 displaySt :: St -> Text
-displaySt St {..} =
-  displayG
-    $ foldr
-        Map.union
-        (Map.map (const C) _stChamber)
-        (Map.map (const R) <$> _stRock)
+displaySt St{..} =
+  displayG $
+    foldr
+      Map.union
+      (Map.map (const C) _stChamber)
+      (Map.map (const R) <$> _stRock)
 
 stInit :: [Direction4] -> St
-stInit _stWind = St {..}
-  where
-    _stWindInd = 0
-    _stChamber = mkgrid [Position2 x 0 | x <- [1 .. 7]]
-    _stRock = Nothing
-    _stDropped = 0
-    _stOffset = 0
-    _stPrev = mempty
+stInit _stWind = St{..}
+ where
+  _stWindInd = 0
+  _stChamber = mkgrid [Position2 x 0 | x <- [1 .. 7]]
+  _stRock = Nothing
+  _stDropped = 0
+  _stOffset = 0
+  _stPrev = mempty
 
 stHeight :: St -> Int
-stHeight St {..} = -ymin + _stOffset
-  where
-    (Position2 _ ymin, _) = boundsG _stChamber
+stHeight St{..} = -ymin + _stOffset
+ where
+  (Position2 _ ymin, _) = boundsG _stChamber
 
 getWind :: State St Direction4
 getWind = do
@@ -158,8 +160,8 @@ optimize = do
   for_ (traverse (probe g ymin ymax) [xmin .. xmax]) $ \depths -> do
     let cutoff = maximum depths
     let g' =
-          Map.mapKeys (\(Position2 x y) -> Position2 x (y - cutoff))
-            $ Map.filterWithKey (\(Position2 _ y) _ -> y <= cutoff) g
+          Map.mapKeys (\(Position2 x y) -> Position2 x (y - cutoff)) $
+            Map.filterWithKey (\(Position2 _ y) _ -> y <= cutoff) g
     stChamber .= g'
     stOffset %= subtract cutoff
 
@@ -192,5 +194,5 @@ tasks =
     [ run parser (start 2022) [ex scraper 3068, part 1]
     , run parser (start 1000000000000) [ex scraper 1514285714288, part 2]
     ]
-  where
-    scraper = CodeBlock 1
+ where
+  scraper = CodeBlock 1

@@ -1,21 +1,18 @@
-module Y2024.Day22
-  ( tasks
-  ) where
+module Y2024.Day22 (
+  tasks,
+) where
 
-import           Control.Monad.State
-import           Control.Parallel.Strategies (parMap, rpar)
+import Control.Monad.State
+import Control.Parallel.Strategies (parMap, rpar)
+import Data.Bits
+import Data.HashMap.Strict (HashMap)
+import Data.HashMap.Strict qualified as HashMap
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           Data.Bits
-
-import           Data.HashMap.Strict         (HashMap)
-import qualified Data.HashMap.Strict         as HashMap
-
-import qualified Data.Map                    as Map
-import qualified Data.Set                    as Set
-import qualified Data.Text                   as Text
-
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 parser :: Parser Text [Int]
 parser = linesP &** integerP
@@ -57,9 +54,9 @@ earnings ss =
 
 part2 :: [Int] -> Int
 part2 ss = maximum es
-  where
-    ess = parMap rpar (earnings . map price . secretSequence) ss
-    es = foldl1 (HashMap.unionWith (+)) ess
+ where
+  ess = parMap rpar (earnings . map price . secretSequence) ss
+  es = foldl1 (HashMap.unionWith (+)) ess
 
 tasks =
   Tasks

@@ -1,15 +1,15 @@
-module Y2020.Day18
-  ( tasks
-  ) where
+module Y2020.Day18 (
+  tasks,
+) where
 
-import           AOC
-import           Evaluator
-import           Utils
+import AOC
+import Evaluator
+import Utils
 
 data Op
   = OPlus
   | OMult
-  deriving (Eq, Show, Enum, Bounded)
+  deriving (Bounded, Enum, Eq, Show)
 
 type T = Token Op Int
 
@@ -44,6 +44,6 @@ tasks =
     , run parser part1 [ex scraper 12240, part 1]
     , run parser part2 [ex scraper 669060, part 2]
     ]
-  where
-    parser = linesP &** parseExpr
-    scraper = InlineCode 4
+ where
+  parser = linesP &** parseExpr
+  scraper = InlineCode 4

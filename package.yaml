@@ -42,10 +42,11 @@ dependencies:
 - unordered-containers
 - z3
 
-language: GHC2021
+language: GHC2024
 default-extensions:
   - FunctionalDependencies
   - LambdaCase
+  - NoMonoLocalBinds
   - OverloadedRecordDot
   - OverloadedStrings
   - RecordWildCards

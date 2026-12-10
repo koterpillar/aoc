@@ -1,48 +1,33 @@
 module Utils.Base where
 
-import           Control.Applicative       (liftA2, (<|>))
+import Control.Applicative (liftA2, (<|>))
+import Data.Bifunctor (bimap, first, second)
+import Data.Char (chr, isDigit, isLower, isUpper, ord)
+import Data.Containers.ListUtils (nubInt, nubOrd)
+import Data.Either
+import Data.Either.Extra
+import Data.Foldable (for_, toList, traverse_)
+import Data.Function (on, (&))
+import Data.Functor (($>))
+import Data.List
+import Data.Map (Map)
+import Data.Map qualified as Map
+import Data.Maybe
+import Data.Monoid (Sum (..))
+import Data.Set (Set)
+import Data.Set qualified as Set
+import Data.Traversable (for)
+import Data.Tuple
+import Lens.Micro.Platform
 
-import           Data.Bifunctor            (bimap, first, second)
-
-import           Data.Char                 (chr, isDigit, isLower, isUpper, ord)
-
-import           Data.Containers.ListUtils (nubInt, nubOrd)
-
-import           Data.Either
-import           Data.Either.Extra
-
-import           Data.Foldable             (for_, toList, traverse_)
-
-import           Data.Functor              (($>))
-
-import           Data.Function             (on, (&))
-
-import           Data.List
-
-import           Data.Map                  (Map)
-import qualified Data.Map                  as Map
-
-import           Data.Maybe
-
-import           Data.Monoid               (Sum (..))
-
-import           Data.Set                  (Set)
-import qualified Data.Set                  as Set
-
-import           Data.Traversable          (for)
-
-import           Data.Tuple
-
-import           Lens.Micro.Platform
-
-import           Utils.Trace
+import Utils.Trace
 
 dupe :: a -> (a, a)
 dupe a = (a, a)
 
 sremove :: Int -> [a] -> (a, [a])
 sremove idx lst =
-  let (hd, val:tl) = splitAt idx lst
+  let (hd, val : tl) = splitAt idx lst
    in (val, hd ++ tl)
 
 sinsert :: Int -> a -> [a] -> [a]
@@ -69,14 +54,14 @@ maybeMaximum xs = Just $ maximum xs
 minimumsOn :: Ord b => (a -> b) -> [a] -> [a]
 minimumsOn _ [] = []
 minimumsOn f as = [a | a <- as, f a == m]
-  where
-    m = minimum $ map f as
+ where
+  m = minimum $ map f as
 
 maximumsOn :: Ord b => (a -> b) -> [a] -> [a]
 maximumsOn _ [] = []
 maximumsOn f as = [a | a <- as, f a == m]
-  where
-    m = maximum $ map f as
+ where
+  m = maximum $ map f as
 
 succMod :: Int -> Int -> Int
 succMod = succRange 0 . pred
@@ -109,12 +94,13 @@ countIf :: Foldable f => (a -> Bool) -> f a -> Int
 countIf p =
   getSum
     . foldMap
-        (\x ->
-           if p x
-             then Sum 1
-             else mempty)
+      ( \x ->
+          if p x
+            then Sum 1
+            else mempty
+      )
 
-countElem :: (Foldable f, Eq a) => a -> f a -> Int
+countElem :: (Eq a, Foldable f) => a -> f a -> Int
 countElem = countIf . (==)
 
 countTrue :: Foldable f => f Bool -> Int
@@ -124,8 +110,8 @@ inRange :: Ord k => k -> k -> k -> Bool
 inRange lo hi k = lo <= k && k <= hi
 
 zipTail :: [a] -> [(a, a)]
-zipTail []      = []
-zipTail a@(_:t) = zip a t
+zipTail [] = []
+zipTail a@(_ : t) = zip a t
 
 zipWithTail :: (a -> a -> b) -> [a] -> [b]
 zipWithTail f = map (uncurry f) . zipTail
@@ -134,8 +120,8 @@ zipN :: Enum a => a -> [b] -> [(a, b)]
 zipN n = zip [n ..]
 
 picks :: [a] -> [(a, [a])]
-picks []     = []
-picks (x:xs) = (x, xs) : fmap (fmap (x :)) (picks xs)
+picks [] = []
+picks (x : xs) = (x, xs) : fmap (fmap (x :)) (picks xs)
 
 toNothing :: Eq a => a -> a -> Maybe a
 toNothing a b
@@ -146,27 +132,27 @@ fromJustE :: String -> Maybe a -> a
 fromJustE = fromMaybe . error
 
 fromRightE :: Show a => String -> Either a b -> b
-fromRightE _ (Right b)  = b
+fromRightE _ (Right b) = b
 fromRightE msg (Left a) = error $ "fromRightE: " <> msg <> ": " <> show a
 
 fromSingleE :: Show a => String -> [a] -> a
-fromSingleE _ [a]  = a
+fromSingleE _ [a] = a
 fromSingleE msg as = error $ "fromSingleE: " <> show as <> " " <> msg
 
 headE :: String -> [a] -> a
-headE msg []  = error msg
-headE _ (x:_) = x
+headE msg [] = error msg
+headE _ (x : _) = x
 
 lastE :: String -> [a] -> a
 lastE msg [] = error msg
-lastE _ x    = last x
+lastE _ x = last x
 
 indexE :: Show a => String -> Int -> [a] -> a
 indexE msg i xs
   | i < 0 = error $ "indexE: " <> show i <> " is negative: " <> msg
   | i >= length xs =
-    error
-      $ "indexE: "
+      error $
+        "indexE: "
           <> show i
           <> " too large (length "
           <> show (length xs)

@@ -1,16 +1,16 @@
-module Y2021.Day20
-  ( tasks
-  ) where
+module Y2021.Day20 (
+  tasks,
+) where
 
-import qualified Data.Text as Text
+import Data.Text qualified as Text
 
-import           AOC
-import           Bit
-import           Grid
-import           Utils
+import AOC
+import Bit
+import Grid
+import Utils
 
 data Grid = Grid
-  { inside  :: !(Grid2 ())
+  { inside :: !(Grid2 ())
   , outside :: !Bool
   }
 
@@ -20,9 +20,9 @@ instructionSize = 2 ^ 9
 type Instructions = Map Int Bool
 
 mkGrid :: Grid2 () -> Grid
-mkGrid inside = Grid {..}
-  where
-    outside = False
+mkGrid inside = Grid{..}
+ where
+  outside = False
 
 mkInstructions :: [Bool] -> Instructions
 mkInstructions = mapFromList . zipN 0
@@ -48,38 +48,39 @@ gridBounds = boundsG . inside
 gridDisplay :: Grid -> Text
 gridDisplay (Grid inside outside) =
   "Outside: "
-    <> (if outside
-          then "#"
-          else ".")
+    <> ( if outside
+           then "#"
+           else "."
+       )
     <> "\n"
     <> displayG inside
 
 gridCount :: Grid -> Int
-gridCount (Grid _ True)  = error "infinite"
+gridCount (Grid _ True) = error "infinite"
 gridCount (Grid m False) = length m
 
 step :: Instructions -> Grid -> Grid
 step instructions grid = ttraceF gridDisplay result
-  where
-    result = Grid inside' outside'
-    inside' =
-      mapFromList $ do
-        let (Position2 xmin ymin, Position2 xmax ymax) = gridBounds grid
-        y <- [ymin - 3 .. ymax + 3]
-        x <- [xmin - 3 .. xmax + 3]
-        let bits =
-              bitsValue
-                [ gridBit (Position2 (x + dx) (y + dy)) grid
-                | dy <- [-1 .. 1]
-                , dx <- [-1 .. 1]
-                ]
-        guard $ instructionFor instructions bits
-        pure (Position2 x y, ())
-    outside' =
-      instructionFor instructions
-        $ if outside grid
-            then instructionSize - 1
-            else 0
+ where
+  result = Grid inside' outside'
+  inside' =
+    mapFromList $ do
+      let (Position2 xmin ymin, Position2 xmax ymax) = gridBounds grid
+      y <- [ymin - 3 .. ymax + 3]
+      x <- [xmin - 3 .. xmax + 3]
+      let bits =
+            bitsValue
+              [ gridBit (Position2 (x + dx) (y + dy)) grid
+              | dy <- [-1 .. 1]
+              , dx <- [-1 .. 1]
+              ]
+      guard $ instructionFor instructions bits
+      pure (Position2 x y, ())
+  outside' =
+    instructionFor instructions $
+      if outside grid
+        then instructionSize - 1
+        else 0
 
 lightAfter :: Int -> (Instructions, Grid) -> Int
 lightAfter steps (instructions, grid) =
@@ -96,5 +97,5 @@ tasks =
     [ run parse part1 [ex scraper 35, part 1]
     , run parse part2 [ex scraper 3351, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

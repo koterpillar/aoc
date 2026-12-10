@@ -1,28 +1,28 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 
-module Y2023.Day22
-  ( tasks
-  ) where
+module Y2023.Day22 (
+  tasks,
+) where
 
-import           Control.Monad.State
+import Control.Monad.State
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import qualified Data.Map            as Map
-import qualified Data.Set            as Set
-import qualified Data.Text           as Text
-
-import           AOC
-import           Grid
-import           Memo
-import           Utils
+import AOC
+import Grid
+import Memo
+import Utils
 
 -- Types
 type P3 = (Int, Int, Int)
 
 data Brick = Brick
   { brickName :: Text
-  , brickA    :: P3
-  , brickB    :: P3
-  } deriving (Eq, Ord, Show)
+  , brickA :: P3
+  , brickB :: P3
+  }
+  deriving (Eq, Ord, Show)
 
 -- Parsing
 brickNames :: [Text]
@@ -57,19 +57,19 @@ sideBySide ts = Text.unlines $ map Text.unwords $ transpose $ map Text.lines ts
 displayBrickMap :: BrickMap -> Text
 displayBrickMap bm =
   sideBySide [displayProject project bm | project <- [projectX, projectY]]
-  where
-    displayProject :: (P3 -> Position2) -> BrickMap -> Text
-    displayProject project bm =
-      displayG
-        $ Map.map (displayBricks . Set.toList)
-        $ mapFromListS
-        $ map (bimap project Set.singleton)
-        $ Map.toList bm
-    displayBricks [b] = Text.head b
-    displayBricks _   = '?'
-    k = max 1 $ length bm `div` 500
-    projectX (x, y, z) = Position2 y $ negate z `div` k
-    projectY (x, y, z) = Position2 x $ negate z `div` k
+ where
+  displayProject :: (P3 -> Position2) -> BrickMap -> Text
+  displayProject project bm =
+    displayG
+      $ Map.map (displayBricks . Set.toList)
+      $ mapFromListS
+      $ map (bimap project Set.singleton)
+      $ Map.toList bm
+  displayBricks [b] = Text.head b
+  displayBricks _ = '?'
+  k = max 1 $ length bm `div` 500
+  projectX (x, y, z) = Position2 y $ negate z `div` k
+  projectY (x, y, z) = Position2 x $ negate z `div` k
 
 traceBM :: BrickMap -> BrickMap
 traceBM = ttraceF displayBrickMap
@@ -77,16 +77,16 @@ traceBM = ttraceF displayBrickMap
 -- Fall
 -- For a particular point of a brick, what will stop its fall and how far away?
 supports1 ::
-     BrickMap
-  -> Text -- brick name the point belongs to
-  -> P3 -- point
-  -> (Maybe Text, Int) -- brick that will stop it (or ground if Nothing) and distance to it
+  BrickMap ->
+  Text -> -- brick name the point belongs to
+  P3 -> -- point
+  (Maybe Text, Int) -- brick that will stop it (or ground if Nothing) and distance to it
 supports1 m n p@(x, y, z) =
   second (\z' -> z - z' - 1)
     $ fromMaybe (Nothing, 0)
     $ listToMaybe
     $ [ (Just n', z')
-      | z' <- [pred z,pred (pred z) .. 1]
+      | z' <- [pred z, pred (pred z) .. 1]
       , n' <- toList $ Map.lookup (x, y, z') m
       , n' /= n
       ]
@@ -99,18 +99,18 @@ supports m n =
 -- Make all the bricks fall down! In one step!
 fall :: BrickMap -> BrickMap
 fall m = stateMemo go (`shiftAll` m)
-  where
-    ns = nubOrd $ Map.elems m
-    s = Map.fromList [(n, supports m n) | n <- ns]
-    go rgo n =
-      fmap minimum
-        $ for (Map.toList $ mapLookupE "fall" n s) $ \case
+ where
+  ns = nubOrd $ Map.elems m
+  s = Map.fromList [(n, supports m n) | n <- ns]
+  go rgo n =
+    fmap minimum $
+      for (Map.toList $ mapLookupE "fall" n s) $ \case
         (Nothing, d) -> pure d
         (Just n, d) -> (+) d <$> rgo n
-    shiftAll tf = fmap Map.fromList . traverse (shift tf) . Map.toList
-    shift tf ((x, y, z), n) = do
-      dz <- tf n
-      pure ((x, y, z - dz), n)
+  shiftAll tf = fmap Map.fromList . traverse (shift tf) . Map.toList
+  shift tf ((x, y, z), n) = do
+    dz <- tf n
+    pure ((x, y, z - dz), n)
 
 -- Dependencies
 -- Which bricks does each brick rest on?
@@ -131,12 +131,12 @@ dotGraph ls = "digraph {" <> Text.intercalate ";" ls <> "}"
 
 dotDependencies :: Map Text (Set Text) -> Text
 dotDependencies m = dotGraph $ ds ++ fs
-  where
-    ds = map (uncurry dotDepLine) $ Map.toList m
-    fs =
-      [ dotDepLine a bs <> "[color=red]"
-      | (a, bs) <- Map.toList $ singlePointsOfFailure m
-      ]
+ where
+  ds = map (uncurry dotDepLine) $ Map.toList m
+  fs =
+    [ dotDepLine a bs <> "[color=red]"
+    | (a, bs) <- Map.toList $ singlePointsOfFailure m
+    ]
 
 -- Which bricks are the only ones supporting something?
 singles :: Ord b => Map a (Set b) -> Set b
@@ -144,41 +144,42 @@ singles = foldr1 Set.union . filter ((== 1) . length) . toList
 
 -- Which bricks will cause each brick to fail if they are removed
 singlePointsOfFailure ::
-     forall a. (Ord a, Hashable a, Show a)
-  => Map a (Set a)
-  -> Map a (Set a)
+  forall a.
+  (Hashable a, Ord a, Show a) =>
+  Map a (Set a) ->
+  Map a (Set a)
 singlePointsOfFailure deps =
   stateMemo go $ \x ->
-    fmap mapFromListS
-      $ for names $ \n -> do
-      d <- x n
-      pure (n, d)
-  where
-    names = Map.keys deps
-    go :: Monad m => (a -> m (Set a)) -> a -> m (Set a)
-    go rgo a =
-      case Set.toList <$> Map.lookup a deps of
-        Nothing -> pure Set.empty
-        Just deps ->
-          insertIfSingle deps . foldr1 Set.intersection <$> traverse rgo deps
-    insertIfSingle [x] = Set.insert x
-    insertIfSingle _   = id
+    fmap mapFromListS $
+      for names $ \n -> do
+        d <- x n
+        pure (n, d)
+ where
+  names = Map.keys deps
+  go :: Monad m => (a -> m (Set a)) -> a -> m (Set a)
+  go rgo a =
+    case Set.toList <$> Map.lookup a deps of
+      Nothing -> pure Set.empty
+      Just deps ->
+        insertIfSingle deps . foldr1 Set.intersection <$> traverse rgo deps
+  insertIfSingle [x] = Set.insert x
+  insertIfSingle _ = id
 
 -- Main
 part1 :: [Brick] -> Int
 part1 bs = length bs - length (singles deps)
-  where
-    bm = traceBM $ brickMap bs
-    bm1 = traceBM $ fall bm
-    deps = dependencies bm1
+ where
+  bm = traceBM $ brickMap bs
+  bm1 = traceBM $ fall bm
+  deps = dependencies bm1
 
 part2 :: [Brick] -> Int
 part2 bs = ttrace (dotDependencies deps) $ sum $ fmap Set.size spof
-  where
-    bm = brickMap bs
-    bm1 = fall bm
-    deps = dependencies bm1
-    spof = singlePointsOfFailure deps
+ where
+  bm = brickMap bs
+  bm1 = fall bm
+  deps = dependencies bm1
+  spof = singlePointsOfFailure deps
 
 tasks =
   Tasks
@@ -186,5 +187,5 @@ tasks =
     [ run parser part1 [ex scraper 5, part 1]
     , run parser part2 [ex scraper 7, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

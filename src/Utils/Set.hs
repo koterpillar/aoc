@@ -1,9 +1,8 @@
 module Utils.Set where
 
-import           Data.Maybe
-
-import           Data.Set   (Set)
-import qualified Data.Set   as Set
+import Data.Maybe
+import Data.Set (Set)
+import Data.Set qualified as Set
 
 set1 :: a -> Set a
 set1 = Set.singleton

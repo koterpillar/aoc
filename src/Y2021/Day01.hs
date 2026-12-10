@@ -1,9 +1,9 @@
-module Y2021.Day01
-  ( tasks
-  ) where
+module Y2021.Day01 (
+  tasks,
+) where
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 part1 = countTrue . zipWithTail (<)
 
@@ -23,6 +23,6 @@ tasks =
     [ run parser part1 [ex scraper 7, part 1]
     , run parser part2 [ex scraper 5, part 2]
     ]
-  where
-    parser = linesP &** integerP
-    scraper = CodeBlock 0
+ where
+  parser = linesP &** integerP
+  scraper = CodeBlock 0

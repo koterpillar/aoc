@@ -1,10 +1,10 @@
-module Y2021.Day05
-  ( tasks
-  ) where
+module Y2021.Day05 (
+  tasks,
+) where
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 type VentLine = (Position2, Position2)
 
@@ -25,10 +25,10 @@ vlOn (Position2 x y) (Position2 x1 y1, Position2 x2 y2)
 
 countOnLines :: (Position2 -> VentLine -> Bool) -> [VentLine] -> Int
 countOnLines onPred vlines = countIf (> 1) $ map countLines allPoints
-  where
-    (Position2 xmin ymin, Position2 xmax ymax) = vlBounds vlines
-    allPoints = [Position2 x y | x <- [xmin .. xmax], y <- [ymin .. ymax]]
-    countLines pt = countIf (onPred pt) vlines
+ where
+  (Position2 xmin ymin, Position2 xmax ymax) = vlBounds vlines
+  allPoints = [Position2 x y | x <- [xmin .. xmax], y <- [ymin .. ymax]]
+  countLines pt = countIf (onPred pt) vlines
 
 part1 :: [VentLine] -> Int
 part1 = countOnLines vlOn
@@ -39,11 +39,11 @@ vlOn2 (Position2 x y) (Position2 x1 y1, Position2 x2 y2) =
 
 sameAngle :: Int -> Int -> Int -> Int -> Int -> Int -> Bool
 sameAngle a1 a2 a3 b1 b2 b3 = da1 * db2 == db1 * da2
-  where
-    da1 = a2 - a1
-    da2 = a3 - a2
-    db1 = b2 - b1
-    db2 = b3 - b2
+ where
+  da1 = a2 - a1
+  da2 = a3 - a2
+  db1 = b2 - b1
+  db2 = b3 - b2
 
 part2 :: [VentLine] -> Int
 part2 = countOnLines vlOn2
@@ -56,6 +56,6 @@ tasks =
     , run parser part1 [ex scraper 5, part 1]
     , run parser part2 [ex scraper 12, part 2]
     ]
-  where
-    parser = linesP &** ventLineP
-    scraper = CodeBlock 0
+ where
+  parser = linesP &** ventLineP
+  scraper = CodeBlock 0

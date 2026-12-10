@@ -1,14 +1,14 @@
-module Y2024.Day08
-  ( tasks
-  ) where
+module Y2024.Day08 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 parser :: Parser Text (Grid2 Char)
 parser = charGridP
@@ -18,35 +18,35 @@ pairs g = do
   c <- nubOrd $ toList g
   guard $ c /= '.'
   let ps = Map.keys $ Map.filter (== c) g
-  (p1:ps') <- tails ps
+  (p1 : ps') <- tails ps
   p2 <- ps'
   pure (p1, p2)
 
-type AntinodesFn
-  = (Position2, Position2) -> Position2 -> Position2 -> [Position2]
+type AntinodesFn =
+  (Position2, Position2) -> Position2 -> Position2 -> [Position2]
 
 antinode1 :: AntinodesFn
 antinode1 b p1 p2 = filter (insideBounds b) $ outside ++ inside
-  where
-    dp = p2 ^-^ p1
-    outside = [p2 ^+^ dp, p1 ^-^ dp]
-    inside =
-      fromMaybe [] $ do
-        (dx3, 0) <- Just $ dp.x `divMod` 3
-        (dy3, 0) <- Just $ dp.y `divMod` 3
-        let dp3 = Position2 dx3 dy3
-        pure [p1 ^+^ dp3, p2 ^-^ dp3]
+ where
+  dp = p2 ^-^ p1
+  outside = [p2 ^+^ dp, p1 ^-^ dp]
+  inside =
+    fromMaybe [] $ do
+      (dx3, 0) <- Just $ dp.x `divMod` 3
+      (dy3, 0) <- Just $ dp.y `divMod` 3
+      let dp3 = Position2 dx3 dy3
+      pure [p1 ^+^ dp3, p2 ^-^ dp3]
 
 antinode2 :: AntinodesFn
 antinode2 b p1 p2 = res
-  where
-    dp@(Position2 dx dy) = p2 ^-^ p1
-    c = gcd dx dy
-    dpc = Position2 (dx `div` c) (dy `div` c)
-    tw = takeWhile $ insideBounds b
-    res =
-      [[0 ..], [-1,-2 ..]]
-        >>= (tw . map (\d -> p1 ^+^ (d *^ dpc)))
+ where
+  dp@(Position2 dx dy) = p2 ^-^ p1
+  c = gcd dx dy
+  dpc = Position2 (dx `div` c) (dy `div` c)
+  tw = takeWhile $ insideBounds b
+  res =
+    [[0 ..], [-1, -2 ..]]
+      >>= (tw . map (\d -> p1 ^+^ (d *^ dpc)))
 
 antinodes :: AntinodesFn -> Grid2 Char -> Set Position2
 antinodes af g =
@@ -58,11 +58,11 @@ antinodes af g =
 go :: AntinodesFn -> Grid2 Char -> Int
 go af g =
   ttrace
-    (displayG $ flip Map.union g $ Map.fromList (map (, '#') (Set.toList as)))
+    (displayG $ flip Map.union g $ Map.fromList (map (,'#') (Set.toList as)))
     Set.size
     as
-  where
-    as = antinodes af g
+ where
+  as = antinodes af g
 
 part1 :: Grid2 Char -> Int
 part1 = go antinode1
@@ -76,5 +76,5 @@ tasks =
     [ run parser part1 [ex scraper 14, part 1]
     , run parser part2 [ex scraper 34, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

@@ -1,6 +1,0 @@
-extensions:
-  - BangPatterns
-  - LambdaCase
-  - OverloadedStrings
-  - RecordWildCards
-  - TypeApplications

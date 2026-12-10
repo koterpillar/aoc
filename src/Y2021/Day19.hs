@@ -1,24 +1,23 @@
 {-# OPTIONS_GHC -Wno-incomplete-patterns #-}
 
-module Y2021.Day19
-  ( tasks
-  ) where
+module Y2021.Day19 (
+  tasks,
+) where
 
-import           Control.Monad.State
-import           Control.Monad.Writer
+import Control.Monad.State
+import Control.Monad.Writer
+import Linear.Matrix
+import Linear.V4 (V4 (..))
+import Linear.Vector hiding (basis)
 
-import           Linear.Matrix
-import           Linear.V4            (V4 (..))
-import           Linear.Vector        hiding (basis)
-
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 manhattanLength :: Position3 -> Int
 manhattanLength (Position3 (V4 x y z _)) = abs x + abs y + abs z
 
-newtype Position3 =
-  Position3 (V4 Int)
+newtype Position3
+  = Position3 (V4 Int)
   deriving (Eq, Ord, Show)
 
 normP :: V4 Int -> Position3
@@ -33,8 +32,8 @@ addP (Position3 a) (Position3 b) = normP $ a ^+^ b
 subP :: Position3 -> Position3 -> Position3
 subP a b = addP a (negateP b)
 
-newtype Transform3 =
-  Transform3 (M44 Int)
+newtype Transform3
+  = Transform3 (M44 Int)
   deriving (Eq, Show)
 
 matrixInverse :: Num a => [[a]] -> [[a]]
@@ -58,8 +57,8 @@ powerT n t
 inverseT :: Transform3 -> Transform3
 inverseT (Transform3 m) =
   Transform3 $ ffmap round $ inv44 $ ffmap fromIntegral m
-  where
-    ffmap = fmap . fmap
+ where
+  ffmap = fmap . fmap
 
 mkPosition :: Int -> Int -> Int -> Position3
 mkPosition x y z = Position3 $ V4 x y z 1
@@ -80,11 +79,11 @@ rotationsT =
   , c1 <- [0 .. 1]
   , c3 <- [0 .. 2]
   ]
-  where
-    t3 = Transform3 $ V4 (V4 0 1 0 0) (V4 0 0 1 0) (V4 1 0 0 0) (V4 0 0 0 1)
-    t1 =
-      Transform3 $ V4 (V4 (-1) 0 0 0) (V4 0 (-1) 0 0) (V4 0 0 1 0) (V4 0 0 0 1)
-    t2 = Transform3 $ V4 (V4 1 0 0 0) (V4 0 0 1 0) (V4 0 (-1) 0 0) (V4 0 0 0 1)
+ where
+  t3 = Transform3 $ V4 (V4 0 1 0 0) (V4 0 0 1 0) (V4 1 0 0 0) (V4 0 0 0 1)
+  t1 =
+    Transform3 $ V4 (V4 (-1) 0 0 0) (V4 0 (-1) 0 0) (V4 0 0 1 0) (V4 0 0 0 1)
+  t2 = Transform3 $ V4 (V4 1 0 0 0) (V4 0 0 1 0) (V4 0 (-1) 0 0) (V4 0 0 0 1)
 
 translationT :: Position3 -> Transform3
 translationT (Position3 (V4 dx dy dz _)) =
@@ -100,20 +99,21 @@ unifyPoint :: Transform3 -> Position3 -> Position3 -> Transform3
 unifyPoint r a b =
   if b == b'
     then t
-    else error
-           $ "unifyPoint: b = "
-               <> show b
-               <> " doesn't match b' = "
-               <> show b'
-               <> " a = "
-               <> show a
-               <> " t = "
-               <> show t
-               <> " r = "
-               <> show r
-  where
-    t = translationT $ subP a $ multiplyPT b $ inverseT r
-    b' = a `multiplyPT` inverseT t `multiplyPT` r
+    else
+      error $
+        "unifyPoint: b = "
+          <> show b
+          <> " doesn't match b' = "
+          <> show b'
+          <> " a = "
+          <> show a
+          <> " t = "
+          <> show t
+          <> " r = "
+          <> show r
+ where
+  t = translationT $ subP a $ multiplyPT b $ inverseT r
+  b' = a `multiplyPT` inverseT t `multiplyPT` r
 
 traceMM :: Applicative f => [String] -> f ()
 traceMM = traceM . intercalate ", "
@@ -124,7 +124,7 @@ unify' anchorsNeeded as bs =
     traceM $ "unifying " <> show (length as) <> " with " <> show (length bs)
     r <- rotationsT
     a <- toList as
-    b:br <- tails $ toList bs
+    b : br <- tails $ toList bs
     let t = unifyPoint r a b
     let trI = inverseT r `multiplyTT` t
     let b2a p = p `multiplyPT` trI
@@ -154,38 +154,38 @@ type Scene = Map Int View
 
 unifyAll :: [View] -> Maybe ([Position3], View)
 unifyAll [] = Nothing
-unifyAll (canon:candidates) = do
+unifyAll (canon : candidates) = do
   (result, trs) <- runWriterT $ go canon False candidates []
   pure (trs, result)
-  where
-    go ::
-         View -- ^ canon
-      -> Bool -- ^ any unification happened on this step?
-      -> [View] -- ^ candidates
-      -> [View] -- ^ unmatched
-      -> WriterT [Position3] Maybe View
-    go canon _ [] [] = pure canon
-    go canon True [] unmatched = go canon False unmatched []
-    go canon False [] unmatched = lift Nothing
-    go canon u (candidate:rest) unmatched =
-      case unify canon candidate of
-        Nothing -> go canon u rest (candidate : unmatched)
-        Just (t, canon') -> do
-          tell [transformOrigin t]
-          go canon' True rest unmatched
+ where
+  go ::
+    View -> -- \^ canon
+    Bool -> -- \^ any unification happened on this step?
+    [View] -> -- \^ candidates
+    [View] -> -- \^ unmatched
+    WriterT [Position3] Maybe View
+  go canon _ [] [] = pure canon
+  go canon True [] unmatched = go canon False unmatched []
+  go canon False [] unmatched = lift Nothing
+  go canon u (candidate : rest) unmatched =
+    case unify canon candidate of
+      Nothing -> go canon u rest (candidate : unmatched)
+      Just (t, canon') -> do
+        tell [transformOrigin t]
+        go canon' True rest unmatched
 
 part1 :: Scene -> Int
 part1 scene = length beacons
-  where
-    (_, beacons) = fromJustE "part1: cannot unify" $ unifyAll $ toList scene
+ where
+  (_, beacons) = fromJustE "part1: cannot unify" $ unifyAll $ toList scene
 
 part2 :: Scene -> Int
 part2 scene =
-  fromJustE "no unified beacons"
-    $ maybeMaximum
-        [manhattanLength $ subP p1 p2 | p1 <- positions, p2 <- positions]
-  where
-    (positions, _) = fromJustE "part2: cannot unify" $ unifyAll $ toList scene
+  fromJustE "no unified beacons" $
+    maybeMaximum
+      [manhattanLength $ subP p1 p2 | p1 <- positions, p2 <- positions]
+ where
+  (positions, _) = fromJustE "part2: cannot unify" $ unifyAll $ toList scene
 
 testBasis :: View
 testBasis =
@@ -197,32 +197,32 @@ tasks =
     (AOC 2021 19)
     [ run_ (multiplyPT p1 . translationT) [given (subP p2 p1) p2]
     , run_ (length . sort . map (multiplyPT p1)) [given rotationsT 24]
-    -- unify 1
-    , run_
+    , -- unify 1
+      run_
         (fmap (first transformOrigin) . unify' 4 testBasis)
         [given candidate (Just (mkPosition (-10) 0 0, setInsert p2 testBasis))]
-    -- unify 0 and 1
-    , run
+    , -- unify 0 and 1
+      run
         parse
-        ((\(v1:v2:_) -> isJust $ unify v1 v2) . toList)
+        ((\(v1 : v2 : _) -> isJust $ unify v1 v2) . toList)
         [ex scraper True]
-    -- orientation 1
-    , run_ (map $ flip multiplyPT $ head rotationsT) [given basis basis]
+    , -- orientation 1
+      run_ (map $ flip multiplyPT $ head rotationsT) [given basis basis]
     , run parse part1 [ex scraper 79, part 1]
     , run parse part2 [ex scraper 3621, part 2]
     ]
-  where
-    scraper = CodeBlock 5
-    p1 = mkPosition 1 2 3
-    p2 = mkPosition 10 20 30
-    candidate =
-      setFromList
-        [ mkPosition 0 11 0
-        , mkPosition 0 10 2
-        , mkPosition 0 10 0
-        , mkPosition 3 10 0
-        , mkPosition 30 20 20
-        ]
+ where
+  scraper = CodeBlock 5
+  p1 = mkPosition 1 2 3
+  p2 = mkPosition 10 20 30
+  candidate =
+    setFromList
+      [ mkPosition 0 11 0
+      , mkPosition 0 10 2
+      , mkPosition 0 10 0
+      , mkPosition 3 10 0
+      , mkPosition 30 20 20
+      ]
 
 parse :: Parser Text Scene
 parse = mapFromList <$> lineGroupsP &** parseReport
@@ -238,6 +238,7 @@ parsePosition3 :: Parser Text Position3
 parsePosition3 =
   (tsplitP "," &** integerP)
     &* Parser
-         (\case
-            [x, y, z] -> Right (mkPosition x y z)
-            other -> Left $ "Expected 3 integers, found: " <> show other)
+      ( \case
+          [x, y, z] -> Right (mkPosition x y z)
+          other -> Left $ "Expected 3 integers, found: " <> show other
+      )

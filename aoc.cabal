@@ -204,6 +204,7 @@ library
   default-extensions:
       FunctionalDependencies
       LambdaCase
+      NoMonoLocalBinds
       OverloadedRecordDot
       OverloadedStrings
       RecordWildCards
@@ -235,7 +236,7 @@ library
     , vector
     , vector-space
     , z3
-  default-language: GHC2021
+  default-language: GHC2024
 
 executable main
   main-is: Main.hs
@@ -246,6 +247,7 @@ executable main
   default-extensions:
       FunctionalDependencies
       LambdaCase
+      NoMonoLocalBinds
       OverloadedRecordDot
       OverloadedStrings
       RecordWildCards
@@ -281,4 +283,4 @@ executable main
     , vector
     , vector-space
     , z3
-  default-language: GHC2021
+  default-language: GHC2024

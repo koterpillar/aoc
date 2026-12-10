@@ -1,20 +1,21 @@
-module Y2026.Day07
-  ( tasks
-  ) where
+module Y2026.Day07 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Path
-import           Utils
+import AOC
+import Path
+import Utils
 
 data LE = LE
   { m :: Map Text Rational
   , x :: Rational
   , y :: Rational
-  } deriving (Eq, Ord, Show, Generic) -- sum of all points * coefficients plus c
+  }
+  deriving (Eq, Generic, Ord, Show) -- sum of all points * coefficients plus c
 
 instance Hashable LE
 
@@ -31,28 +32,28 @@ type Input = [LE] -- every le equals zero
 
 parser :: Parser Text Input
 parser = linesP &** (wordsP &* Parser go)
-  where
-    go [a, "is", "at", p] = mk (Map.singleton a (-1)) <$> runParse pp p
-    go [a, "is", p, "from", b] =
-      mk (Map.fromList [(a, -1), (b, 1)]) <$> runParse pp p
-    go [b, "is", "between", a, "and", c] =
-      Right $ LE (Map.fromList [(a, 1), (b, -2), (c, 1)]) 0 0
-    mk :: Map Text Rational -> (Int, Int) -> LE
-    mk m (x, y) = LE m (fromInteger $ toInteger x) (fromInteger $ toInteger y)
-    pp = pureP (Text.replace "+" "") &* tsplitP "," &* (integerP &+ integerP)
+ where
+  go [a, "is", "at", p] = mk (Map.singleton a (-1)) <$> runParse pp p
+  go [a, "is", p, "from", b] =
+    mk (Map.fromList [(a, -1), (b, 1)]) <$> runParse pp p
+  go [b, "is", "between", a, "and", c] =
+    Right $ LE (Map.fromList [(a, 1), (b, -2), (c, 1)]) 0 0
+  mk :: Map Text Rational -> (Int, Int) -> LE
+  mk m (x, y) = LE m (fromInteger $ toInteger x) (fromInteger $ toInteger y)
+  pp = pureP (Text.replace "+" "") &* tsplitP "," &* (integerP &+ integerP)
 
 zeroed :: Text -> LE -> LE
 zeroed t l =
   case Map.lookup t l.m of
     Just 0 -> LE (Map.filter (/= 0) l.m) l.x l.y
-    _      -> error $ "Expected to zero " ++ show t ++ " but got " ++ show l
+    _ -> error $ "Expected to zero " ++ show t ++ " but got " ++ show l
 
 substitute :: Text -> LE -> LE -> LE
 substitute t replacement original =
   zeroed t $ leAdd original $ leMul (negate oc / rc) replacement
-  where
-    rc = leMC t replacement
-    oc = leMC t original
+ where
+  rc = leMC t replacement
+  oc = leMC t original
 
 getItem :: Input -> Text -> (Rational, Rational)
 getItem m t =
@@ -60,14 +61,14 @@ getItem m t =
     $ last
     $ fromJustE "getItem"
     $ aStarDepthGoal go estimate (m, LE (Map.singleton t 1) 0 0)
-  where
-    result (_, t) = (t.x, t.y)
-    estimate (_, le) = length le.m
-    go (m, l) = do
-      (ls, m') <- picks m
-      common <- intersect (Map.keys ls.m) (Map.keys l.m)
-      let l' = substitute common ls l
-      pure (m', l')
+ where
+  result (_, t) = (t.x, t.y)
+  estimate (_, le) = length le.m
+  go (m, l) = do
+    (ls, m') <- picks m
+    common <- intersect (Map.keys ls.m) (Map.keys l.m)
+    let l' = substitute common ls l
+    pure (m', l')
 
 canExclude :: Text -> LE -> Maybe (Text, LE)
 canExclude t l =
@@ -92,12 +93,12 @@ exclude :: Text -> Input -> Input
 exclude t m =
   case listToMaybe (mapMaybe (canExclude t) m) of
     Just (t, l) -> mapMaybe (substitute' t l) m
-    Nothing     -> m
+    Nothing -> m
 
 out :: (Rational, Rational) -> Text
 out (px, py) = s px <> "," <> s py
-  where
-    s = tshow . round
+ where
+  s = tshow . round
 
 part1 :: Text -> Input -> Text
 part1 t = out . flip getItem t . traceShowId . iterateSettleL (exclude t)

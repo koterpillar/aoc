@@ -1,17 +1,16 @@
-{-# LANGUAGE Strict          #-}
+{-# LANGUAGE Strict #-}
 {-# LANGUAGE TemplateHaskell #-}
 
-module Y2022.Day18
-  ( tasks
-  ) where
+module Y2022.Day18 (
+  tasks,
+) where
 
-import           Control.Monad
-import           Control.Monad.State.Strict
+import Control.Monad
+import Control.Monad.State.Strict
+import Data.Map qualified as Map
 
-import qualified Data.Map                   as Map
-
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 type Cube = [Int]
 
@@ -43,11 +42,11 @@ $(makeLenses ''St1)
 
 stlookup :: Cube -> State St1 (Maybe St)
 stlookup c = do
-  St1 {..} <- get
-  pure
-    $ if and (zipWith3 inRange _st1min _st1max c)
-        then Map.lookup c _st1map
-        else Just Outside
+  St1{..} <- get
+  pure $
+    if and (zipWith3 inRange _st1min _st1max c)
+      then Map.lookup c _st1map
+      else Just Outside
 
 stinsert :: Cube -> St -> State St1 ()
 stinsert c v = st1map %= Map.insert c v
@@ -57,9 +56,9 @@ stremove c = st1map %= Map.delete c
 
 stsetpending :: St -> State St1 ()
 stsetpending t = st1map %= Map.map s
-  where
-    s Pending = t
-    s x       = x
+ where
+  s Pending = t
+  s x = x
 
 isPending :: Cube -> State St1 Bool
 isPending c = (== Just Pending) <$> stlookup c
@@ -72,10 +71,10 @@ canGo c = do
 isOutside :: Cube -> State St1 Bool
 isOutside c = do
   res <- fromMaybe False <$> isOutside' c
-  stsetpending
-    $ if res
-        then Outside
-        else Inside
+  stsetpending $
+    if res
+      then Outside
+      else Inside
   pure res
 
 isOutside' :: Cube -> State St1 (Maybe Bool)
@@ -100,21 +99,21 @@ condense = listToMaybe . catMaybes
 
 bounds :: [Cube] -> (Cube, Cube)
 bounds cubes = (map minimum tc, map maximum tc)
-  where
-    tc = transpose cubes
+ where
+  tc = transpose cubes
 
 walls :: Cube -> Cube -> [Cube]
 walls [] [] = [[]]
-walls (min:mins) (max:maxs) = do
+walls (min : mins) (max : maxs) = do
   x <- [min - 1, max + 1]
   xs <- walls mins maxs
   pure $ x : xs
 
-part2 input = countTrue $ evalState (traverse isOutside sides) St1 {..}
-  where
-    sides = freeSides input
-    _st1map = Map.fromList $ map (, Lava) input
-    (_st1min, _st1max) = bounds input
+part2 input = countTrue $ evalState (traverse isOutside sides) St1{..}
+ where
+  sides = freeSides input
+  _st1map = Map.fromList $ map (,Lava) input
+  (_st1min, _st1max) = bounds input
 
 tasks =
   Tasks
@@ -122,5 +121,5 @@ tasks =
     [ run parser part1 [ex scraper 64, part 1]
     , run parser part2 [ex scraper 58, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

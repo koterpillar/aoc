@@ -1,16 +1,16 @@
 module Y2017.Knot where
 
-import           Data.Bits
-import qualified Data.Map.Strict as Map
-import qualified Data.Text       as Text
+import Data.Bits
+import Data.Map.Strict qualified as Map
+import Data.Text qualified as Text
+import Numeric
 
-import           Numeric
-
-import           Utils
+import Utils
 
 data Knot = Knot
-  { kItems    :: !(Map Int Int) -- ^ map positions to numbers
-  , kPos      :: !Int
+  { kItems :: !(Map Int Int)
+  -- ^ map positions to numbers
+  , kPos :: !Int
   , kSkipSize :: !Int
   }
 
@@ -36,10 +36,10 @@ instance Show Knot where
       ++ ", kSkipSize = "
       ++ show (kSkipSize k)
       ++ "}"
-    where
-      showKItem i
-        | i == kPos k = "[" ++ show (kAt k i) ++ "]"
-        | otherwise = show (kAt k i)
+   where
+    showKItem i
+      | i == kPos k = "[" ++ show (kAt k i) ++ "]"
+      | otherwise = show (kAt k i)
 
 kNorm :: Knot -> Int -> Int
 kNorm knot a = a `mod` kLength knot
@@ -51,25 +51,25 @@ kSub :: Knot -> Int -> Int -> Int
 kSub knot a b = kNorm knot $ a - b
 
 kSkip :: Int -> Knot -> Knot
-kSkip size knot = knot {kPos = kAdd knot (kPos knot) size}
+kSkip size knot = knot{kPos = kAdd knot (kPos knot) size}
 
 kIncSkip :: Knot -> Knot
-kIncSkip k = k {kSkipSize = kSkipSize k + 1}
+kIncSkip k = k{kSkipSize = kSkipSize k + 1}
 
 kRotate :: Int -> Knot -> Knot
-kRotate len knot = knot {kItems = Map.mapKeys rotKey $ kItems knot}
-  where
-    rotKey i
-      | i - pos < len = pos + pos + len - i - 1
-      | otherwise = i
-    pos = kPos knot
-    (+) = kAdd knot
-    (-) = kSub knot
+kRotate len knot = knot{kItems = Map.mapKeys rotKey $ kItems knot}
+ where
+  rotKey i
+    | i - pos < len = pos + pos + len - i - 1
+    | otherwise = i
+  pos = kPos knot
+  (+) = kAdd knot
+  (-) = kSub knot
 
 kStep :: Int -> Knot -> Knot
 kStep len knot = kIncSkip $ kSkip (kSkipSize knot + len) $ kRotate len knot
-  where
-    (+) = kAdd knot
+ where
+  (+) = kAdd knot
 
 kSteps :: [Int] -> Knot -> Knot
 kSteps lens knot = foldr kStep knot $ reverse lens

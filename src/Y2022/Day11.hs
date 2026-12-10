@@ -1,23 +1,23 @@
-{-# LANGUAGE Strict          #-}
+{-# LANGUAGE Strict #-}
 {-# LANGUAGE TemplateHaskell #-}
 
-module Y2022.Day11
-  ( tasks
-  ) where
+module Y2022.Day11 (
+  tasks,
+) where
 
-import           Control.Monad.State.Strict
-import qualified Data.Map                   as Map
-import qualified Data.Set                   as Set
-import qualified Data.Text                  as Text
+import Control.Monad.State.Strict
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data MonkeyFn
   = Square
   | Plus Int
   | Mult Int
-  deriving (Ord, Eq, Show)
+  deriving (Eq, Ord, Show)
 
 divisor :: Int
 divisor = foldl1' lcm [2, 3, 5, 7, 11, 13, 17, 19, 23]
@@ -25,15 +25,15 @@ divisor = foldl1' lcm [2, 3, 5, 7, 11, 13, 17, 19, 23]
 normalize :: Item -> Item
 normalize (Item x) = Item (x `mod` divisor)
 
-newtype Item =
-  Item Int
+newtype Item
+  = Item Int
   deriving (Show)
 
 mkItem :: Int -> Item
 mkItem = Item
 
 itemApply :: MonkeyFn -> Item -> Item
-itemApply Square (Item x)   = normalize $ Item (x * x)
+itemApply Square (Item x) = normalize $ Item (x * x)
 itemApply (Plus n) (Item x) = normalize $ Item (x + n)
 itemApply (Mult n) (Item x) = normalize $ Item (x * n)
 
@@ -44,33 +44,34 @@ itemTest :: Int -> Item -> Bool
 itemTest testDivisor i@(Item x) = x `mod` testDivisor == 0
 
 data Monkey = Monkey
-  { _mItems       :: [Item]
-  , _mOp          :: MonkeyFn
+  { _mItems :: [Item]
+  , _mOp :: MonkeyFn
   , _mTestDivisor :: Int
-  , _mTrue        :: Int
-  , _mFalse       :: Int
-  , _mSeen        :: Int
-  } deriving (Show)
+  , _mTrue :: Int
+  , _mFalse :: Int
+  , _mSeen :: Int
+  }
+  deriving (Show)
 
 $(makeLenses ''Monkey)
 
 monkeyP :: Parser [Text] Monkey
 monkeyP = ap5P mk itemsP fnP lastNumP lastNumP lastNumP
-  where
-    mk _mItems _mOp _mTestDivisor _mTrue _mFalse = Monkey {..}
-      where
-        _mSeen = 0
-    itemsP =
-      pureP (terase "  Starting items: ")
-        &* tsplitP ","
-        &** (mkItem <$> integerP)
-    fnP =
-      pureP (terase "  Operation: new = old ")
-        &* wordsP
-        &* pairP
-        &* tupleBindP fnP1
-    fnP1 "*" = (Mult <$> integerP) &| (Square <$ requireP "old")
-    fnP1 "+" = Plus <$> integerP
+ where
+  mk _mItems _mOp _mTestDivisor _mTrue _mFalse = Monkey{..}
+   where
+    _mSeen = 0
+  itemsP =
+    pureP (terase "  Starting items: ")
+      &* tsplitP ","
+      &** (mkItem <$> integerP)
+  fnP =
+    pureP (terase "  Operation: new = old ")
+      &* wordsP
+      &* pairP
+      &* tupleBindP fnP1
+  fnP1 "*" = (Mult <$> integerP) &| (Square <$ requireP "old")
+  fnP1 "+" = Plus <$> integerP
 
 lastNumP :: Parser Text Int
 lastNumP = wordsP &* pureP last &* integerP
@@ -92,8 +93,8 @@ traceSeen :: State Situation ()
 traceSeen = do
   st <- get
   for_ (Map.toList $ Map.map _mSeen st) $ \(i, seen) ->
-    traceM
-      $ "Monkey " ++ show i ++ " inspected items " ++ show seen ++ " times."
+    traceM $
+      "Monkey " ++ show i ++ " inspected items " ++ show seen ++ " times."
 
 move :: Integer -> State Situation ()
 move worryDiv = do
@@ -102,14 +103,14 @@ move worryDiv = do
 
 monkeyMove :: Integer -> Int -> State Situation ()
 monkeyMove worryDiv mi = do
-  mm@Monkey {..} <- gets $ mapLookupE "monkeyMove" mi
+  mm@Monkey{..} <- gets $ mapLookupE "monkeyMove" mi
   for_ _mItems $ inspect worryDiv mi mm
 
 mcount :: Int -> State Situation ()
 mcount mi = ix mi . mSeen += 1
 
 inspect :: Integer -> Int -> Monkey -> Item -> State Situation ()
-inspect worryDiv mi Monkey {..} item = do
+inspect worryDiv mi Monkey{..} item = do
   let i1 = itemApply _mOp item
   let i2 = itemDeworry worryDiv i1
   let target =
@@ -149,5 +150,5 @@ tasks =
     [ run parser part1 [ex scraper 10605, part 1]
     , run parser part2 [ex scraper 2713310158, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

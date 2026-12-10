@@ -1,9 +1,9 @@
-module Y2017.Day02
-  ( tasks
-  ) where
+module Y2017.Day02 (
+  tasks,
+) where
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 lineChecksum :: [Int] -> Int
 lineChecksum lst = maximum lst - minimum lst
@@ -25,5 +25,5 @@ tasks =
     [ run parser checksum [ex (CodeBlock 0) 18, part 1]
     , run parser (sum . map divideDivisible) [ex (CodeBlock 1) 9, part 2]
     ]
-  where
-    parser = linesP &** integersSpaceP
+ where
+  parser = linesP &** integersSpaceP

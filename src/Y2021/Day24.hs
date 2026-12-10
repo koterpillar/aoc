@@ -1,25 +1,25 @@
 {-# LANGUAGE AllowAmbiguousTypes #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
-module Y2021.Day24
-  ( tasks
-  ) where
+module Y2021.Day24 (
+  tasks,
+) where
 
-import           Data.Map.Strict (Map)
-import qualified Data.Map.Strict as Map
-import qualified Data.Text       as Text
+import Data.Map.Strict (Map)
+import Data.Map.Strict qualified as Map
+import Data.Text qualified as Text
 
-import           AOC
-import qualified Quantum
-import           Quantum         (Collapse (..), Quantum)
-import           Utils           hiding (Map)
+import AOC
+import Quantum (Collapse (..), Quantum)
+import Quantum qualified
+import Utils hiding (Map)
 
 data Register
   = W
   | X
   | Y
   | Z
-  deriving (Ord, Eq, Show, Enum, Bounded)
+  deriving (Bounded, Enum, Eq, Ord, Show)
 
 registers :: [Register]
 registers = [W, X, Y, Z]
@@ -27,11 +27,11 @@ registers = [W, X, Y, Z]
 data Src
   = SrcRegister Register
   | SrcValue Int
-  deriving (Ord, Eq)
+  deriving (Eq, Ord)
 
 instance Show Src where
   show (SrcRegister r) = show r
-  show (SrcValue v)    = show v
+  show (SrcValue v) = show v
 
 data Instruction
   = Inp Register
@@ -40,24 +40,24 @@ data Instruction
   | Div Register Src
   | Mod Register Src
   | Eql Register Src
-  deriving (Ord, Eq, Show)
+  deriving (Eq, Ord, Show)
 
 iSource :: Instruction -> [Register]
 iSource (Add r1 (SrcRegister r2)) = [r1, r2]
-iSource (Add r1 (SrcValue _))     = [r1]
-iSource (Mul r1 (SrcValue 0))     = []
+iSource (Add r1 (SrcValue _)) = [r1]
+iSource (Mul r1 (SrcValue 0)) = []
 iSource (Mul r1 (SrcRegister r2)) = [r1, r2]
-iSource (Mul r1 (SrcValue _))     = [r1]
+iSource (Mul r1 (SrcValue _)) = [r1]
 iSource (Div r1 (SrcRegister r2)) = [r1, r2]
-iSource (Div r1 (SrcValue _))     = [r1]
+iSource (Div r1 (SrcValue _)) = [r1]
 iSource (Mod r1 (SrcRegister r2)) = [r1, r2]
-iSource (Mod r1 (SrcValue _))     = [r1]
+iSource (Mod r1 (SrcValue _)) = [r1]
 iSource (Eql r1 (SrcRegister r2)) = [r1, r2]
-iSource (Eql r1 (SrcValue _))     = [r1]
-iSource _                         = []
+iSource (Eql r1 (SrcValue _)) = [r1]
+iSource _ = []
 
 iDest :: Instruction -> Register
-iDest (Inp r)   = r
+iDest (Inp r) = r
 iDest (Add r _) = r
 iDest (Mul r _) = r
 iDest (Div r _) = r
@@ -71,7 +71,8 @@ data ALU = ALU
   , aluX :: !Int
   , aluY :: !Int
   , aluZ :: !Int
-  } deriving (Eq, Ord)
+  }
+  deriving (Eq, Ord)
 
 instance Show ALU where
   show (ALU w x y z) =
@@ -93,17 +94,17 @@ aluGet (SrcRegister W) (ALU w _ _ _) = w
 aluGet (SrcRegister X) (ALU _ x _ _) = x
 aluGet (SrcRegister Y) (ALU _ _ y _) = y
 aluGet (SrcRegister Z) (ALU _ _ _ z) = z
-aluGet (SrcValue v) _                = v
+aluGet (SrcValue v) _ = v
 
 aluOp :: (Int -> Int -> Int) -> Register -> Src -> ALU -> ALU
 aluOp f r1 r2 a = aluSet r1 (f (aluGet (SrcRegister r1) a) (aluGet r2 a)) a
 
-newtype Max =
-  Max [Int]
+newtype Max
+  = Max [Int]
   deriving (Eq, Ord, Show)
 
-newtype Min =
-  Min [Int]
+newtype Min
+  = Min [Int]
   deriving (Eq, Ord, Show)
 
 instance Collapse Max where
@@ -116,8 +117,9 @@ instance Collapse Min where
   cappend (Min a) (Min b) = Min $ b ++ a
   collapse (Min a) (Min b) = Min $ zipWith min a b
 
-class Collapse c =>
-      DigitCollapse c
+class
+  Collapse c =>
+  DigitCollapse c
   where
   cdigit :: Int -> c
   cToList :: c -> [Int]
@@ -139,7 +141,7 @@ eql x y
   | otherwise = 0
 
 runInstruction :: DigitCollapse c => Instruction -> ALU -> Quantum c ALU
-runInstruction (Inp r) a     = Quantum.map (\d -> aluSet r d a) ichoose
+runInstruction (Inp r) a = Quantum.map (\d -> aluSet r d a) ichoose
 runInstruction (Add r1 r2) a = Quantum.pure $ aluOp (+) r1 r2 a
 runInstruction (Mul r1 r2) a = Quantum.pure $ aluOp (*) r1 r2 a
 runInstruction (Div r1 r2) a = Quantum.pure $ aluOp div r1 r2 a
@@ -148,10 +150,10 @@ runInstruction (Eql r1 r2) a = Quantum.pure $ aluOp eql r1 r2 a
 
 runProgram :: DigitCollapse c => Program -> Quantum c ALU -> Quantum c ALU
 runProgram [] a = a
-runProgram (i:is) a = a''
-  where
-    a' = traceF aluTrace $ Quantum.flatMap a $ runInstruction $ traceShowId i
-    a'' = runProgram is a'
+runProgram (i : is) a = a''
+ where
+  a' = traceF aluTrace $ Quantum.flatMap a $ runInstruction $ traceShowId i
+  a'' = runProgram is a'
 
 aluTrace :: DigitCollapse c => Quantum c ALU -> String
 aluTrace as = "branches: " <> show (Quantum.size as)
@@ -163,8 +165,8 @@ inputsSingleKey :: (DigitCollapse c, Show c) => Quantum c a -> Maybe [Int]
 inputsSingleKey i =
   case Quantum.toList $ Quantum.map (const ()) i of
     [(_, k)] -> Just $ cToList k
-    []       -> Nothing
-    err      -> error $ "inputsSingleKey: unexpected: " <> show err
+    [] -> Nothing
+    err -> error $ "inputsSingleKey: unexpected: " <> show err
 
 dependsOn :: Instruction -> Instruction -> Bool
 i1 `dependsOn` i2 = iDest i2 `elem` iSource i1
@@ -174,19 +176,19 @@ independent i1 i2 = not (i1 `dependsOn` i2) && not (i2 `dependsOn` i1)
 
 weight :: Instruction -> Int
 weight (Mul _ (SrcValue 0)) = -1
-weight (Inp _)              = 1
-weight _                    = 0
+weight (Inp _) = 1
+weight _ = 0
 
 noop :: Instruction -> Bool
 noop (Add _ (SrcValue 0)) = True
 noop (Mul _ (SrcValue 1)) = True
 noop (Div _ (SrcValue 1)) = True
-noop _                    = False
+noop _ = False
 
 optimize1 :: Program -> Program
 optimize1 [] = []
 optimize1 [i] = [i]
-optimize1 (i1:i2:is)
+optimize1 (i1 : i2 : is)
   | independent i1 i2 && weight i1 > weight i2 = i2 : optimize1 (i1 : is)
   | otherwise = i1 : optimize1 (i2 : is)
 
@@ -194,9 +196,10 @@ optimize :: Program -> Program
 optimize = iterateSettleL optimize1 . filter (not . noop)
 
 bestInput ::
-     forall c. (DigitCollapse c, Show c)
-  => Program
-  -> Maybe [Int]
+  forall c.
+  (DigitCollapse c, Show c) =>
+  Program ->
+  Maybe [Int]
 bestInput =
   inputsSingleKey @c
     . Quantum.filter success
@@ -212,7 +215,7 @@ part1 = bestInput @Max
 part2 :: Program -> Maybe [Int]
 part2 = bestInput @Min
 
-traceShowIt :: (Show b) => (a -> b) -> a -> ()
+traceShowIt :: Show b => (a -> b) -> a -> ()
 traceShowIt f x = trace (show $ f x) ()
 
 tasks =
@@ -222,16 +225,16 @@ tasks =
         parse
         part1
         [ ex (Inline "inp z\nadd z 2\nmod z 3") (Just [7])
-        -- part1 two inputs
-        , ex
+        , -- part1 two inputs
+          ex
             (Inline "inp z\nadd z 2\nmod z 3\ninp x\nadd x 1\nmod x 3\nadd z x")
             (Just [7, 8])
         ]
     , run parse (modelNumber . part1) [ex_ (Inline ""), part 1]
     , run parse (modelNumber . part2) [ex_ (Inline ""), part 2]
     ]
-  where
-    modelNumber = concatMap show . fromJustE "no model number"
+ where
+  modelNumber = concatMap show . fromJustE "no model number"
 
 parse :: Parser Text [Instruction]
 parse = linesP &** instructionP
@@ -248,12 +251,12 @@ srcP =
 
 instructionP :: Parser Text Instruction
 instructionP = wordsP &* unconsBindP instructionChoice
-  where
-    instructionChoice "inp" = ap1P Inp registerP
-    instructionChoice "add" = ap2P Add registerP srcP
-    instructionChoice "mul" = ap2P Mul registerP srcP
-    instructionChoice "div" = ap2P Div registerP srcP
-    instructionChoice "mod" = ap2P Mod registerP srcP
-    instructionChoice "eql" = ap2P Eql registerP srcP
-    instructionChoice other =
-      failP $ "Unknown instruction: " <> Text.unpack other
+ where
+  instructionChoice "inp" = ap1P Inp registerP
+  instructionChoice "add" = ap2P Add registerP srcP
+  instructionChoice "mul" = ap2P Mul registerP srcP
+  instructionChoice "div" = ap2P Div registerP srcP
+  instructionChoice "mod" = ap2P Mod registerP srcP
+  instructionChoice "eql" = ap2P Eql registerP srcP
+  instructionChoice other =
+    failP $ "Unknown instruction: " <> Text.unpack other

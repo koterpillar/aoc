@@ -1,20 +1,20 @@
-module Y2023.Day14
-  ( tasks
-  ) where
+module Y2023.Day14 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Cycle
-import           Grid
-import           Utils
+import AOC
+import Cycle
+import Grid
+import Utils
 
 data Rock
   = O
   | X
-  deriving (Eq, Ord, Show, Enum, Bounded)
+  deriving (Bounded, Enum, Eq, Ord, Show)
 
 instance GridItem Rock where
   showInGrid O = 'O'
@@ -24,32 +24,33 @@ type Grid1 = Grid2 Rock
 
 data RockGrid = RockGrid
   { rgBounds :: (Position2, Position2)
-  , rgX      :: Grid2 ()
-  , rgO      :: Grid2 ()
-  } deriving (Eq, Ord, Show)
+  , rgX :: Grid2 ()
+  , rgO :: Grid2 ()
+  }
+  deriving (Eq, Ord, Show)
 
 toRockGrid :: Grid1 -> RockGrid
-toRockGrid g = RockGrid {..}
-  where
-    rgX = Map.fromList [(p, ()) | (p, X) <- Map.toList g]
-    rgO = Map.fromList [(p, ()) | (p, O) <- Map.toList g]
-    rgBounds = boundsG g
+toRockGrid g = RockGrid{..}
+ where
+  rgX = Map.fromList [(p, ()) | (p, X) <- Map.toList g]
+  rgO = Map.fromList [(p, ()) | (p, O) <- Map.toList g]
+  rgBounds = boundsG g
 
 parser :: Parser Text RockGrid
 parser = charGridP &* pureP toRockGrid
 
 roll :: Direction4 -> RockGrid -> RockGrid
 roll d (RockGrid b gx go) = RockGrid b gx go'
-  where
-    stops = mapFromListCount $ map findStop $ Map.keys go
-    go' =
-      Map.fromList
-        [(walkN i d' p, ()) | (p, n) <- Map.toList stops, i <- [1 .. n]]
-    d' = reverse4 d
-    findStop p =
-      fromJustE "findStop"
-        $ find (\p' -> not (insideBounds b p') || Map.member p' gx)
-        $ iterate (walk d) p
+ where
+  stops = mapFromListCount $ map findStop $ Map.keys go
+  go' =
+    Map.fromList
+      [(walkN i d' p, ()) | (p, n) <- Map.toList stops, i <- [1 .. n]]
+  d' = reverse4 d
+  findStop p =
+    fromJustE "findStop"
+      $ find (\p' -> not (insideBounds b p') || Map.member p' gx)
+      $ iterate (walk d) p
 
 northLoad :: RockGrid -> Int
 northLoad (RockGrid (_, Position2 _ ymax) _ go) =
@@ -71,5 +72,5 @@ tasks =
     [ run parser part1 [ex scraper 136, part 1]
     , run parser part2 [ex scraper 64, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

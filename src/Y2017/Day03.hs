@@ -1,10 +1,10 @@
-module Y2017.Day03
-  ( tasks
-  ) where
+module Y2017.Day03 (
+  tasks,
+) where
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 start = Position2 0 0
 
@@ -12,18 +12,18 @@ manhattanSpiral :: [(Position2, Grid2 Int)]
 manhattanSpiral = manhattanSpiral' E (map1 start 1) start
 
 manhattanSpiral' ::
-     Direction4 -> Grid2 Int -> Position2 -> [(Position2, Grid2 Int)]
+  Direction4 -> Grid2 Int -> Position2 -> [(Position2, Grid2 Int)]
 manhattanSpiral' curdir taken curpos =
   (curpos, taken) : manhattanSpiral' nextdir nexttaken nextpos
-  where
-    nextpos = walk curdir curpos
-    wantdir = turnLeft curdir
-    nexttaken = mapInsert nextpos (adjacentValues nextpos taken) taken
-    nextwant = walk wantdir nextpos
-    nextdir =
-      if mapMember nextwant taken
-        then curdir
-        else wantdir
+ where
+  nextpos = walk curdir curpos
+  wantdir = turnLeft curdir
+  nexttaken = mapInsert nextpos (adjacentValues nextpos taken) taken
+  nextwant = walk wantdir nextpos
+  nextdir =
+    if mapMember nextwant taken
+      then curdir
+      else wantdir
 
 adjacentValues :: Position2 -> Grid2 Int -> Int
 adjacentValues pt vals = sum $ mapMaybe (`mapLookup` vals) $ adjacent8 pt

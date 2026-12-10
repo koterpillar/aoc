@@ -1,23 +1,18 @@
-{-# LANGUAGE BangPatterns    #-}
-{-# LANGUAGE RankNTypes      #-}
+{-# LANGUAGE BangPatterns #-}
+{-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE TemplateHaskell #-}
 
-import           Control.Lens
-
-import           Data.List.Utils
-
-import           Data.Map.Strict (Map)
+import Control.Lens
+import Data.IntSet (IntSet)
+import qualified Data.IntSet as IntSet
+import Data.List.Utils
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Maybe
+import Data.Monoid
 
-import           Data.Maybe
-
-import           Data.Monoid
-
-import           Data.IntSet     (IntSet)
-import qualified Data.IntSet     as IntSet
-
-import           Graph
-import           Utils
+import Graph
+import Utils
 
 type Position = Int
 
@@ -32,60 +27,62 @@ data Direction
 
 data TM = TM
   { _tmPosition :: !Position
-  , _tmTape     :: !IntSet
-  , _tmState    :: !TMState
-  } deriving (Eq, Ord)
+  , _tmTape :: !IntSet
+  , _tmState :: !TMState
+  }
+  deriving (Eq, Ord)
 
 makeLenses ''TM
 
 instance Show TM where
   show tm =
     (tm ^. tmState) : ' ' : concatMap showCell [tapeMin - 2 .. tapeMax + 2]
-    where
-      cur = tm ^. tmPosition
-      dirty = IntSet.elems $ tm ^. tmTape
-      tapeMin = minimum $ cur : dirty
-      tapeMax = maximum $ cur : dirty
-      showCell pos
-        | cur == pos = ['[', showCell' pos, ']']
-        | otherwise = [showCell' pos]
-      showCell' pos =
-        case tm ^. tmTape . at pos of
-          Nothing -> '0'
-          Just () -> '1'
+   where
+    cur = tm ^. tmPosition
+    dirty = IntSet.elems $ tm ^. tmTape
+    tapeMin = minimum $ cur : dirty
+    tapeMax = maximum $ cur : dirty
+    showCell pos
+      | cur == pos = ['[', showCell' pos, ']']
+      | otherwise = [showCell' pos]
+    showCell' pos =
+      case tm ^. tmTape . at pos of
+        Nothing -> '0'
+        Just () -> '1'
 
 tmCurrent :: Lens' TM Value
 tmCurrent = tmAtRelative 0
 
 tmAtRelative :: Int -> Lens' TM Value
 tmAtRelative offset = lens getRelative setRelative
-  where
-    pos tm = tm ^. tmPosition + offset
-    getRelative tm =
-      case tm ^. tmTape . at (pos tm) of
-        Just () -> 1
-        Nothing -> 0
-    setRelative tm v =
-      tm
-        & tmTape
-            %~ (case v of
-                  1 -> IntSet.insert
-                  0 -> IntSet.delete)
-                 (pos tm)
+ where
+  pos tm = tm ^. tmPosition + offset
+  getRelative tm =
+    case tm ^. tmTape . at (pos tm) of
+      Just () -> 1
+      Nothing -> 0
+  setRelative tm v =
+    tm
+      & tmTape
+      %~ ( case v of
+             1 -> IntSet.insert
+             0 -> IntSet.delete
+         )
+        (pos tm)
 
 type Program = Map (TMState, Value) (Value, Direction, TMState)
 
 step :: Program -> TM -> TM
 step prg (!old) =
   old & tmCurrent .~ newValue & tmPosition %~ move dir & tmState .~ newState
-  where
-    (newValue, dir, newState) =
-      fromJust $ Map.lookup (old ^. tmState, old ^. tmCurrent) prg
-    move TMLeft x = x - 1
-    move TMRigh x = x + 1
+ where
+  (newValue, dir, newState) =
+    fromJust $ Map.lookup (old ^. tmState, old ^. tmCurrent) prg
+  move TMLeft x = x - 1
+  move TMRigh x = x + 1
 
 tmNew :: TM
-tmNew = TM {_tmPosition = 0, _tmTape = IntSet.empty, _tmState = 'A'}
+tmNew = TM{_tmPosition = 0, _tmTape = IntSet.empty, _tmState = 'A'}
 
 tmChecksum :: TM -> Int
 tmChecksum tm = length $ IntSet.elems $ tm ^. tmTape

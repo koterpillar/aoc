@@ -1,15 +1,15 @@
 {-# LANGUAGE Strict #-}
 
-module Y2022.Day20
-  ( tasks
-  ) where
+module Y2022.Day20 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 withIndices :: [Int] -> [(Int, Int)]
 withIndices = flip zip [0 ..]
@@ -19,24 +19,24 @@ unIndices = map fst
 
 mix :: Int -> [Int] -> [Int]
 mix times ns = unIndices $ iterateNL times go $ withIndices ns
-  where
-    go x = foldl' (flip mix1) x [0 .. l - 1]
-    l = length ns
+ where
+  go x = foldl' (flip mix1) x [0 .. l - 1]
+  l = length ns
 
 mix1 :: Int -> [(Int, Int)] -> [(Int, Int)]
 mix1 n ns = ns2
-  where
-    l = length ns
-    i = fromJustE "mix1" $ findIndex ((== n) . snd) ns
-    (v@(vv, _), ns1) = sremove i ns
-    i' = addMod (length ns1) i vv
-    ns2 = sinsert i' v ns1
+ where
+  l = length ns
+  i = fromJustE "mix1" $ findIndex ((== n) . snd) ns
+  (v@(vv, _), ns1) = sremove i ns
+  i' = addMod (length ns1) i vv
+  ns2 = sinsert i' v ns1
 
 coordinates ns = sum $ map get [1000, 2000, 3000]
-  where
-    i0 = fromJustE "part1" $ elemIndex 0 ns
-    l = length ns
-    get i = ns !! addMod l i0 i
+ where
+  i0 = fromJustE "part1" $ elemIndex 0 ns
+  l = length ns
+  get i = ns !! addMod l i0 i
 
 part1 = coordinates . mix 1
 
@@ -52,6 +52,6 @@ tasks =
     , run parser part1 [ex scraper 3, part 1]
     , run parser part2 [ex scraper 1623178306, part 2]
     ]
-  where
-    parser = linesP &** integerP
-    scraper = CodeBlock 0
+ where
+  parser = linesP &** integerP
+  scraper = CodeBlock 0

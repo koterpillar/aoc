@@ -1,20 +1,20 @@
-module Y2021.Day23
-  ( tasks
-  ) where
+module Y2021.Day23 (
+  tasks,
+) where
 
-import qualified Data.Map as Map
+import Data.Map qualified as Map
 
-import           AOC
-import           Grid
-import           Path
-import           Utils
+import AOC
+import Grid
+import Path
+import Utils
 
 data Amphi
   = A
   | B
   | C
   | D
-  deriving (Ord, Eq, Bounded, Enum, Show, Generic)
+  deriving (Bounded, Enum, Eq, Generic, Ord, Show)
 
 amphis :: [Amphi]
 amphis = enumerate
@@ -28,10 +28,11 @@ aEnergy C = 100
 aEnergy D = 1000
 
 data Situation = Situation
-  { posHallway   :: !(Map Int Amphi)
-  , posRooms     :: !(Map Amphi [Amphi])
+  { posHallway :: !(Map Int Amphi)
+  , posRooms :: !(Map Amphi [Amphi])
   , posRoomDepth :: !Int
-  } deriving (Ord, Eq, Show, Generic)
+  }
+  deriving (Eq, Generic, Ord, Show)
 
 instance Hashable Situation
 
@@ -98,59 +99,61 @@ moveFromRoom s a' = do
 
 posRoomYs :: Situation -> Amphi -> [(Amphi, Int)]
 posRoomYs s a = zip as [ys ..]
-  where
-    as = posRoom s a
-    ys = roomHeadY + posRoomDepth s - length as
+ where
+  as = posRoom s a
+  ys = roomHeadY + posRoomDepth s - length as
 
 -- situation -> room x -> (amphi, y)
 topInRoom :: Situation -> Amphi -> Maybe (Amphi, Int)
 topInRoom s a = listToMaybe $ posRoomYs s a
 
 isGoal :: Situation -> Bool
-isGoal s@Situation {..} =
+isGoal s@Situation{..} =
   all (\a -> posRoom s a == replicate posRoomDepth a) amphis
 
 targetEstimate :: Situation -> Int
-targetEstimate s@Situation {..} = sum estimateHallway + sum estimateRooms
-  where
-    estimateHallway = map (uncurry estimateHallwayA) $ mapToList posHallway
-    estimateHallwayA x a = moveEnergy a (Position2 x hallwayY) (target a)
-    estimateRooms = concatMap estimateRoom amphis
-    estimateRoom a' =
-      if posRoom s a' == replicate posRoomDepth a'
-        then []
-        else map (uncurry $ estimateRoomA (roomX a')) (posRoomYs s a')
-    -- FIXME overestimates
-    estimateRoomA x a y =
-      sum $ map (moveEnergy a (Position2 x hallwayY)) [Position2 x y] {-, target a-}
-    target a = Position2 (roomX a) roomHeadY
+targetEstimate s@Situation{..} = sum estimateHallway + sum estimateRooms
+ where
+  estimateHallway = map (uncurry estimateHallwayA) $ mapToList posHallway
+  estimateHallwayA x a = moveEnergy a (Position2 x hallwayY) (target a)
+  estimateRooms = concatMap estimateRoom amphis
+  estimateRoom a' =
+    if posRoom s a' == replicate posRoomDepth a'
+      then []
+      else map (uncurry $ estimateRoomA (roomX a')) (posRoomYs s a')
+  -- FIXME overestimates
+  estimateRoomA x a y =
+    sum $ map (moveEnergy a (Position2 x hallwayY)) [Position2 x y {-, target a-}]
+  target a = Position2 (roomX a) roomHeadY
 
 moveEnergy :: Amphi -> Position2 -> Position2 -> Int
 moveEnergy a p1 p2 = aEnergy a * manhattanDistance p1 p2
 
 apositions :: Situation -> Set (Amphi, Position2)
 apositions s = setFromList (hallway ++ rooms)
-  where
-    hallway = [(a, Position2 x hallwayY) | (x, a) <- mapToList $ posHallway s]
-    rooms = do
-      a' <- amphis
-      (a, y) <- posRoomYs s a'
-      pure (a, Position2 (roomX a') y)
+ where
+  hallway = [(a, Position2 x hallwayY) | (x, a) <- mapToList $ posHallway s]
+  rooms = do
+    a' <- amphis
+    (a, y) <- posRoomYs s a'
+    pure (a, Position2 (roomX a') y)
 
 energySpent :: Situation -> Situation -> Int
 energySpent s1 s2 =
   if a1 /= a2
-    then error
-           ("Inconsistent positions: "
-              <> show (a1, p1)
-              <> " /= "
-              <> show (a2, p2))
+    then
+      error
+        ( "Inconsistent positions: "
+            <> show (a1, p1)
+            <> " /= "
+            <> show (a2, p2)
+        )
     else moveEnergy a1 p1 p2
-  where
-    ps1 = apositions s1
-    ps2 = apositions s2
-    (a1, p1) = fromSingleE (show (s1, s2)) $ toList $ setDifference ps1 ps2
-    (a2, p2) = fromSingleE (show (s1, s2)) $ toList $ setDifference ps2 ps1
+ where
+  ps1 = apositions s1
+  ps2 = apositions s2
+  (a1, p1) = fromSingleE (show (s1, s2)) $ toList $ setDifference ps1 ps2
+  (a2, p2) = fromSingleE (show (s1, s2)) $ toList $ setDifference ps2 ps1
 
 solve :: Situation -> Maybe [Situation]
 solve = aStar moves energySpent targetEstimate isGoal
@@ -159,17 +162,17 @@ totalEnergySpent :: [Situation] -> Int
 totalEnergySpent = sum . zipWithTail energySpent
 
 toPart2 :: Situation -> Situation
-toPart2 s = s {posRoomDepth = posRoomDepth s + 2, posRooms = rooms'}
-  where
-    rooms' =
-      posRooms s
-        & Map.adjust (insert1 [D, D]) A
-        & Map.adjust (insert1 [C, B]) B
-        & Map.adjust (insert1 [B, A]) C
-        & Map.adjust (insert1 [A, C]) D
-    insert1 :: [a] -> [a] -> [a]
-    insert1 [a2, a3] (a1:as) = a1 : a2 : a3 : as
-    insert1 _ _              = error "insert1"
+toPart2 s = s{posRoomDepth = posRoomDepth s + 2, posRooms = rooms'}
+ where
+  rooms' =
+    posRooms s
+      & Map.adjust (insert1 [D, D]) A
+      & Map.adjust (insert1 [C, B]) B
+      & Map.adjust (insert1 [B, A]) C
+      & Map.adjust (insert1 [A, C]) D
+  insert1 :: [a] -> [a] -> [a]
+  insert1 [a2, a3] (a1 : as) = a1 : a2 : a3 : as
+  insert1 _ _ = error "insert1"
 
 part1 :: Situation -> Int
 part1 pos =
@@ -191,29 +194,30 @@ tasks =
     , run parse part1 [ex scraper 12521, part 1]
     , run parse part2 [ex scraper 44169, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0
 
 parse :: Parser Text Situation
 parse = mkSituation <$> charGridMaybeP parseAmphi
 
 mkSituation :: Map Position2 Amphi -> Situation
-mkSituation grid = Situation {..}
-  where
-    posHallway = mempty
-    posEnergySpent = 0
-    posRoomDepth = 2
-    posRooms =
-      mapFromList
-        [ ( a
-          , catMaybes
-              [ mapLookup (Position2 (roomX a) y) grid
-              | y <- [roomHeadY .. roomHeadY + posRoomDepth]
-              ])
-        | a <- amphis
-        ]
+mkSituation grid = Situation{..}
+ where
+  posHallway = mempty
+  posEnergySpent = 0
+  posRoomDepth = 2
+  posRooms =
+    mapFromList
+      [ ( a
+        , catMaybes
+            [ mapLookup (Position2 (roomX a) y) grid
+            | y <- [roomHeadY .. roomHeadY + posRoomDepth]
+            ]
+        )
+      | a <- amphis
+      ]
 
 parseAmphi :: Parser Char (Maybe Amphi)
 parseAmphi =
-  choiceP
-    $ map (\a -> (head $ show a, Just a)) amphis ++ [(c, Nothing) | c <- ".# "]
+  choiceP $
+    map (\a -> (head $ show a, Just a)) amphis ++ [(c, Nothing) | c <- ".# "]

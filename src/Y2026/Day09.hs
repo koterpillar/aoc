@@ -1,21 +1,21 @@
-module Y2026.Day09
-  ( tasks
-  ) where
+module Y2026.Day09 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Path
-import           Utils
+import AOC
+import Grid
+import Path
+import Utils
 
 data Trace
   = Obstruction
   | Damaged
   | Trace Direction4 Direction4
-  deriving (Eq, Ord, Show, Generic)
+  deriving (Eq, Generic, Ord, Show)
 
 instance Hashable Trace
 
@@ -34,7 +34,7 @@ traceChars =
 traceInfo :: Trace -> (Char, Char, Trace, Int)
 traceInfo t =
   case find (\(_, _, i, _) -> i == t) traceChars of
-    Just r  -> r
+    Just r -> r
     Nothing -> error $ "Invalid trace: " ++ show t
 
 traces :: [Trace]
@@ -55,18 +55,18 @@ parser = charGridP' $ choiceP [(c, i) | (c, _, i, _) <- traceChars]
 
 isTrace :: Trace -> Bool
 isTrace (Trace _ _) = True
-isTrace _           = False
+isTrace _ = False
 
 connectsTo :: Direction4 -> Trace -> Bool
 connectsTo d (Trace a b) = a == d || b == d
 connectsTo d Obstruction = False
-connectsTo d Damaged     = False
+connectsTo d Damaged = False
 
 bLookup :: Position2 -> Board -> Maybe Trace
 bLookup p g = eraseDamaged $ fromMaybe Obstruction $ Map.lookup p g
-  where
-    eraseDamaged Damaged = Nothing
-    eraseDamaged x       = Just x
+ where
+  eraseDamaged Damaged = Nothing
+  eraseDamaged x = Just x
 
 bCandidates :: Board -> Position2 -> [Trace]
 bCandidates g p = do
@@ -81,41 +81,41 @@ other (Trace a b) d
   | a == d = b
   | b == d = a
   | otherwise =
-    error $ "other: " <> show d <> " not in " <> show a <> " " <> show b
+      error $ "other: " <> show d <> " not in " <> show a <> " " <> show b
 
 follow :: Position2 -> Direction4 -> Board -> Position2
 follow p d g = r
-  where
-    p' = walk d p
-    t = mapLookupE "follow" p' g
-    r =
-      case t of
-        Damaged    -> p'
-        t@Trace {} -> follow p' (other t (reverse4 d)) g
+ where
+  p' = walk d p
+  t = mapLookupE "follow" p' g
+  r =
+    case t of
+      Damaged -> p'
+      t@Trace{} -> follow p' (other t (reverse4 d)) g
 
 bCandidates2 :: Board -> Position2 -> [Trace]
 bCandidates2 g p =
   if null c2
     then c1 -- Last piece connects to itself all the time, ignore that
     else c2
-  where
-    c1 = bCandidates g p
-    c2 = do
-      t@(Trace d1 d2) <- c1
-      guard $ follow p d1 g /= follow p d2 g
-      pure t
+ where
+  c1 = bCandidates g p
+  c2 = do
+    t@(Trace d1 d2) <- c1
+    guard $ follow p d1 g /= follow p d2 g
+    pure t
 
 restoreTraces :: (Board -> Position2 -> [Trace]) -> Board -> Board
 restoreTraces candidates = iterateSettleL go
-  where
-    go g = Map.union (Map.mapWithKey (restore g) g) g
-    restore :: Board -> Position2 -> Trace -> Trace
-    restore g p Damaged =
-      case candidates g p of
-        [c] -> c
-        []  -> error $ "Cannot restore at " ++ show (ttrace (displayG g) p)
-        _   -> Damaged
-    restore _ _ t = t
+ where
+  go g = Map.union (Map.mapWithKey (restore g) g) g
+  restore :: Board -> Position2 -> Trace -> Trace
+  restore g p Damaged =
+    case candidates g p of
+      [c] -> c
+      [] -> error $ "Cannot restore at " ++ show (ttrace (displayG g) p)
+      _ -> Damaged
+  restore _ _ t = t
 
 printTime :: Board -> Int
 printTime g =

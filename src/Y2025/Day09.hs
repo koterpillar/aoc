@@ -1,19 +1,19 @@
-module Y2025.Day09
-  ( tasks
-  ) where
+module Y2025.Day09 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 parser :: Parser Text [Position2]
 parser = linesP &** (tsplitP "," &* ap2P Position2 integerP integerP)
 
-pairs input = [(p1, p2) | (p1:t1) <- tails input, p2 <- t1]
+pairs input = [(p1, p2) | (p1 : t1) <- tails input, p2 <- t1]
 
 rectangleSize :: Position2 -> Position2 -> Int
 rectangleSize (Position2 x1 y1) (Position2 x2 y2) =
@@ -41,15 +41,15 @@ line (Position2 x1 y1) (Position2 x2 y2)
 
 allLines :: [Position2] -> Set Position2
 allLines ps = Set.unions $ zipWithTail line ps'
-  where
-    ps' = last ps : ps
+ where
+  ps' = last ps : ps
 
 part2 :: [Position2] -> Int
 part2 ps = maxRectangle $ filter (not . uncurry hasHoles) $ pairs ps
-  where
-    c = compressPoints ps
-    pss = allLines $ map c ps
-    hasHoles p1 p2 = any (`Set.member` pss) $ inside (c p1) (c p2)
+ where
+  c = compressPoints ps
+  pss = allLines $ map c ps
+  hasHoles p1 p2 = any (`Set.member` pss) $ inside (c p1) (c p2)
 
 tasks =
   Tasks
@@ -57,5 +57,5 @@ tasks =
     [ run parser part1 [ex scraper 50, part 1]
     , run parser part2 [ex scraper 24, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

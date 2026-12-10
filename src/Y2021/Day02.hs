@@ -1,10 +1,10 @@
-module Y2021.Day02
-  ( tasks
-  ) where
+module Y2021.Day02 (
+  tasks,
+) where
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 type Movement = (Direction4, Int)
 
@@ -21,8 +21,8 @@ part1 input =
   let (Position2 x y) = moves1 input
    in x * y
 
-data Submarine =
-  Submarine Int Position2
+data Submarine
+  = Submarine Int Position2
   deriving (Show)
 
 moves2 :: [Movement] -> Submarine
@@ -45,6 +45,6 @@ tasks =
     [ run parser part1 [ex scraper 150, part 1]
     , run parser part2 [ex scraper 900, part 2]
     ]
-  where
-    parser = linesP &** movementP
-    scraper = LastCodeBlock
+ where
+  parser = linesP &** movementP
+  scraper = LastCodeBlock

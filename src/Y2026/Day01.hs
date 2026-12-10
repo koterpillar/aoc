@@ -1,14 +1,14 @@
-module Y2026.Day01
-  ( tasks
-  ) where
+module Y2026.Day01 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import           Data.Ord  (Down (..))
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Ord (Down (..))
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 parser :: Parser Text [Int]
 parser = linesP &** integerP
@@ -29,5 +29,5 @@ tasks =
     [ run parser part1 [ex scraper 186276, part 1]
     , run parser part2 [ex scraper 193050, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

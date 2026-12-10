@@ -1,15 +1,14 @@
-module Y2024.Day03
-  ( tasks
-  ) where
+module Y2024.Day03 (
+  tasks,
+) where
 
-import           Control.Monad.State
+import Control.Monad.State
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import qualified Data.Map            as Map
-import qualified Data.Set            as Set
-import qualified Data.Text           as Text
-
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data Instr
   = Mul Int Int
@@ -18,11 +17,11 @@ data Instr
 
 result :: [Instr] -> Int
 result = go True 0
-  where
-    go enabled acc []            = acc
-    go enabled acc (Enable b:xs) = go b acc xs
-    go True acc (Mul x y:xs)     = go True (acc + x * y) xs
-    go False acc (Mul _ _:xs)    = go False acc xs
+ where
+  go enabled acc [] = acc
+  go enabled acc (Enable b : xs) = go b acc xs
+  go True acc (Mul x y : xs) = go True (acc + x * y) xs
+  go False acc (Mul _ _ : xs) = go False acc xs
 
 mulExpr :: StateParser String Instr
 mulExpr = do
@@ -45,7 +44,7 @@ part2Expr = mulExpr `altSP` doExpr `altSP` dontExpr
 parseStart :: StateParser a b -> a -> Maybe b
 parseStart p s =
   case runStateT p s of
-    Left _       -> Nothing
+    Left _ -> Nothing
     Right (x, _) -> Just x
 
 parseIn :: StateParser [a] b -> [a] -> [b]

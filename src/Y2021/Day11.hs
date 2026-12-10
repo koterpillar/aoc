@@ -1,19 +1,18 @@
-module Y2021.Day11
-  ( tasks
-  ) where
+module Y2021.Day11 (
+  tasks,
+) where
 
-import           Control.Monad.State
+import Control.Monad.State
+import Data.Map qualified as Map
 
-import qualified Data.Map            as Map
-
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 type Grid = Grid2 (Int, Bool)
 
 mkGrid :: Grid2 Int -> Grid
-mkGrid = fmap (, False)
+mkGrid = fmap (,False)
 
 step :: Grid -> Grid
 step = execState go
@@ -46,26 +45,26 @@ go :: State Grid ()
 go = do
   goP $ modifyP $ pure . \(v, _) -> (v, False)
   goP incrP
-  goP
-    $ modifyP
-    $ pure . \case
+  goP $
+    modifyP $
+      pure . \case
         (_, True) -> (0, True)
         (v, False) -> (v, False)
 
 part1 :: Grid -> Int
 part1 = go 0 100
-  where
-    go r 0 _ = r
-    go r n grid =
-      let grid' = step grid
-       in go (r + countFlashes grid') (n - 1) grid'
+ where
+  go r 0 _ = r
+  go r n grid =
+    let grid' = step grid
+     in go (r + countFlashes grid') (n - 1) grid'
 
 part2 :: Grid -> Int
 part2 = go 0
-  where
-    go n grid
-      | countFlashes grid == length grid = n
-      | otherwise = go (n + 1) (step grid)
+ where
+  go n grid
+    | countFlashes grid == length grid = n
+    | otherwise = go (n + 1) (step grid)
 
 tasks =
   Tasks
@@ -73,6 +72,6 @@ tasks =
     [ run parser part1 [ex scraper 1656, part 1]
     , run parser part2 [ex scraper 195, part 2]
     ]
-  where
-    parser = mkGrid <$> digitGridP
-    scraper = CodeBlock 0
+ where
+  parser = mkGrid <$> digitGridP
+  scraper = CodeBlock 0

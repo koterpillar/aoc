@@ -1,17 +1,15 @@
-{-# LANGUAGE RankNTypes      #-}
+{-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE TemplateHaskell #-}
 
 module Duet where
 
-import           Control.Lens
+import Control.Lens
+import Data.Either
+import Data.List.Split
+import qualified Data.Map as M
+import Data.Maybe
 
-import           Data.Either
-
-import           Data.List.Split
-import qualified Data.Map        as M
-import           Data.Maybe
-
-import           Utils
+import Utils
 
 type Register = Char
 
@@ -32,7 +30,7 @@ data Instruction
   | Mod Expr Expr
   | Rcv Expr
   | Jgz Expr Expr
-  deriving (Ord, Eq, Show)
+  deriving (Eq, Ord, Show)
 
 type Registers = M.Map Register Value
 
@@ -42,24 +40,26 @@ type Address = Int
 
 data Computer = Computer
   { _cRegisters :: Registers
-  , _cProgram   :: Program
-  , _cIP        :: Address
-  } deriving (Eq, Ord, Show)
+  , _cProgram :: Program
+  , _cIP :: Address
+  }
+  deriving (Eq, Ord, Show)
 
 makeLenses ''Computer
 
 -- a computer awaiting a value that will be put into given register
-data Paused =
-  Paused Register Computer
+data Paused
+  = Paused Register Computer
   deriving (Eq, Ord, Show)
 
 data Duet = Duet
-  { _dComp0      :: Either Paused Computer
-  , _dComp1      :: Either Paused Computer
-  , _dSentBy0    :: [Value]
-  , _dSentBy1    :: [Value]
+  { _dComp0 :: Either Paused Computer
+  , _dComp1 :: Either Paused Computer
+  , _dSentBy0 :: [Value]
+  , _dSentBy1 :: [Value]
   , _dTotalSent1 :: Int
-  } deriving (Eq, Ord, Show)
+  }
+  deriving (Eq, Ord, Show)
 
 makeLenses ''Duet
 
@@ -106,38 +106,38 @@ cAdvance = cIP +~ 1
 eval :: Computer -> Expr -> Value
 eval comp expr =
   case expr of
-    (SValue val)    -> val
+    (SValue val) -> val
     (SRegister reg) -> comp ^. cRegister reg
 
 type PushPull = Either Paused (Maybe Value, Computer)
 
 step :: Computer -> PushPull
 step c = go (c ^. cInstruction) c
-  where
-    go (Snd x) = emit (eval c x) . cAdvance
-    go (Set (SRegister x) y) = norm . cAdvance . (cRegister x .~ eval c y)
-    go (Add (SRegister x) y) = norm . cAdvance . (cRegister x +~ eval c y)
-    go (Mul (SRegister x) y) = norm . cAdvance . (cRegister x *~ eval c y)
-    go (Mod (SRegister x) y) =
-      norm . cAdvance . (cRegister x %~ (`mod` eval c y))
-    go (Rcv (SRegister x)) = Left . Paused x
-    go (Jgz x y) =
-      if eval c x > 0
-        then norm . (cIP +~ eval c y)
-        else norm . cAdvance
-    emit :: Value -> Computer -> PushPull
-    emit v c = Right (Just v, c)
-    norm :: Computer -> PushPull
-    norm c = Right (Nothing, c)
+ where
+  go (Snd x) = emit (eval c x) . cAdvance
+  go (Set (SRegister x) y) = norm . cAdvance . (cRegister x .~ eval c y)
+  go (Add (SRegister x) y) = norm . cAdvance . (cRegister x +~ eval c y)
+  go (Mul (SRegister x) y) = norm . cAdvance . (cRegister x *~ eval c y)
+  go (Mod (SRegister x) y) =
+    norm . cAdvance . (cRegister x %~ (`mod` eval c y))
+  go (Rcv (SRegister x)) = Left . Paused x
+  go (Jgz x y) =
+    if eval c x > 0
+      then norm . (cIP +~ eval c y)
+      else norm . cAdvance
+  emit :: Value -> Computer -> PushPull
+  emit v c = Right (Just v, c)
+  norm :: Computer -> PushPull
+  norm c = Right (Nothing, c)
 
 duetStopped :: Duet -> Bool
 duetStopped d =
   stoppedPair (d ^. dComp0) (d ^. dSentBy1)
     && stoppedPair (d ^. dComp1) (d ^. dSentBy0)
-  where
-    stoppedPair (Right c) _ = stopped c
-    stoppedPair (Left _) [] = True
-    stoppedPair (Left _) _  = False
+ where
+  stoppedPair (Right c) _ = stopped c
+  stoppedPair (Left _) [] = True
+  stoppedPair (Left _) _ = False
 
 stepDuet :: Duet -> Duet
 stepDuet d =
@@ -148,15 +148,15 @@ stepDuet d =
           case d ^. dComp0 of
             Left p0 ->
               case d ^. dSentBy1 of
-                []     -> error "deadlock in step!"
-                (v:vs) -> d & dComp0 .~ Right (resume v p0) & dSentBy1 .~ vs
+                [] -> error "deadlock in step!"
+                (v : vs) -> d & dComp0 .~ Right (resume v p0) & dSentBy1 .~ vs
             Right c0 ->
               case step c0 of
                 Right (Just v, c0') ->
                   d & dSentBy0 %~ (`snoc` v) & dComp0 .~ Right c0'
                 Right (Nothing, c0') -> d & dComp0 .~ Right c0'
                 Left c0' -> d & dComp0 .~ Left c0'
-        (v:vs) -> d & dComp1 .~ Right (resume v p1) & dSentBy0 .~ vs
+        (v : vs) -> d & dComp1 .~ Right (resume v p1) & dSentBy0 .~ vs
     Right c1 ->
       case step c1 of
         Right (Just v, c1') ->
@@ -171,20 +171,20 @@ runDuet d
 
 parse :: [String] -> Program
 parse = map (parseInstr . splitOn " ")
-  where
-    parseInstr ["snd", src]      = Snd (parseExpr src)
-    parseInstr ["set", src, dst] = Set (parseExpr src) (parseExpr dst)
-    parseInstr ["add", src, dst] = Add (parseExpr src) (parseExpr dst)
-    parseInstr ["mul", src, dst] = Mul (parseExpr src) (parseExpr dst)
-    parseInstr ["mod", src, dst] = Mod (parseExpr src) (parseExpr dst)
-    parseInstr ["jgz", src, dst] = Jgz (parseExpr src) (parseExpr dst)
-    parseInstr ["rcv", reg]      = Rcv $ parseExpr reg
-    parseReg [r] = r
-    parseReg e   = error $ e ++ " is not a register"
-    parseExpr src =
-      if head src `elem` registers
-        then SRegister $ parseReg src
-        else SValue $ read src
+ where
+  parseInstr ["snd", src] = Snd (parseExpr src)
+  parseInstr ["set", src, dst] = Set (parseExpr src) (parseExpr dst)
+  parseInstr ["add", src, dst] = Add (parseExpr src) (parseExpr dst)
+  parseInstr ["mul", src, dst] = Mul (parseExpr src) (parseExpr dst)
+  parseInstr ["mod", src, dst] = Mod (parseExpr src) (parseExpr dst)
+  parseInstr ["jgz", src, dst] = Jgz (parseExpr src) (parseExpr dst)
+  parseInstr ["rcv", reg] = Rcv $ parseExpr reg
+  parseReg [r] = r
+  parseReg e = error $ e ++ " is not a register"
+  parseExpr src =
+    if head src `elem` registers
+      then SRegister $ parseReg src
+      else SValue $ read src
 
 readProgram :: IO Program
 readProgram = fmap parse readLines

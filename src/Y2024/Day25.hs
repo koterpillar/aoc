@@ -1,14 +1,14 @@
-module Y2024.Day25
-  ( tasks
-  ) where
+module Y2024.Day25 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 type Grid = Grid2 ()
 
@@ -18,7 +18,7 @@ parser = lineGroupsP &** (pureP Text.unlines &* dotGridP)
 part1 :: [Grid] -> Int
 part1 gs =
   length $ do
-    g1:r <- tails gs
+    g1 : r <- tails gs
     g2 <- r
     guard $ Map.disjoint g1 g2
 

@@ -1,13 +1,13 @@
-module Y2025.Day08
-  ( tasks
-  ) where
+module Y2025.Day08 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 type Position3 = (Int, Int, Int)
 
@@ -25,7 +25,7 @@ pairs :: [Position3] -> [(Position3, Position3)]
 pairs input =
   sortOn
     (\(pa, pb) -> distSq pa pb)
-    [(p1, p2) | (p1:t1) <- tails input, p2 <- t1]
+    [(p1, p2) | (p1 : t1) <- tails input, p2 <- t1]
 
 part1 :: Int -> [Position3] -> Int
 part1 cnt input =
@@ -49,23 +49,24 @@ connect (pa, pb) m =
         (Nothing, Just cb) -> Map.insert pa cb m
         (Just ca, Just cb) ->
           Map.map
-            (\x ->
-               if x == cb
-                 then ca
-                 else x)
+            ( \x ->
+                if x == cb
+                  then ca
+                  else x
+            )
             m
 
 part2 :: [Position3] -> Int
 part2 input = go (initClusters input) $ pairs input
-  where
-    go m [] = error "out of connections"
-    go m ((pa, pb):t) =
-      let m' = connect (pa, pb) m
-       in if done m'
-            then r pa pb
-            else go m' t
-    done m = Set.size (Set.fromList $ Map.elems m) == 1
-    r (xa, _, _) (xb, _, _) = xa * xb
+ where
+  go m [] = error "out of connections"
+  go m ((pa, pb) : t) =
+    let m' = connect (pa, pb) m
+     in if done m'
+          then r pa pb
+          else go m' t
+  done m = Set.size (Set.fromList $ Map.elems m) == 1
+  r (xa, _, _) (xb, _, _) = xa * xb
 
 tasks =
   Tasks
@@ -74,5 +75,5 @@ tasks =
     , run parser (part1 1000) [part 1]
     , run parser part2 [ex scraper 25272, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

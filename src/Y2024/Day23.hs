@@ -1,24 +1,23 @@
-module Y2024.Day23
-  ( tasks
-  ) where
+module Y2024.Day23 (
+  tasks,
+) where
 
-import           Control.Monad.State
+import Control.Monad.State
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import qualified Data.Map            as Map
-import qualified Data.Set            as Set
-import qualified Data.Text           as Text
-
-import           AOC
-import           Graph
-import           Memo
-import           Utils
+import AOC
+import Graph
+import Memo
+import Utils
 
 type Input = Graph Text
 
 parser :: Parser Text Input
 parser = fmap mkGraph $ linesP &** (tsplitP "-" &* (idP &+ idP))
-  where
-    mkGraph = bidirectional . mapFromListS . map (second Set.singleton)
+ where
+  mkGraph = bidirectional . mapFromListS . map (second Set.singleton)
 
 hasCH :: Set Text -> Bool
 hasCH c = any (Text.isPrefixOf "t") (Set.toList c)
@@ -44,10 +43,10 @@ part2 = Text.intercalate "," . toList . maximumOn length . brokenCliques
 brokenCliques :: Ord v => Graph v -> [Set v]
 brokenCliques g =
   nubOrd [foldr go (Set.singleton a) as | (a, as) <- picks $ Map.keys g]
-  where
-    go v as
-      | all (\a -> isNeighbor v a g) as = Set.insert v as
-      | otherwise = as
+ where
+  go v as
+    | all (\a -> isNeighbor v a g) as = Set.insert v as
+    | otherwise = as
 
 tasks =
   Tasks
@@ -55,5 +54,5 @@ tasks =
     [ run parser part1 [ex scraper 7, part 1]
     , run parser part2 [ex scraper "co,de,ka,ta", part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

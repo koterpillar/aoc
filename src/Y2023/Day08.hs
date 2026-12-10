@@ -1,28 +1,30 @@
-module Y2023.Day08
-  ( tasks
-  ) where
+module Y2023.Day08 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data Dir2
   = L
   | R
-  deriving (Show, Eq, Ord, Bounded, Enum)
+  deriving (Bounded, Enum, Eq, Ord, Show)
 
 data Place = Place
-  { pLeft  :: Text
+  { pLeft :: Text
   , pRight :: Text
-  } deriving (Show, Eq, Ord)
+  }
+  deriving (Eq, Ord, Show)
 
 data CamelMap = CamelMap
   { cInstructions :: [Dir2]
-  , cPlaces       :: Map Text Place
-  } deriving (Show, Eq, Ord)
+  , cPlaces :: Map Text Place
+  }
+  deriving (Eq, Ord, Show)
 
 placeP :: Parser Text Place
 placeP =
@@ -32,9 +34,9 @@ parser :: Parser Text CamelMap
 parser =
   lineGroupsP
     &* ap2P
-         CamelMap
-         (singleP &* charactersP &** choiceEBP "LR")
-         (Map.fromList <$> traverseP (tsplitP " = " &* (idP &+ placeP)))
+      CamelMap
+      (singleP &* charactersP &** choiceEBP "LR")
+      (Map.fromList <$> traverseP (tsplitP " = " &* (idP &+ placeP)))
 
 cFollow :: Text -> Dir2 -> CamelMap -> Text
 cFollow p d cm =
@@ -48,10 +50,10 @@ cInstruction i cm = cInstructions cm !! (i `mod` length (cInstructions cm))
 
 looper :: (Ord st, Show st) => (st -> st) -> (st -> Bool) -> st -> [Int]
 looper next win = go 0
-  where
-    go i s
-      | win s = i : go (i + 1) (next s)
-      | otherwise = go (i + 1) (next s)
+ where
+  go i s
+    | win s = i : go (i + 1) (next s)
+    | otherwise = go (i + 1) (next s)
 
 cMove :: CamelMap -> (Text, Int) -> (Text, Int)
 cMove cm (p, l) = (cFollow p (cInstruction l cm) cm, l + 1)
@@ -61,23 +63,24 @@ cWin1 (p, _) = p == "ZZZ"
 
 data Period = Period
   { pStart :: Int
-  , pStep  :: Int
-  } deriving (Show, Eq, Ord)
+  , pStep :: Int
+  }
+  deriving (Eq, Ord, Show)
 
 pOf :: [Int] -> Period
-pOf (x:y:_) = Period x (y - x)
+pOf (x : y : _) = Period x (y - x)
 
 pGenerate :: Period -> [Int]
-pGenerate (Period s st) = [s,s + st ..]
+pGenerate (Period s st) = [s, s + st ..]
 
 pHits :: Int -> Period -> Bool
 pHits i (Period s st) = (i - s) `mod` st == 0
 
 pMerge :: Period -> Period -> Period
 pMerge p1 p2 = Period s st
-  where
-    s = fromJustE "find what hits" $ find (`pHits` p1) $ pGenerate p2
-    st = lcm (pStep p1) (pStep p2)
+ where
+  s = fromJustE "find what hits" $ find (`pHits` p1) $ pGenerate p2
+  st = lcm (pStep p1) (pStep p2)
 
 part1 cm = pStart $ pOf $ looper (cMove cm) cWin1 ("AAA", 0)
 

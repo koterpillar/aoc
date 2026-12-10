@@ -1,46 +1,47 @@
-module Y2022.Day10
-  ( tasks
-  ) where
+module Y2022.Day10 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 data Instruction
   = Noop
   | Addx Int
-  deriving (Ord, Eq, Show)
+  deriving (Eq, Ord, Show)
 
 instrP :: Parser Text Instruction
 instrP = wordsP &* unconsBindP go
-  where
-    go "noop" = ap0P Noop
-    go "addx" = ap1P Addx integerP
+ where
+  go "noop" = ap0P Noop
+  go "addx" = ap1P Addx integerP
 
 data CPU = CPU
-  { cX       :: Int
-  , cCycle   :: Int
+  { cX :: Int
+  , cCycle :: Int
   , cHistory :: Map Int Int
-  } deriving (Ord, Eq, Show)
+  }
+  deriving (Eq, Ord, Show)
 
 initCPU :: CPU
 initCPU = CPU 1 1 Map.empty
 
 tick :: CPU -> CPU
-tick c = c {cCycle = pc', cHistory = Map.insert pc (cX c) (cHistory c)}
-  where
-    pc = cCycle c
-    pc' = succ pc
+tick c = c{cCycle = pc', cHistory = Map.insert pc (cX c) (cHistory c)}
+ where
+  pc = cCycle c
+  pc' = succ pc
 
 apply :: Instruction -> CPU -> CPU
 apply Noop c = tick c
 apply (Addx x) c =
   let c1 = tick (tick c)
-   in c1 {cX = cX c1 + x}
+   in c1{cX = cX c1 + x}
 
 applyMany :: [Instruction] -> CPU
 applyMany = foldl' (flip apply) initCPU
@@ -59,16 +60,16 @@ cAt :: Int -> CPU -> Int
 cAt pc cpu = mapLookupE "pc not found" pc (cHistory cpu)
 
 signalStrength :: CPU -> Int -> Int
-signalStrength cpu pc = traceShowF (pc, ) (r * pc)
-  where
-    r = cAt pc cpu
+signalStrength cpu pc = traceShowF (pc,) (r * pc)
+ where
+  r = cAt pc cpu
 
 part2 :: [Instruction] -> Text
 part2 is = displayG screen
-  where
-    screen =
-      Map.fromList [(sp2pt pc, ()) | pc <- screenpoints, pixelVisible pc cpu]
-    cpu = traceShowId $ applyMany is
+ where
+  screen =
+    Map.fromList [(sp2pt pc, ()) | pc <- screenpoints, pixelVisible pc cpu]
+  cpu = traceShowId $ applyMany is
 
 screenpoints :: [Int]
 screenpoints = [1 .. 240]
@@ -79,10 +80,10 @@ sp2pt i =
    in Position2 (j `mod` 40) (j `div` 40)
 
 pixelVisible :: Int -> CPU -> Bool
-pixelVisible pc cpu = traceShowF (pc, spr, scan, ) $ abs (spr - scan) <= 1
-  where
-    spr = cAt pc cpu
-    (Position2 scan _) = sp2pt pc
+pixelVisible pc cpu = traceShowF (pc,spr,scan,) $ abs (spr - scan) <= 1
+ where
+  spr = cAt pc cpu
+  (Position2 scan _) = sp2pt pc
 
 tasks =
   Tasks
@@ -91,6 +92,6 @@ tasks =
     , run parser part1 [ex scraper 13140, part 1]
     , run parser part2 [ex_ scraper, part_]
     ]
-  where
-    parser = linesP &** instrP
-    scraper = CodeBlock 1
+ where
+  parser = linesP &** instrP
+  scraper = CodeBlock 1

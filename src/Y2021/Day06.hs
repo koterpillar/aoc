@@ -1,9 +1,9 @@
-module Y2021.Day06
-  ( tasks
-  ) where
+module Y2021.Day06 (
+  tasks,
+) where
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 type Pond = Map Int Int
 
@@ -12,10 +12,10 @@ pondP = mapFromListCount <$> integersP ","
 
 pondStep :: Pond -> Pond
 pondStep = mapFromListSum . concatMap step' . mapToList
-  where
-    step' (timer, count) = [(nt, count) | nt <- step timer]
-    step 0 = [6, 8]
-    step n = [n - 1]
+ where
+  step' (timer, count) = [(nt, count) | nt <- step timer]
+  step 0 = [6, 8]
+  step n = [n - 1]
 
 pondTotal :: Pond -> Int
 pondTotal = sum
@@ -33,5 +33,5 @@ tasks =
     [ run pondP part1 [ex scraper 5934, part 1]
     , run pondP part2 [ex scraper 26984457539, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

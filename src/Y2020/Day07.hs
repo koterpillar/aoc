@@ -1,13 +1,13 @@
-module Y2020.Day07
-  ( tasks
-  ) where
+module Y2020.Day07 (
+  tasks,
+) where
 
-import qualified Data.Text as Text
+import Data.Text qualified as Text
 
-import           AOC
-import           Graph
-import           Memo
-import           Utils
+import AOC
+import Graph
+import Memo
+import Utils
 
 type Bag = Text
 
@@ -23,9 +23,9 @@ parseInners :: Parser Text (Set (Int, Bag))
 parseInners =
   setFromList
     <$> pureP (terase ".")
-          &* tsplitP ", "
-          &* pureP (filter (/= "no other bags"))
-          &** parseInner
+      &* tsplitP ", "
+      &* pureP (filter (/= "no other bags"))
+      &** parseInner
 
 parseRule :: Parser Text Rule
 parseRule = tsplitP " contain " &* parseBag &+ parseInners
@@ -50,10 +50,10 @@ findCost rules = pred $ findCost' rules shinyGold
 
 findCost' :: Rules -> Bag -> Int
 findCost' rules = unsafeMemo go
-  where
-    go bag =
-      let inners = mapLookupE "rule" bag rules
-       in 1 + sum [n * go inner | (n, inner) <- toList inners]
+ where
+  go bag =
+    let inners = mapLookupE "rule" bag rules
+     in 1 + sum [n * go inner | (n, inner) <- toList inners]
 
 tasks =
   Tasks
@@ -61,5 +61,5 @@ tasks =
     [ run parseRules findContainers [ex scraper 4, part 1]
     , run parseRules findCost [ex scraper 32, part_]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

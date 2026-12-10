@@ -1,18 +1,19 @@
-module Y2023.Day06
-  ( tasks
-  ) where
+module Y2023.Day06 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data Race = Race
-  { rTime     :: Int
+  { rTime :: Int
   , rDistance :: Int
-  } deriving (Show, Eq, Ord)
+  }
+  deriving (Eq, Ord, Show)
 
 parser :: Parser Text [Race]
 parser =
@@ -21,8 +22,8 @@ parser =
 
 waysToWin :: Race -> Int
 waysToWin (Race t d) = length $ [hold | hold <- [0 .. t], distance hold t > d]
-  where
-    distance hold time = hold * (time - hold)
+ where
+  distance hold time = hold * (time - hold)
 
 part1 = product . map waysToWin
 
@@ -30,9 +31,9 @@ unkern = read . concatMap show
 
 mergeRaces :: [Race] -> Race
 mergeRaces rs = Race (unkern times) (unkern distances)
-  where
-    times = map rTime rs
-    distances = map rDistance rs
+ where
+  times = map rTime rs
+  distances = map rDistance rs
 
 part2 = waysToWin . mergeRaces
 
@@ -42,5 +43,5 @@ tasks =
     [ run parser part1 [ex scraper 288, part 1]
     , run parser part2 [ex scraper 71503, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

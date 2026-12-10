@@ -1,16 +1,13 @@
 module Utils.Map where
 
-import           Data.Foldable
+import Data.Foldable
+import Data.Map (Map)
+import Data.Map qualified as Map
+import Data.Maybe
+import Data.Set (Set)
+import Data.Set qualified as Set
 
-import           Data.Map      (Map)
-import qualified Data.Map      as Map
-
-import           Data.Maybe
-
-import           Data.Set      (Set)
-import qualified Data.Set      as Set
-
-import           Utils.Base
+import Utils.Base
 
 mapLookupE :: (Ord k, Show k) => String -> k -> Map k a -> a
 mapLookupE msg k m =
@@ -25,13 +22,13 @@ mapFromListWith = Map.fromListWith
 mapFromListS :: (Ord k, Semigroup a) => [(k, a)] -> Map k a
 mapFromListS = Map.fromListWith (<>)
 
-mapFromListSum :: (Ord k, Num a) => [(k, a)] -> Map k a
+mapFromListSum :: (Num a, Ord k) => [(k, a)] -> Map k a
 mapFromListSum = Map.fromListWith (+)
 
-mapFromListCount :: (Ord k, Num a) => [k] -> Map k a
-mapFromListCount = mapFromListSum . map (, 1)
+mapFromListCount :: (Num a, Ord k) => [k] -> Map k a
+mapFromListCount = mapFromListSum . map (,1)
 
-mapSum :: (Ord k, Num a) => Map k a -> Map k a -> Map k a
+mapSum :: (Num a, Ord k) => Map k a -> Map k a -> Map k a
 mapSum = Map.unionWith (+)
 
 mapToList :: Map k a -> [(k, a)]
@@ -66,5 +63,5 @@ mapFilterMap = mapFilterMapWithKey . const
 
 mapFilterMapWithKey :: Ord k => (k -> a -> Maybe b) -> Map k a -> Map k b
 mapFilterMapWithKey fn = Map.fromList . mapMaybe go . Map.toList
-  where
-    go (k, v) = (k, ) <$> fn k v
+ where
+  go (k, v) = (k,) <$> fn k v

@@ -11,6 +11,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Check Haskell formatting
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive="$RUNNER_TEMP/fourmolu.zip"
+          gh release download --repo fourmolu/fourmolu --pattern 'fourmolu-*-linux-x86_64.zip' --output "$archive"
+          unzip -qj "$archive" '*/fourmolu' -d "$RUNNER_TEMP"
+          PATH="$RUNNER_TEMP:$PATH" ./format --all --check
       - name: Install deps
         run: ./install-deps
       - name: Build and test

@@ -1,32 +1,32 @@
-module Y2024.Day20
-  ( tasks
-  ) where
+module Y2024.Day20 (
+  tasks,
+) where
 
-import qualified Data.Map   as Map
-import qualified Data.Set   as Set
-import qualified Data.Text  as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Grid.Pixel
-import           Path
-import           Utils
+import AOC
+import Grid
+import Grid.Pixel
+import Path
+import Utils
 
 data Item
   = Wall
   | Start
   | End
-  deriving (Eq, Ord, Show, Enum, Bounded)
+  deriving (Bounded, Enum, Eq, Ord, Show)
 
 itemPixel :: Item -> Pixel
-itemPixel Wall  = defaultPixel '#'
+itemPixel Wall = defaultPixel '#'
 itemPixel Start = defaultPixel 'O'
-itemPixel End   = defaultPixel 'X'
+itemPixel End = defaultPixel 'X'
 
 instance GridItem Item where
-  showInGrid Wall  = '#'
+  showInGrid Wall = '#'
   showInGrid Start = 'S'
-  showInGrid End   = 'E'
+  showInGrid End = 'E'
 
 type Grid = Grid2 Item
 
@@ -58,48 +58,50 @@ singleLinePath :: Grid -> Map Position2 Int
 singleLinePath g
   | totalSize == walls + pathLength = Map.fromList $ zip p [0 ..]
   | otherwise =
-    error
-      $ "Not a single path: walls="
+      error $
+        "Not a single path: walls="
           <> show walls
           <> " pathLength="
           <> show pathLength
           <> " totalSize="
           <> show totalSize
-  where
-    p = gStart g : gPath g
-    totalSize =
-      let (Position2 x1 y1, Position2 x2 y2) = boundsG g
-       in (x2 - x1 + 1) * (y2 - y1 + 1)
-    walls = length g - 2
-    pathLength = length p
+ where
+  p = gStart g : gPath g
+  totalSize =
+    let (Position2 x1 y1, Position2 x2 y2) = boundsG g
+     in (x2 - x1 + 1) * (y2 - y1 + 1)
+  walls = length g - 2
+  pathLength = length p
 
 go :: Int -> Int -> Grid -> Int
 go cheatLength exampleCutoff g =
   length
-    $ (if isE
-         then traceShowId
-         else id)
+    $ ( if isE
+          then traceShowId
+          else id
+      )
     $ sort cheats
-  where
-    isE = isExample $ lbtraceF (displayPixels' itemPixel mempty) g
-    cutoff =
-      if isE
-        then exampleCutoff
-        else 100
-    p = singleLinePath g
-    cheats = do
-      (p1, i1) <- Map.toList p
-      (p2, i2) <- Map.toList p
-      let d = manhattanDistance p1 p2
-      guard $ d <= cheatLength
-      guard $ i1 < i2
-      let saved = i2 - i1 - d
-      (if isE
-         then traceShowM
-         else const (pure ()))
-        (saved, p1, i1, p2, i2)
-      guard $ saved >= cutoff
-      pure saved
+ where
+  isE = isExample $ lbtraceF (displayPixels' itemPixel mempty) g
+  cutoff =
+    if isE
+      then exampleCutoff
+      else 100
+  p = singleLinePath g
+  cheats = do
+    (p1, i1) <- Map.toList p
+    (p2, i2) <- Map.toList p
+    let d = manhattanDistance p1 p2
+    guard $ d <= cheatLength
+    guard $ i1 < i2
+    let saved = i2 - i1 - d
+    ( if isE
+        then traceShowM
+        else const (pure ())
+      )
+      (saved, p1, i1, p2, i2)
+    guard $ saved >= cutoff
+    pure saved
 
 part1 :: Grid -> Int
 part1 = go 2 1
@@ -123,5 +125,5 @@ tasks =
         , part 2
         ]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

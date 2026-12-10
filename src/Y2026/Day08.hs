@@ -1,13 +1,13 @@
-module Y2026.Day08
-  ( tasks
-  ) where
+module Y2026.Day08 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 type Input = (Text, Int, Int)
 
@@ -26,17 +26,17 @@ findStep seed n =
 findPassword :: Int -> Input -> Text
 findPassword offset (seed, pstart, plength) =
   Text.pack [digit n | n <- take plength [pstart + offset ..]]
-  where
-    ls = Text.length seed
-    digit :: Int -> Char
-    digit n =
-      if s == 0
-        then Text.index seed (n - 1)
-        else digit n'
-      where
-        s = findStep seed n
-        o = stepSize seed s
-        n' = o - n + s
+ where
+  ls = Text.length seed
+  digit :: Int -> Char
+  digit n =
+    if s == 0
+      then Text.index seed (n - 1)
+      else digit n'
+   where
+    s = findStep seed n
+    o = stepSize seed s
+    n' = o - n + s
 
 part1 = findPassword 0
 

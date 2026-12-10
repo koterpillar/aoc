@@ -1,8 +1,8 @@
 module Utils.Iterate where
 
-import           Data.List
+import Data.List
 
-import           Utils.Base
+import Utils.Base
 
 type ItFn a = (a -> a) -> a -> [a]
 
@@ -24,11 +24,11 @@ iterateWhileL c f = last . iterateWhile c f
 
 iterateWhile2 :: (a -> a -> Bool) -> ItFn a
 iterateWhile2 c fn v = v : vs
-  where
-    v' = fn v
-    vs
-      | c v v' = iterateWhile2 c fn v'
-      | otherwise = []
+ where
+  v' = fn v
+  vs
+    | c v v' = iterateWhile2 c fn v'
+    | otherwise = []
 
 iterateWhile2L :: (a -> a -> Bool) -> ItFnL a
 iterateWhile2L c f = last . iterateWhile2 c f
@@ -48,5 +48,5 @@ iterateMaybeL f = last . iterateMaybe f
 iterateEither :: (a -> Either b a) -> a -> b
 iterateEither fn v =
   case fn v of
-    Left b  -> b
+    Left b -> b
     Right v -> iterateEither fn v

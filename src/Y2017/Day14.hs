@@ -1,18 +1,16 @@
-module Y2017.Day14
-  ( tasks
-  ) where
+module Y2017.Day14 (
+  tasks,
+) where
 
-import qualified Data.Map.Strict as Map
+import Data.Map.Strict qualified as Map
+import Data.Text qualified as Text
+import Numeric
 
-import           Numeric
-
-import qualified Data.Text       as Text
-
-import           AOC
-import           Graph
-import           Grid
-import           Utils
-import           Y2017.Knot
+import AOC
+import Graph
+import Grid
+import Utils
+import Y2017.Knot
 
 tshowBin :: Int -> Text
 tshowBin n = Text.pack $ showBin n ""
@@ -26,23 +24,23 @@ hexToBin = Text.justifyRight 4 '0' . tshowBin . fst . head . readHex . (: [])
 type Grid = Grid2 ()
 
 grid :: Text -> Grid
-grid seed = mapFromList $ map (, ()) points
-  where
-    points = [Position2 x y | y <- [0 .. 127], x <- ones y]
-    ones y = [x | (x, '1') <- zipN 0 bin]
-      where
-        bin = Text.unpack $ knotHashBin $ seed <> "-" <> tshow y
+grid seed = mapFromList $ map (,()) points
+ where
+  points = [Position2 x y | y <- [0 .. 127], x <- ones y]
+  ones y = [x | (x, '1') <- zipN 0 bin]
+   where
+    bin = Text.unpack $ knotHashBin $ seed <> "-" <> tshow y
 
 gridTopCorner :: Int -> Grid2 a -> Grid2 a
 gridTopCorner n = Map.filterWithKey (\(Position2 x y) _ -> x < n && y < n)
 
 mkGraph :: Grid -> Graph Position2
 mkGraph ps = mapFromList neighbors
-  where
-    neighbors = do
-      p1 <- Map.keys ps
-      let p2s = filter (`mapMember` ps) (adjacent4 p1)
-      pure (p1, setFromList p2s)
+ where
+  neighbors = do
+    p1 <- Map.keys ps
+    let p2s = filter (`mapMember` ps) (adjacent4 p1)
+    pure (p1, setFromList p2s)
 
 -- FIXME: wrong and unfinished
 tasks =

@@ -1,17 +1,16 @@
-module Y2024.Day04
-  ( tasks
-  ) where
+module Y2024.Day04 (
+  tasks,
+) where
 
-import           Data.Char
+import Data.Char
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
+import Linear (Trace (diagonal))
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
-
-import           AOC
-import           Grid
-import           Linear    (Trace (diagonal))
-import           Utils
+import AOC
+import Grid
+import Utils
 
 parser :: Parser Text (Grid2 Char)
 parser = charGridP
@@ -24,7 +23,7 @@ part1 g =
 
 findFromDir :: String -> Position2 -> Direction8 -> Grid2 Char -> Int
 findFromDir "" _ _ _ = 1
-findFromDir (c:cs) p d g =
+findFromDir (c : cs) p d g =
   case Map.lookup p g of
     Just c'
       | c == c' -> findFromDir cs (walk d p) d g
@@ -36,7 +35,7 @@ diagonals = ([NE, SW], [NW, SE])
 isMS :: [Maybe Char] -> Bool
 isMS [Just 'M', Just 'S'] = True
 isMS [Just 'S', Just 'M'] = True
-isMS _                    = False
+isMS _ = False
 
 findXMas :: Grid2 Char -> [Position2]
 findXMas g =
@@ -59,5 +58,5 @@ tasks =
     [ run parser part1 [ex scraper 18, part 1]
     , run parser part2 [ex scraper 9, part 2]
     ]
-  where
-    scraper = CodeBlock 1
+ where
+  scraper = CodeBlock 1

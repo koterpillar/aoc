@@ -1,11 +1,8 @@
-import           Data.Char
-
-import           Data.List.Split
-
-import           Data.Map.Strict (Map)
+import Data.Char
+import Data.List.Split
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-
-import           Data.Maybe
+import Data.Maybe
 
 data Dir6
   = N
@@ -14,7 +11,7 @@ data Dir6
   | S
   | SW
   | NW
-  deriving (Eq, Ord, Show, Read, Enum, Bounded)
+  deriving (Bounded, Enum, Eq, Ord, Read, Show)
 
 all6 :: [Dir6]
 all6 = [minBound .. maxBound]
@@ -39,9 +36,9 @@ pSet dir i = Map.insert dir i
 
 optDirs :: [Dir6] -> [Dir6]
 optDirs = concatMap replTuple . Map.toList . go . mkPath
-  where
-    go :: Path -> Path
-    go = pOptTriangle . pOptOpposite . pOptTriangle
+ where
+  go :: Path -> Path
+  go = pOptTriangle . pOptOpposite . pOptTriangle
 
 mkPath :: [Dir6] -> Path
 mkPath = Map.fromListWith (+) . flip zip (repeat 1)

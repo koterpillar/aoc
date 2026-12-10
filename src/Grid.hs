@@ -1,45 +1,45 @@
 {-# LANGUAGE TypeFamilies #-}
 
-module Grid
-  ( module Grid
-  , LazyByteString
-  , pixelZoom
-  , pixelCheckerOffset
-  , pixelCheckerSize
-  , AdditiveGroup (..)
-  , VectorSpace (..)
-  , (^*)
-  , MonoFunctor (..)
-  ) where
+module Grid (
+  module Grid,
+  LazyByteString,
+  pixelZoom,
+  pixelCheckerOffset,
+  pixelCheckerSize,
+  AdditiveGroup (..),
+  VectorSpace (..),
+  (^*),
+  MonoFunctor (..),
+) where
 
-import           Data.Hashable (Hashable (..))
+import Data.Hashable (Hashable (..))
+import Data.Map qualified as Map
+import Data.MonoTraversable
+import Data.Text qualified as Text
+import Data.VectorSpace
 
-import qualified Data.Map      as Map
-import           Data.MonoTraversable
-import qualified Data.Text     as Text
-import           Data.VectorSpace
-
-import           Grid.Pixel
-import           Utils
+import Grid.Pixel
+import Utils
 
 data Position2 = Position2
   { x :: !Int
   , y :: !Int
-  } deriving (Eq, Ord, Generic)
+  }
+  deriving (Eq, Generic, Ord)
 
 instance Show Position2 where
   showsPrec d p =
-    showParen (d > 10)
-      $ showString "P "
-          . showsPrec 11 p.x
-          . showString " "
-          . showsPrec 11 p.y
+    showParen (d > 10) $
+      showString "P "
+        . showsPrec 11 p.x
+        . showString " "
+        . showsPrec 11 p.y
 
 instance Hashable Position2
 
-instance AdditiveGroup Position2 where
+instance AdditiveGroup Position2
 
-instance VectorSpace Position2 where
+instance VectorSpace Position2
 
 type instance Element Position2 = Int
 
@@ -52,14 +52,14 @@ omap2 f p q = Position2 (f p.x q.x) (f p.y q.y)
 omap3 :: (Int -> Int -> Int -> Int) -> Position2 -> Position2 -> Position2 -> Position2
 omap3 f p q r = Position2 (f p.x q.x r.x) (f p.y q.y r.y)
 
-omapF :: (Functor f, Foldable f) => (f Int -> Int) -> f Position2 -> Position2
+omapF :: (Foldable f, Functor f) => (f Int -> Int) -> f Position2 -> Position2
 omapF f ps = Position2 (f $ fmap (.x) ps) (f $ fmap (.y) ps)
 
 pointDiv :: Int -> Position2 -> Position2
 pointDiv d = omap (`div` d)
 
 pointApplyRelative ::
-     Position2 -> (Position2 -> Position2) -> Position2 -> Position2
+  Position2 -> (Position2 -> Position2) -> Position2 -> Position2
 pointApplyRelative origin fn p = fn (p ^-^ origin) ^+^ origin
 
 pointRotateLeft :: Position2 -> Position2
@@ -88,7 +88,7 @@ insideBounds (pmin, pmax) p =
 wrapBounds :: (Position2, Position2) -> Position2 -> Position2
 wrapBounds = uncurry $ omap3 wrapRange
 
-pointBounds :: (Functor f, Foldable f) => f Position2 -> (Position2, Position2)
+pointBounds :: (Foldable f, Functor f) => f Position2 -> (Position2, Position2)
 pointBounds ps = (omapF minimum ps, omapF maximum ps)
 
 shrinkWithG :: Int -> (a -> a -> a) -> Grid2 a -> Grid2 a
@@ -98,22 +98,22 @@ shrinkWithG scale fn = Map.mapKeysWith fn $ pointDiv scale
 -- their relative order to all the significant values.
 compressValues :: [Int] -> Int -> Int
 compressValues xs = f
-  where
-    xss = sort xs
-    mv = Map.fromList $ zip xss [1,3 ..]
-    f x =
-      case Map.lookupLE x mv of
-        Just (x', v)
-          | x == x' -> v
-          | otherwise -> succ v
-        Nothing -> 0
+ where
+  xss = sort xs
+  mv = Map.fromList $ zip xss [1, 3 ..]
+  f x =
+    case Map.lookupLE x mv of
+      Just (x', v)
+        | x == x' -> v
+        | otherwise -> succ v
+      Nothing -> 0
 
 -- | Compress X and Y ranges of the points separately.
 compressPoints :: [Position2] -> Position2 -> Position2
 compressPoints ps = \(Position2 x y) -> Position2 (cx x) (cy y)
-  where
-    cx = compressValues $ map (.x) ps
-    cy = compressValues $ map (.y) ps
+ where
+  cx = compressValues $ map (.x) ps
+  cy = compressValues $ map (.y) ps
 
 class GridItem a where
   showInGrid :: a -> Char
@@ -155,7 +155,7 @@ displayPixels :: GridItem a => PixelDisplayOptions -> Grid2 a -> LazyByteString
 displayPixels = displayPixels' showPixel
 
 displayPixels' ::
-     (a -> Pixel) -> PixelDisplayOptions -> Grid2 a -> LazyByteString
+  (a -> Pixel) -> PixelDisplayOptions -> Grid2 a -> LazyByteString
 displayPixels' fn opts =
   kittyDisplay opts . map (map (maybe bgPixel fn)) . toMatrixG
 
@@ -164,7 +164,7 @@ data Direction4
   | N
   | W
   | S
-  deriving (Enum, Eq, Ord, Show, Bounded, Generic)
+  deriving (Bounded, Enum, Eq, Generic, Ord, Show)
 
 instance Hashable Direction4
 
@@ -191,7 +191,7 @@ data Direction8
   | SW
   | S_
   | SE
-  deriving (Eq, Ord, Show, Bounded, Enum, Generic)
+  deriving (Bounded, Enum, Eq, Generic, Ord, Show)
 
 instance Hashable Direction8
 
@@ -214,7 +214,7 @@ walked :: Walkable2 d => d -> Lens' Position2 Position2
 walked d = lens (walk d) (const $ walkN (-1) d)
 
 instance Walkable2 d => Walkable2 (Maybe d) where
-  walkN _ Nothing  = id
+  walkN _ Nothing = id
   walkN i (Just d) = walkN i d
 
 instance Walkable2 Direction4 where
@@ -235,9 +235,9 @@ instance Walkable2 Direction8 where
 
 fromMatrixG :: [[a]] -> Grid2 a
 fromMatrixG = mapFromList . concat . zipWith makeLine [0 ..]
-  where
-    makeLine y = zipWith (makePoint y) [0 ..]
-    makePoint y x v = (Position2 x y, v)
+ where
+  makeLine y = zipWith (makePoint y) [0 ..]
+  makePoint y x v = (Position2 x y, v)
 
 fromSetG :: Set Position2 -> Grid2 ()
 fromSetG = Map.fromSet (const ())
@@ -245,10 +245,10 @@ fromSetG = Map.fromSet (const ())
 toMatrixG :: Map Position2 a -> [[Maybe a]]
 toMatrixG m =
   [[mapLookup (Position2 x y) m | x <- [xmin .. xmax]] | y <- [ymin .. ymax]]
-  where
-    (Position2 xmin ymin, Position2 xmax ymax) = boundsG m
+ where
+  (Position2 xmin ymin, Position2 xmax ymax) = boundsG m
 
 normaliseG :: Grid2 a -> Grid2 a
 normaliseG g = Map.mapKeys (^-^ pmin) g
-  where
-    (pmin, _) = boundsG g
+ where
+  (pmin, _) = boundsG g

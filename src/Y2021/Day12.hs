@@ -1,20 +1,20 @@
-module Y2021.Day12
-  ( tasks
-  ) where
+module Y2021.Day12 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Text qualified as Text
 
-import           AOC
-import           Path
-import           Utils
+import AOC
+import Path
+import Utils
 
 data Cave
   = Start
   | End
   | Big String
   | Small String
-  deriving (Ord, Eq, Show)
+  deriving (Eq, Ord, Show)
 
 caveP :: Parser Text Cave
 caveP =
@@ -30,8 +30,8 @@ type Caves = Map Cave (Set Cave)
 
 addLink :: Cave -> Cave -> Caves -> Caves
 addLink c1 c2 = go c1 c2 . go c2 c1
-  where
-    go ca cb = Map.insertWith mappend ca (set1 cb)
+ where
+  go ca cb = Map.insertWith mappend ca (set1 cb)
 
 parseCaves :: Parser Text Caves
 parseCaves =
@@ -44,12 +44,12 @@ type CTEdge = Cave
 type CaveTree = Tree CTEdge CTNode
 
 ctMoves :: Caves -> CTNode -> [CTEdge]
-ctMoves _ ([], _)      = error "ctMoves: empty path"
-ctMoves caves (c:_, _) = toList $ fromMaybe mempty $ mapLookup c caves
+ctMoves _ ([], _) = error "ctMoves: empty path"
+ctMoves caves (c : _, _) = toList $ fromMaybe mempty $ mapLookup c caves
 
 ctApply :: Cave -> CTNode -> Maybe CTNode
 ctApply Start _ = Nothing
-ctApply _ (End:_, _) = Nothing
+ctApply _ (End : _, _) = Nothing
 ctApply c@(Small _) (cs, magic)
   | c `elem` cs && magic = Just (c : cs, False)
   | c `elem` cs = Nothing
@@ -57,8 +57,8 @@ ctApply c@(Small _) (cs, magic)
 ctApply c (cs, magic) = Just (c : cs, magic)
 
 countEnds :: CaveTree -> Int
-countEnds (Tree (End:_, _) _) = 1
-countEnds (Tree _ cs)         = sum $ map (countEnds . snd) cs
+countEnds (Tree (End : _, _) _) = 1
+countEnds (Tree _ cs) = sum $ map (countEnds . snd) cs
 
 solve :: Bool -> Caves -> Int
 solve magic caves =
@@ -74,5 +74,5 @@ tasks =
     [ run parseCaves part1 [ex scraper 10, part 1]
     , run parseCaves part2 [ex scraper 36, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

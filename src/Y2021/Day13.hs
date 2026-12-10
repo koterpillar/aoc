@@ -1,13 +1,13 @@
-module Y2021.Day13
-  ( tasks
-  ) where
+module Y2021.Day13 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 data Fold
   = FoldX Int
@@ -34,13 +34,13 @@ applyFold = Map.mapKeys . applyFoldPoint
 
 parseInstructions :: Parser Text Instructions
 parseInstructions = lineGroupsP &* parseDots &+ traverseP parseFold
-  where
-    parseDots = mapFromList . flip zip (repeat ()) <$> traverseP parseDot
-    parseDot = tsplitP "," &* ap2P Position2 integerP integerP
-    parseFold =
-      pureP (Text.drop 11)
-        &* tsplitP "="
-        &* ap2P ($) (choiceP [("x", FoldX), ("y", FoldY)]) integerP
+ where
+  parseDots = mapFromList . flip zip (repeat ()) <$> traverseP parseDot
+  parseDot = tsplitP "," &* ap2P Position2 integerP integerP
+  parseFold =
+    pureP (Text.drop 11)
+      &* tsplitP "="
+      &* ap2P ($) (choiceP [("x", FoldX), ("y", FoldY)]) integerP
 
 part1 :: Instructions -> Int
 part1 (p, fs) = length $ applyFold (head fs) p
@@ -59,5 +59,5 @@ tasks =
     , run parseInstructions part1 [ex scraper 17, part 1]
     , run parseInstructions part2 [ex_ scraper, part_]
     ]
-  where
-    scraper = CodeBlock 1
+ where
+  scraper = CodeBlock 1

@@ -1,14 +1,14 @@
-module Y2023.Day11
-  ( tasks
-  ) where
+module Y2023.Day11 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 type Grid = Grid2 ()
 
@@ -17,23 +17,24 @@ parser = dotGridP
 
 distances :: Int -> Grid -> Int
 distances expansion g =
-  sum [distance g1 g2 | (g1:gs) <- tails galaxiesL, g2 <- gs]
-  where
-    galaxies = Map.keysSet g
-    galaxiesL = Set.toList galaxies
-    (Position2 xmin ymin, Position2 xmax ymax) = boundsG g
-    ex = filter (none (.x)) [xmin .. xmax]
-    ey = filter (none (.y)) [ymin .. ymax]
-    none acc i = Set.notMember i $ Set.map acc galaxies
-    distance p1 p2 = manhattan ex p1.x p2.x + manhattan ey p1.y p2.y
-    manhattan gaps a b =
-      sum
-        $ map
-            (\i ->
-               if i `elem` gaps
-                 then expansion
-                 else 1)
-            [min a b + 1 .. max a b]
+  sum [distance g1 g2 | (g1 : gs) <- tails galaxiesL, g2 <- gs]
+ where
+  galaxies = Map.keysSet g
+  galaxiesL = Set.toList galaxies
+  (Position2 xmin ymin, Position2 xmax ymax) = boundsG g
+  ex = filter (none (.x)) [xmin .. xmax]
+  ey = filter (none (.y)) [ymin .. ymax]
+  none acc i = Set.notMember i $ Set.map acc galaxies
+  distance p1 p2 = manhattan ex p1.x p2.x + manhattan ey p1.y p2.y
+  manhattan gaps a b =
+    sum $
+      map
+        ( \i ->
+            if i `elem` gaps
+              then expansion
+              else 1
+        )
+        [min a b + 1 .. max a b]
 
 part2 :: Grid -> Int
 part2 = distances 1000000
@@ -49,5 +50,5 @@ tasks =
     , run parser (distances 100) [ex scraper 8410]
     , run parser part2 [ex_ scraper, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

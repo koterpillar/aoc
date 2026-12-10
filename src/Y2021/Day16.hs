@@ -1,12 +1,12 @@
-module Y2021.Day16
-  ( tasks
-  ) where
+module Y2021.Day16 (
+  tasks,
+) where
 
-import           Control.Monad.State
+import Control.Monad.State
 
-import           AOC
-import           Bit
-import           Utils
+import AOC
+import Bit
+import Utils
 
 data Packet
   = Literal Int Int
@@ -49,42 +49,44 @@ packetsUntilLength remainingLength = do
       | l < remainingLength -> error "unexpected length"
       | l == remainingLength -> return []
       | otherwise -> do
-        packet <- spacket
-        packets <- packetsUntilLength remainingLength
-        return (packet : packets)
+          packet <- spacket
+          packets <- packetsUntilLength remainingLength
+          return (packet : packets)
 
 literalBits :: State BitString Int
 literalBits = bitsValue <$> go
-  where
-    go = do
-      bits <- ssplitAt 5
-      case bits of
-        []     -> error "literalBits: empty list"
-        O:rest -> pure rest
-        I:rest -> (rest ++) <$> go
+ where
+  go = do
+    bits <- ssplitAt 5
+    case bits of
+      [] -> error "literalBits: empty list"
+      O : rest -> pure rest
+      I : rest -> (rest ++) <$> go
 
 mkPacket :: BitString -> Packet
 mkPacket = evalState spacket
 
 hexToBits :: [Int] -> BitString
 hexToBits = concatMap (htb 4)
-  where
-    htb n x = htb' n x []
-    htb' 0 _ r = r
-    htb' n x r =
-      htb'
-        (n - 1)
-        (x `div` 2)
-        ((if even x
+ where
+  htb n x = htb' n x []
+  htb' 0 _ r = r
+  htb' n x r =
+    htb'
+      (n - 1)
+      (x `div` 2)
+      ( ( if even x
             then O
-            else I)
-           : r)
+            else I
+        )
+          : r
+      )
 
 parse :: Parser Text Packet
 parse = mkPacket . hexToBits <$> charactersP &** hexDigitP
 
 part1 :: Packet -> Int
-part1 (Literal v _)     = v
+part1 (Literal v _) = v
 part1 (Operator v _ ps) = v + sum (map part1 ps)
 
 part2 :: Packet -> Int
@@ -123,6 +125,6 @@ tasks =
     , run parser part1 [ex scraper 31, part 1]
     , run parser part2 [ex scraper 54, part 2]
     ]
-  where
-    parser = pureP ttrim &* parse
-    scraper = InlineCode 8
+ where
+  parser = pureP ttrim &* parse
+  scraper = InlineCode 8

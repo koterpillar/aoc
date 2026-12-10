@@ -1,75 +1,94 @@
 {-# LANGUAGE DeriveFoldable #-}
 
-module Path
-  ( module Path
-  , HashSet
-  , Hashable(..)
-  ) where
+module Path (
+  module Path,
+  HashSet,
+  Hashable (..),
+) where
 
-import qualified Data.Graph.AStar as AStar
+import Data.Graph.AStar qualified as AStar
+import Data.HashSet (HashSet)
+import Data.HashSet qualified as HashSet
+import Data.Hashable (Hashable (..))
 
-import           Data.Hashable    (Hashable (..))
-
-import           Data.HashSet     (HashSet)
-import qualified Data.HashSet     as HashSet
-
-import           Utils
+import Utils
 
 hashSetFromList :: (Eq a, Hashable a) => [a] -> HashSet a
 hashSetFromList = HashSet.fromList
 
 data Tree edge node = Tree
-  { treeNode     :: node
+  { treeNode :: node
   , treeBranches :: [(edge, Tree edge node)]
-  } deriving (Ord, Eq, Show, Foldable)
+  }
+  deriving (Eq, Foldable, Ord, Show)
 
 moveTree ::
-     (pos -> [move]) -> (move -> pos -> Maybe pos) -> pos -> Tree move pos
+  (pos -> [move]) -> (move -> pos -> Maybe pos) -> pos -> Tree move pos
 moveTree generate apply = mtc
-  where
-    mtc start = Tree start children
-      where
-        childNodes =
-          catMaybes [(move, ) <$> apply move start | move <- generate start]
-        children = map go childNodes
-        go (move, childNode) = (move, mtc childNode)
+ where
+  mtc start = Tree start children
+   where
+    childNodes =
+      catMaybes [(move,) <$> apply move start | move <- generate start]
+    children = map go childNodes
+    go (move, childNode) = (move, mtc childNode)
 
 aStar ::
-     (Hashable a, Ord a, Ord c, Num c)
-  => (a -> [a]) -- ^ possible moves
-  -> (a -> a -> c) -- ^ cost of the move
-  -> (a -> c) -- ^ estimate distance to goal, MUST NOT overestimate
-  -> (a -> Bool) -- ^ is this the goal?
-  -> a -- ^ start
-  -> Maybe [a] -- ^ path to goal
+  (Hashable a, Num c, Ord a, Ord c) =>
+  -- | possible moves
+  (a -> [a]) ->
+  -- | cost of the move
+  (a -> a -> c) ->
+  -- | estimate distance to goal, MUST NOT overestimate
+  (a -> c) ->
+  -- | is this the goal?
+  (a -> Bool) ->
+  -- | start
+  a ->
+  -- | path to goal
+  Maybe [a]
 aStar moves = AStar.aStar (hashSetFromList . moves)
 
 aStarGoal ::
-     (Hashable a, Ord a, Ord c, Num c)
-  => (a -> [a]) -- ^ possible moves
-  -> (a -> a -> c) -- ^ cost of the move
-  -> (a -> c) -- ^ estimate distance to goal, MUST NOT overestimate, MUST be zero only at the goal
-  -> a -- ^ start
-  -> Maybe [a] -- ^ path to goal
+  (Hashable a, Num c, Ord a, Ord c) =>
+  -- | possible moves
+  (a -> [a]) ->
+  -- | cost of the move
+  (a -> a -> c) ->
+  -- | estimate distance to goal, MUST NOT overestimate, MUST be zero only at the goal
+  (a -> c) ->
+  -- | start
+  a ->
+  -- | path to goal
+  Maybe [a]
 aStarGoal moves cost distanceToGoal = aStar moves cost distanceToGoal isGoal
-  where
-    isGoal = (== 0) . distanceToGoal
+ where
+  isGoal = (== 0) . distanceToGoal
 
 aStarDepth ::
-     (Hashable a, Ord a, Ord c, Num c)
-  => (a -> [a]) -- ^ possible moves
-  -> (a -> c) -- ^ estimate distance to goal, MUST NOT overestimate
-  -> (a -> Bool) -- ^ is this the goal?
-  -> a -- ^ start
-  -> Maybe [a] -- ^ path to goal
+  (Hashable a, Num c, Ord a, Ord c) =>
+  -- | possible moves
+  (a -> [a]) ->
+  -- | estimate distance to goal, MUST NOT overestimate
+  (a -> c) ->
+  -- | is this the goal?
+  (a -> Bool) ->
+  -- | start
+  a ->
+  -- | path to goal
+  Maybe [a]
 aStarDepth moves = aStar moves (const $ const 1)
 
 aStarDepthGoal ::
-     (Hashable a, Ord a, Ord c, Num c)
-  => (a -> [a]) -- ^ possible moves
-  -> (a -> c) -- ^ estimate distance to goal, MUST NOT overestimate, MUST be zero only at the goal
-  -> a -- ^ start
-  -> Maybe [a] -- ^ path to goal
+  (Hashable a, Num c, Ord a, Ord c) =>
+  -- | possible moves
+  (a -> [a]) ->
+  -- | estimate distance to goal, MUST NOT overestimate, MUST be zero only at the goal
+  (a -> c) ->
+  -- | start
+  a ->
+  -- | path to goal
+  Maybe [a]
 aStarDepthGoal moves distanceToGoal = aStarDepth moves distanceToGoal isGoal
-  where
-    isGoal = (== 0) . distanceToGoal
+ where
+  isGoal = (== 0) . distanceToGoal

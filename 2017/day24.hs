@@ -1,33 +1,26 @@
 {-# LANGUAGE RecordWildCards #-}
 
-import           Control.Arrow
-
-import           Data.Foldable
-
-import           Data.Ord
-
-import           Data.List.Split
-import           Data.List.Utils
-
-import           Data.Map.Strict (Map)
+import Control.Arrow
+import Data.Foldable
+import Data.List.Split
+import Data.List.Utils
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Maybe
+import Data.Monoid
+import Data.Ord
+import Data.Set (Set)
+import qualified Data.Set as Set
 
-import           Data.Maybe
-
-import           Data.Monoid
-
-import           Data.Set        (Set)
-import qualified Data.Set        as Set
-
-import           Graph
-import           Path
-import           Utils
+import Graph
+import Path
+import Utils
 
 type Port = Int
 
-data Component =
-  Component !Port !Port
-  deriving (Ord, Eq)
+data Component
+  = Component !Port !Port
+  deriving (Eq, Ord)
 
 instance Show Component where
   show (Component p1 p2) = show p1 ++ "/" ++ show p2
@@ -45,17 +38,18 @@ example =
   map parseComp ["0/2", "2/2", "2/3", "3/4", "3/5", "0/1", "10/1", "9/10"]
 
 data BridgeState = BridgeState
-  { bsBridge    :: [Component]
-  , bsLastPort  :: Port
+  { bsBridge :: [Component]
+  , bsLastPort :: Port
   , bsRemaining :: Set Component
-  } deriving (Ord, Eq, Show)
+  }
+  deriving (Eq, Ord, Show)
 
 bsInitial :: [Component] -> BridgeState
-bsInitial cs = BridgeState {..}
-  where
-    bsBridge = []
-    bsLastPort = 0
-    bsRemaining = Set.fromList cs
+bsInitial cs = BridgeState{..}
+ where
+  bsBridge = []
+  bsLastPort = 0
+  bsRemaining = Set.fromList cs
 
 bsMoves :: BridgeState -> [Component]
 bsMoves = Set.toList . bsRemaining
@@ -65,14 +59,14 @@ bsApply c@(Component p1 p2) old
   | p1 == bsLastPort old = go p2
   | p2 == bsLastPort old = go p1
   | otherwise = Nothing
-  where
-    go newPort =
-      Just
-        BridgeState
-          { bsBridge = bsBridge old ++ [c]
-          , bsLastPort = newPort
-          , bsRemaining = Set.delete c $ bsRemaining old
-          }
+ where
+  go newPort =
+    Just
+      BridgeState
+        { bsBridge = bsBridge old ++ [c]
+        , bsLastPort = newPort
+        , bsRemaining = Set.delete c $ bsRemaining old
+        }
 
 bsTree :: BridgeState -> Tree Component BridgeState
 bsTree = moveTree bsMoves bsApply

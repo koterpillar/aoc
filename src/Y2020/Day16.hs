@@ -1,49 +1,52 @@
-module Y2020.Day16
-  ( tasks
-  ) where
+module Y2020.Day16 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Search
-import           Utils
+import AOC
+import Search
+import Utils
 
 newtype Rule = Rule
   { unRule :: [(Int, Int)]
-  } deriving (Show)
+  }
+  deriving (Show)
 
 ruleP :: Parser Text Rule
 ruleP = Rule <$> tsplitP " or " &** tsplitP "-" &* integerP &+ integerP
 
 newtype Ticket = Ticket
   { unTicket :: [Int]
-  } deriving (Show)
+  }
+  deriving (Show)
 
 ticketP :: Parser Text Ticket
 ticketP = Ticket <$> integersP ","
 
 data Notes = Notes
-  { nFields    :: Map Text Rule
+  { nFields :: Map Text Rule
   , nOwnTicket :: Ticket
-  , nTickets   :: [Ticket]
-  } deriving (Show)
+  , nTickets :: [Ticket]
+  }
+  deriving (Show)
 
 notesP :: Parser Text Notes
 notesP =
   lineGroupsP
     &* ap3P
-         Notes
-         (mapFromList <$> traverseP (tsplitP ": " &* idP &+ ruleP))
-         (pureP tail &* singleP &* ticketP)
-         (pureP tail &** ticketP)
+      Notes
+      (mapFromList <$> traverseP (tsplitP ": " &* idP &+ ruleP))
+      (pureP tail &* singleP &* ticketP)
+      (pureP tail &** ticketP)
 
 valid :: Rule -> Int -> Bool
 valid (Rule bounds) x = any (\(lo, hi) -> inRange lo hi x) bounds
 
 invalid1 :: Notes -> Ticket -> [Int]
-invalid1 Notes {nFields = rs} (Ticket fs) =
+invalid1 Notes{nFields = rs} (Ticket fs) =
   filter (\f -> not $ any (flip valid f) rs) fs
 
 part1 n = sum $ concatMap (invalid1 n) (nTickets n)
@@ -87,5 +90,5 @@ tasks =
     [ run notesP part1 [ex scraper 71, part 1]
     , run notesP part2 [ex scraper 1, part 2]
     ]
-  where
-    scraper = CodeBlock 1
+ where
+  scraper = CodeBlock 1

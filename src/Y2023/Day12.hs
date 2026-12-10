@@ -1,30 +1,28 @@
-module Y2023.Day12
-  ( tasks
-  ) where
+module Y2023.Day12 (
+  tasks,
+) where
 
-import           Control.Monad.State
+import Control.Monad.State
+import Control.Parallel.Strategies (parMap, rpar)
+import Data.Map qualified as Map
+import Data.Set qualified as Set
 
-import           Control.Parallel.Strategies (parMap, rpar)
-
-import qualified Data.Map                    as Map
-import qualified Data.Set                    as Set
-
-import           AOC
-import           Grid                        (middleDot)
-import           Memo
-import           Utils
+import AOC
+import Grid (middleDot)
+import Memo
+import Utils
 
 data Pos
   = Y
   | Q
-  deriving (Eq, Ord, Show, Bounded, Enum, Generic)
+  deriving (Bounded, Enum, Eq, Generic, Ord, Show)
 
 instance Hashable Pos
 
 posShow :: Maybe Pos -> Char
 posShow (Just Y) = '#'
 posShow (Just Q) = '?'
-posShow Nothing  = middleDot
+posShow Nothing = middleDot
 
 type Line = Map Int Pos
 
@@ -43,7 +41,7 @@ lineInterval k0 k1 ps = map (`Map.lookup` ps) [k0 .. k1]
 lineList :: Line -> [Maybe Pos]
 lineList ps =
   case lineBounds ps of
-    Nothing       -> []
+    Nothing -> []
     Just (k0, k1) -> lineInterval k0 k1 ps
 
 lineShow :: Line -> String
@@ -57,8 +55,9 @@ parser :: Parser Text [InputLine]
 parser =
   linesP
     &** wordsP
-    &* ((charactersP &** choiceP [('.', Nothing), ('#', Just Y), ('?', Just Q)])
-          &+ integersP ",")
+    &* ( (charactersP &** choiceP [('.', Nothing), ('#', Just Y), ('?', Just Q)])
+           &+ integersP ","
+       )
 
 mkLine' :: [Maybe Pos] -> Line
 mkLine' p = Map.fromList [(i, c) | (i, Just c) <- zip [0 ..] p]
@@ -70,11 +69,11 @@ posSplit :: Line -> Maybe (Line, Int, Line)
 posSplit ps
   | null ks = Nothing
   | otherwise = Just (pl, k, pr)
-  where
-    ks = Map.keys $ Map.filter (== Q) ps
-    k = ks !! (length ks `div` 2)
-    (pl, p1) = Map.spanAntitone (< k) ps
-    pr = Map.delete k p1
+ where
+  ks = Map.keys $ Map.filter (== Q) ps
+  k = ks !! (length ks `div` 2)
+  (pl, p1) = Map.spanAntitone (< k) ps
+  pr = Map.delete k p1
 
 type PossibleCounts = Map Springs Int
 
@@ -91,10 +90,10 @@ counts =
     case posSplit ps of
       Nothing -> Map.singleton (knownCounts ps) 1
       Just (pl, k, pr) -> (cl `countsAppend` cr) `mapSum` ca
-        where
-          cl = counts pl
-          cr = counts pr
-          ca = counts $ Map.insert k Y ps
+       where
+        cl = counts pl
+        cr = counts pr
+        ca = counts $ Map.insert k Y ps
 
 lineLength :: Line -> Int
 lineLength ps =
@@ -128,11 +127,12 @@ fallback2 :: (a -> b -> Maybe c) -> (a -> b -> c) -> (a -> b -> c)
 fallback2 heuristic slow a b = fromMaybe (slow a b) $ heuristic a b
 
 infixr 1 `fallback2`
+
 fallback2V ::
-     (Eq c, Show a, Show b, Show c)
-  => (a -> b -> Maybe c)
-  -> (a -> b -> c)
-  -> (a -> b -> c)
+  (Eq c, Show a, Show b, Show c) =>
+  (a -> b -> Maybe c) ->
+  (a -> b -> c) ->
+  (a -> b -> c)
 fallback2V heuristic slow a b =
   case heuristic a b of
     Nothing -> slow a b
@@ -140,17 +140,19 @@ fallback2V heuristic slow a b =
       let r' = slow a b
        in if r == r'
             then r
-            else error
-                   $ "heuristic failed on "
-                       <> show a
-                       <> ", "
-                       <> show b
-                       <> ": "
-                       <> show r
-                       <> " != "
-                       <> show r'
+            else
+              error $
+                "heuristic failed on "
+                  <> show a
+                  <> ", "
+                  <> show b
+                  <> ": "
+                  <> show r
+                  <> " != "
+                  <> show r'
 
 infixr 1 `fallback2V`
+
 possibilitiesCounts :: PFT Int
 possibilitiesCounts ps cs =
   fromMaybe 0
@@ -164,7 +166,7 @@ cSize = sum . map succ
 possibilitiesLargestAll :: PFT (Maybe Int)
 possibilitiesLargestAll ps cs = do
   c <- maybeMaximum cs
-  let (c1, _:c2) = span (/= c) cs
+  let (c1, _ : c2) = span (/= c) cs
   (kMin, kMax) <- lineBounds ps
   let kMin' = kMin + cSize c1
   let kMax' = kMax - pred c - cSize c2
@@ -173,28 +175,28 @@ possibilitiesLargestAll ps cs = do
   when (length ks >= 60)
     $ traceM
     $ "largest branching "
-        <> lineShow ps
-        <> " into "
-        <> show (length ks)
-        <> " branches on "
-        <> show c1
-        <> "-"
-        <> show c
-        <> "-"
-        <> show c2
-  pure
-    $ sum
-        [ let [p1, p2] = cutParts c [k] ps
+      <> lineShow ps
+      <> " into "
+      <> show (length ks)
+      <> " branches on "
+      <> show c1
+      <> "-"
+      <> show c
+      <> "-"
+      <> show c2
+  pure $
+    sum
+      [ let [p1, p2] = cutParts c [k] ps
          in multiplyZ (possibilities0 p1 c1) (possibilities0 p2 c2)
-        | k <- ks
-        ]
+      | k <- ks
+      ]
 
 cutParts :: Int -> [Int] -> Line -> [Line]
 cutParts _ [] l = [l]
-cutParts n (k:ks) l = l1 : cutParts n ks l2
-  where
-    l1 = Map.takeWhileAntitone (< k - 1) l
-    l2 = Map.dropWhileAntitone (<= k + n) l
+cutParts n (k : ks) l = l1 : cutParts n ks l2
+ where
+  l1 = Map.takeWhileAntitone (< k - 1) l
+  l2 = Map.dropWhileAntitone (<= k + n) l
 
 -- If there's only a single way to fit the largest numbers into blocks, put them
 -- there and deal with the intervals in between separately.
@@ -228,8 +230,8 @@ possibilitiesLargestExactFit ps cs = do
   c <- maybeMaximum cs
   let cparts = splitOn [c] cs
   let ks =
-        filter (\k -> isNeedle c $ lineInterval (k - 1) (k + c) ps)
-          $ Map.keys ps
+        filter (\k -> isNeedle c $ lineInterval (k - 1) (k + c) ps) $
+          Map.keys ps
   guard $ length cparts == succ (length ks)
   let pparts = cutParts c ks ps
   pure $ productZ $ zipWith possibilities0 pparts cparts
@@ -240,25 +242,25 @@ fits n ps k0 =
   Map.lookup (pred k0) ps /= Just Y
     && Map.lookup (succ k1) ps /= Just Y
     && notElem Nothing (lineInterval k0 k1 ps)
-  where
-    k1 = k0 + n - 1
+ where
+  k1 = k0 + n - 1
 
 -- Does the interval fit onto the line in the specified position, assuming it's
 -- the first one?
 fitsAsFirst :: Int -> Line -> Int -> Bool
 fitsAsFirst n ps k0 =
   notElem (Just Y) (lineInterval kMin (pred k0) ps) && fits n ps k0
-  where
-    kMin = fromMaybe k0 $ lineMin ps
+ where
+  kMin = fromMaybe k0 $ lineMin ps
 
 -- Does the interval fit onto the line in the specified position, assuming it's
 -- the last one?
 fitsAsLast :: Int -> Line -> Int -> Bool
 fitsAsLast n ps k0 =
   notElem (Just Y) (lineInterval (succ k1) kMax ps) && fits n ps k0
-  where
-    kMax = fromMaybe k1 $ lineMax ps
-    k1 = k0 + n - 1
+ where
+  kMax = fromMaybe k1 $ lineMax ps
+  k1 = k0 + n - 1
 
 -- If there's only one place where the first part fits, put it there and deal
 -- with the rest recursively.
@@ -287,8 +289,8 @@ possibilitiesAlignLast ps cs = do
 possibilitiesEmpty :: PFT (Maybe Int)
 possibilitiesEmpty ps cs
   | null cs =
-    Just
-      $ if Y `elem` ps
+      Just $
+        if Y `elem` ps
           then 0
           else 1
   | Map.null ps = Just 0
@@ -302,15 +304,15 @@ possibilitiesSingle _ _ = Nothing
 
 possibilities0 :: PFT Int
 possibilities0 =
-  unsafeMemo2
-    $ possibilitiesEmpty
-        `fallback2` possibilitiesSingle
-        `fallback2` possibilitiesAlignFirst
-        `fallback2` possibilitiesAlignLast
-        `fallback2` possibilitiesLargestExactFit
-        `fallback2` possibilitiesLargestOnlyFit
-        `fallback2` possibilitiesLargestAll
-        `fallback2` possibilitiesCounts
+  unsafeMemo2 $
+    possibilitiesEmpty
+      `fallback2` possibilitiesSingle
+      `fallback2` possibilitiesAlignFirst
+      `fallback2` possibilitiesAlignLast
+      `fallback2` possibilitiesLargestExactFit
+      `fallback2` possibilitiesLargestOnlyFit
+      `fallback2` possibilitiesLargestAll
+      `fallback2` possibilitiesCounts
 
 possibilities :: InputLine -> Int
 possibilities =
@@ -342,51 +344,57 @@ tasks =
         , given (mkLine [Q, Y, Q, Q], [3]) Nothing
         ]
     , run_ (flip possibilitiesSingle [1]) [given spacedLine (Just 20)]
-    -- part 1 line checks, in example order
-    , run parser (map possibilities) [ex scraper [1, 4, 1, 1, 4, 10]]
+    , -- part 1 line checks, in example order
+      run parser (map possibilities) [ex scraper [1, 4, 1, 1, 4, 10]]
     , run parser part1 [ex scraper 21, part 1]
-    -- part 2 line checks, in example order
-    , run
+    , -- part 2 line checks, in example order
+      run
         parser
         (map (possibilities . part2unfold))
         [ex scraper [1, 16384, 1, 16, 2500, 506250]]
     , run parser part2 [ex scraper 525152, part 2]
     ]
-  where
-    scraper = CodeBlock 1
-    m = Map.fromList [([], 1), ([1], 1)]
-    spacedLine =
-      mkLine' $ intercalate [Nothing] $ replicate 4 $ replicate 5 $ Just Q
-    countExamples =
-      [ ([Y], Map.fromList [([1], 1)])
-      , ([Q, Y, Y, Q], Map.fromList [([2], 1), ([3], 2), ([4], 1)])
-      , ( replicate 3 Q
-        , Map.fromList [([], 1), ([1], 3), ([1, 1], 1), ([2], 2), ([3], 1)])
-      , ( replicate 4 Q
-        , Map.fromList
-            [ ([], 1)
-            , ([1], 4)
-            , ([1, 1], 3)
-            , ([1, 2], 1)
-            , ([2], 3)
-            , ([2, 1], 1)
-            , ([3], 2)
-            , ([4], 1)
-            ])
-      , ( replicate 5 Q
-        , Map.fromList
-            [ ([], 1)
-            , ([1], 5)
-            , ([1, 1], 6)
-            , ([1, 1, 1], 1)
-            , ([1, 2], 3)
-            , ([1, 3], 1)
-            , ([2], 4)
-            , ([2, 1], 3)
-            , ([2, 2], 1)
-            , ([3], 3)
-            , ([3, 1], 1)
-            , ([4], 2)
-            , ([5], 1)
-            ])
-      ]
+ where
+  scraper = CodeBlock 1
+  m = Map.fromList [([], 1), ([1], 1)]
+  spacedLine =
+    mkLine' $ intercalate [Nothing] $ replicate 4 $ replicate 5 $ Just Q
+  countExamples =
+    [ ([Y], Map.fromList [([1], 1)])
+    , ([Q, Y, Y, Q], Map.fromList [([2], 1), ([3], 2), ([4], 1)])
+    ,
+      ( replicate 3 Q
+      , Map.fromList [([], 1), ([1], 3), ([1, 1], 1), ([2], 2), ([3], 1)]
+      )
+    ,
+      ( replicate 4 Q
+      , Map.fromList
+          [ ([], 1)
+          , ([1], 4)
+          , ([1, 1], 3)
+          , ([1, 2], 1)
+          , ([2], 3)
+          , ([2, 1], 1)
+          , ([3], 2)
+          , ([4], 1)
+          ]
+      )
+    ,
+      ( replicate 5 Q
+      , Map.fromList
+          [ ([], 1)
+          , ([1], 5)
+          , ([1, 1], 6)
+          , ([1, 1, 1], 1)
+          , ([1, 2], 3)
+          , ([1, 3], 1)
+          , ([2], 4)
+          , ([2, 1], 3)
+          , ([2, 2], 1)
+          , ([3], 3)
+          , ([3, 1], 1)
+          , ([4], 2)
+          , ([5], 1)
+          ]
+      )
+    ]

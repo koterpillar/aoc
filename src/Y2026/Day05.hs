@@ -1,15 +1,14 @@
-module Y2026.Day05
-  ( tasks
-  ) where
+module Y2026.Day05 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
+import Numeric
 
-import           Numeric
-
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data Button
   = Append Int
@@ -25,21 +24,21 @@ parser = wordsP &** buttonP
 
 buttonP :: Parser Text Button
 buttonP = pureP (Text.drop 1 . Text.dropEnd 1) &* charactersP &* Parser go
-  where
-    go [a]
-      | isDigit a = Right $ Append (digitToInt a)
-      | otherwise = Left $ "Unexpected: " ++ show a
-    go ['*', a]
-      | isDigit a = Right $ Multiply (digitToInt a)
-      | otherwise = Left $ "Unexpected: " ++ show a
-    go ['/', a]
-      | isDigit a = Right $ Divide (digitToInt a)
-      | otherwise = Left $ "Unexpected: " ++ show a
-    go [a, '-', '>', b]
-      | all isDigit [a, b] = Right $ Replace (digitToInt a) (digitToInt b)
-      | otherwise = Left $ "Unexpected: " ++ show [a, '-', '>', b]
-    go "oct" = Right Octal
-    go "bksp" = Right Backspace
+ where
+  go [a]
+    | isDigit a = Right $ Append (digitToInt a)
+    | otherwise = Left $ "Unexpected: " ++ show a
+  go ['*', a]
+    | isDigit a = Right $ Multiply (digitToInt a)
+    | otherwise = Left $ "Unexpected: " ++ show a
+  go ['/', a]
+    | isDigit a = Right $ Divide (digitToInt a)
+    | otherwise = Left $ "Unexpected: " ++ show a
+  go [a, '-', '>', b]
+    | all isDigit [a, b] = Right $ Replace (digitToInt a) (digitToInt b)
+    | otherwise = Left $ "Unexpected: " ++ show [a, '-', '>', b]
+  go "oct" = Right Octal
+  go "bksp" = Right Backspace
 
 digitToInt :: Char -> Int
 digitToInt c = read [c]
@@ -51,18 +50,19 @@ move n (Divide x) = n `div` x
 move n (Replace x y) =
   fromDigits
     $ map
-        (\d ->
-           if d == x
-             then y
-             else d)
+      ( \d ->
+          if d == x
+            then y
+            else d
+      )
     $ toDigits n
 move n Octal = fromDigits $ toDigitsBase 8 n
 move n Backspace = n `div` 10
 
 part1 buttons = sum $ expand $ expand $ expand $ Set.singleton 0
-  where
-    expand a =
-      Set.union a $ Set.fromList [move n b | n <- Set.toList a, b <- buttons]
+ where
+  expand a =
+    Set.union a $ Set.fromList [move n b | n <- Set.toList a, b <- buttons]
 
 move' :: Int -> Button -> Maybe Int
 move' n b =
@@ -75,11 +75,11 @@ expand2 buttons current =
   if Set.null new
     then current
     else expand2 buttons (Set.union current new)
-  where
-    generated =
-      Set.fromList
-        [n' | n <- Set.toList current, b <- buttons, Just n' <- [move' n b]]
-    new = Set.difference generated current
+ where
+  generated =
+    Set.fromList
+      [n' | n <- Set.toList current, b <- buttons, Just n' <- [move' n b]]
+  new = Set.difference generated current
 
 part2 buttons = sum $ iterateSettleL (expand2 buttons) $ Set.singleton 0
 

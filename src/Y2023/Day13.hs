@@ -1,14 +1,14 @@
-module Y2023.Day13
-  ( tasks
-  ) where
+module Y2023.Day13 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 type Grid = Grid2 ()
 
@@ -20,27 +20,27 @@ parser = lineGroupsP &** (pureP Text.unlines &* dotGridP)
 
 xrange :: Grid -> [Int]
 xrange g = [succ xmin .. xmax]
-  where
-    (Position2 xmin _, Position2 xmax _) = boundsG g
+ where
+  (Position2 xmin _, Position2 xmax _) = boundsG g
 
 findReflectionV :: Grid -> Maybe Int
 findReflectionV g = find (null . smudgesV g) (xrange g)
 
 smudgesV :: Grid -> Int -> [Position2]
 smudgesV g x = filter (flippedMissing x) (Map.keys g)
-  where
-    (Position2 xmin _, Position2 xmax _) = boundsG g
-    flippedMissing xc (Position2 x y) =
-      xf >= xmin && xf <= xmax && Map.notMember (Position2 xf y) g
-      where
-        xf = 2 * xc - 1 - x
+ where
+  (Position2 xmin _, Position2 xmax _) = boundsG g
+  flippedMissing xc (Position2 x y) =
+    xf >= xmin && xf <= xmax && Map.notMember (Position2 xf y) g
+   where
+    xf = 2 * xc - 1 - x
 
 findSmudgeV :: Grid -> Maybe Int
 findSmudgeV g = find (single . smudgesV g) (xrange g)
 
 single :: [a] -> Bool
 single [_] = True
-single _   = False
+single _ = False
 
 reflectionValue :: (Grid -> Maybe Int) -> Grid -> Int
 reflectionValue f g =
@@ -49,9 +49,9 @@ reflectionValue f g =
     (Nothing, Just h') -> h' * 100
     e ->
       terror $ "Unexpected reflections: " <> tshow e <> " in \n" <> displayG g
-  where
-    v = f g
-    h = f $ transposeG g
+ where
+  v = f g
+  h = f $ transposeG g
 
 part1 :: [Grid] -> Int
 part1 = sum . map (reflectionValue findReflectionV)
@@ -65,5 +65,5 @@ tasks =
     [ run parser part1 [ex scraper 405, part 1]
     , run parser part2 [ex scraper 400, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

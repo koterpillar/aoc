@@ -1,13 +1,13 @@
-module Y2021.Day17
-  ( tasks
-  ) where
+module Y2021.Day17 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 inBounds :: Ord k => k -> k -> k -> Ordering
 inBounds vmin vmax v
@@ -33,24 +33,23 @@ type TargetArea = (Position2, Position2)
 
 projectilePath :: TargetArea -> Velocity -> [Position2]
 projectilePath area@(Position2 _ ymin, _) v = go v (Position2 0 0)
-  where
-    go v p
-      | insideBounds area p = [p]
-      | p.y < ymin && v.y < 0 = []
-      | otherwise = p : go (velocityStep v) (applyVelocity v p)
+ where
+  go v p
+    | insideBounds area p = [p]
+    | p.y < ymin && v.y < 0 = []
+    | otherwise = p : go (velocityStep v) (applyVelocity v p)
 
 highestPoint :: TargetArea -> Velocity -> Int
 highestPoint area =
   fromJustE "highestPoint" . maybeMaximum . map y . projectilePath area
 
 vxmin :: TargetArea -> Int
-vxmin (Position2 xmin _, _) -- FIXME correct?
- =
+vxmin (Position2 xmin _, _) = -- FIXME correct?
   fromJustE ("vxmin " <> show xmin)
     $ listToMaybe
     $ dropWhile (\v -> xres v < xmin) [0 ..]
-  where
-    xres v = v * (v + 1)
+ where
+  xres v = v * (v + 1)
 
 vxmax :: TargetArea -> Int
 vxmax (_, Position2 xmax _) = xmax + 1
@@ -86,18 +85,18 @@ part2 = length . hits
 
 displayScene :: Int -> TargetArea -> Velocity -> Text
 displayScene scale area@(Position2 xmin ymin, Position2 xmax ymax) v = display
-  where
-    display =
-      displayG
-        $ shrinkWithG scale pref
-        $ Map.mapKeys (\(Position2 x y) -> Position2 x (-y))
-        $ mapFromList
-        $ areaPoints ++ pathPoints
-    areaPoints =
-      [(Position2 x y, '#') | x <- [xmin .. xmax], y <- [ymin .. ymax]]
-    pathPoints = [(p, '*') | p <- projectilePath area v]
-    pref '*' '#' = '*'
-    pref _ v     = v
+ where
+  display =
+    displayG
+      $ shrinkWithG scale pref
+      $ Map.mapKeys (\(Position2 x y) -> Position2 x (-y))
+      $ mapFromList
+      $ areaPoints ++ pathPoints
+  areaPoints =
+    [(Position2 x y, '#') | x <- [xmin .. xmax], y <- [ymin .. ymax]]
+  pathPoints = [(p, '*') | p <- projectilePath area v]
+  pref '*' '#' = '*'
+  pref _ v = v
 
 targetAreaP :: Parser Text TargetArea
 targetAreaP =
@@ -106,23 +105,23 @@ targetAreaP =
     &* boundP
     &+ boundP
     &* pureP mkBounds
-  where
-    boundP :: Parser Text (Int, Int)
-    boundP = tsplitP ".." &* integerP &+ integerP
-    mkBounds ((xmin, xmax), (ymin, ymax)) =
-      (Position2 xmin ymin, Position2 xmax ymax)
+ where
+  boundP :: Parser Text (Int, Int)
+  boundP = tsplitP ".." &* integerP &+ integerP
+  mkBounds ((xmin, xmax), (ymin, ymax)) =
+    (Position2 xmin ymin, Position2 xmax ymax)
 
 tasks =
   Tasks
     (AOC 2021 17)
     [ run targetAreaP part1 [ex scraper 45, part 1]
-    -- 8,1 hits
-    , run
+    , -- 8,1 hits
+      run
         targetAreaP
         (\a -> ttrace (displayScene 1 a v) doesHit a v)
         [ex scraper True]
     , run targetAreaP part2 [ex scraper 112, part 2]
     ]
-  where
-    scraper = CodeBlock 0
-    v = Position2 8 1
+ where
+  scraper = CodeBlock 0
+  v = Position2 8 1

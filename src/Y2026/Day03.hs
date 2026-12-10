@@ -1,14 +1,14 @@
-module Y2026.Day03
-  ( tasks
-  ) where
+module Y2026.Day03 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 parser :: Parser Text (Grid2 ())
 parser = charGridP
@@ -22,11 +22,11 @@ squares aligned m = do
   p2 <- Map.keys m
   guard $ p2 /= p1
   let d = p2 ^-^ p1
-  guard
-    $ d.x >= 0
-        && if aligned
-             then d.y == 0
-             else d.y < 0
+  guard $
+    d.x >= 0
+      && if aligned
+        then d.y == 0
+        else d.y < 0
   let d' = pointRotateRight d
   let p3 = p1 ^+^ d'
   guard $ Map.member p3 m

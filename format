@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+cd "$(dirname "$0")"
+
+mode=inplace
+all=false
+diff=(git diff --name-only -z --diff-filter=ACMRT)
+
+for flag in "$@"; do
+  case "$flag" in
+    --all) all=true ;;
+    --check) mode=check ;;
+    --cached) diff+=(--cached) ;;
+    *) echo "Usage: $0 [--all | --cached] [--check]" >&2; exit 2 ;;
+  esac
+done
+
+if "$all"; then
+  git ls-files -z --deduplicate --cached --others --exclude-standard -- '*.hs'
+else
+  "${diff[@]}" -- '*.hs'
+fi | while IFS= read -r -d '' file; do
+  if [[ -f "$file" ]]; then
+    printf '%s\0' "$file"
+  fi
+done | xargs -0 -r fourmolu --mode "$mode" --

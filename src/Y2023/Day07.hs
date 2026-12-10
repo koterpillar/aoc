@@ -1,15 +1,14 @@
-module Y2023.Day07
-  ( tasks
-  ) where
+module Y2023.Day07 (
+  tasks,
+) where
 
-import           Data.Ord  (Down (..))
+import Data.Map qualified as Map
+import Data.Ord (Down (..))
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
-
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data Card
   = CA
@@ -26,14 +25,15 @@ data Card
   | C3
   | C2
   | CL
-  deriving (Show, Eq, Ord, Enum, Bounded)
+  deriving (Bounded, Enum, Eq, Ord, Show)
 
 cardP :: Parser Char Card
 cardP = choiceEBP $ map (head . tail . show) (enumerate :: [Card])
 
 newtype Hand = Hand
   { hCards :: [Card]
-  } deriving (Eq)
+  }
+  deriving (Eq)
 
 instance Show Hand where
   show (Hand h) = "Hand " <> map (head . tail . show) h
@@ -49,23 +49,23 @@ data HandType
   | TwoPair
   | Pair
   | HighCard
-  deriving (Show, Eq, Ord)
+  deriving (Eq, Ord, Show)
 
 hType :: Hand -> HandType
 hType (Hand h) =
   case sort $ Map.elems $ mapFromListCount h of
     [1, 1, 1, 1, 1] -> HighCard
-    [1, 1, 1, 2]    -> Pair
-    [1, 2, 2]       -> TwoPair
-    [1, 1, 3]       -> ThreeK
-    [2, 3]          -> FullHouse
-    [1, 4]          -> FourK
-    [5]             -> FiveK
-    r               -> terror $ "Invalid hand" <> tshow r <> ": " <> tshow h
+    [1, 1, 1, 2] -> Pair
+    [1, 2, 2] -> TwoPair
+    [1, 1, 3] -> ThreeK
+    [2, 3] -> FullHouse
+    [1, 4] -> FourK
+    [5] -> FiveK
+    r -> terror $ "Invalid hand" <> tshow r <> ": " <> tshow h
 
 cExpand :: Card -> [Card]
 cExpand CL = [CA .. C2]
-cExpand c  = [c]
+cExpand c = [c]
 
 hExpand :: Hand -> [Hand]
 hExpand (Hand h) = Hand <$> traverse cExpand h
@@ -87,17 +87,17 @@ traceHand rank (h, bid) r =
 
 totals :: (Hand -> HandType) -> [(Hand, Int)] -> Int
 totals ht = sum . zipWith winning [1 ..] . sortOn (Down . fallback ht . fst)
-  where
-    fallback ht h = (ht h, hCards h)
-    winning rank (h, bid) = traceShowF (traceHand rank (h, bid)) (rank * bid)
+ where
+  fallback ht h = (ht h, hCards h)
+  winning rank (h, bid) = traceShowF (traceHand rank (h, bid)) (rank * bid)
 
 part1 = totals hType
 
 part2 = totals hType2 . map (first jokers)
-  where
-    jokers (Hand h) = Hand $ map joker1 h
-    joker1 CJ = CL
-    joker1 c  = c
+ where
+  jokers (Hand h) = Hand $ map joker1 h
+  joker1 CJ = CL
+  joker1 c = c
 
 tasks =
   Tasks
@@ -105,5 +105,5 @@ tasks =
     [ run parser part1 [ex scraper 6440, part 1]
     , run parser part2 [ex scraper 5905, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

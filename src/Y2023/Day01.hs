@@ -1,13 +1,13 @@
-module Y2023.Day01
-  ( tasks
-  ) where
+module Y2023.Day01 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 parser :: Parser Text [[Char]]
 parser = linesP &** charactersP
@@ -27,17 +27,17 @@ extractChars :: String -> [Int]
 extractChars = mapMaybe extractChar . join . map tails . inits
 
 extractChar :: [Char] -> Maybe Int
-extractChar "one"   = Just 1
-extractChar "two"   = Just 2
+extractChar "one" = Just 1
+extractChar "two" = Just 2
 extractChar "three" = Just 3
-extractChar "four"  = Just 4
-extractChar "five"  = Just 5
-extractChar "six"   = Just 6
+extractChar "four" = Just 4
+extractChar "five" = Just 5
+extractChar "six" = Just 6
 extractChar "seven" = Just 7
 extractChar "eight" = Just 8
-extractChar "nine"  = Just 9
-extractChar [c]     = naiveConvert c
-extractChar _       = Nothing
+extractChar "nine" = Just 9
+extractChar [c] = naiveConvert c
+extractChar _ = Nothing
 
 part2 :: [String] -> Int
 part2 = sum . map (decimal . extractChars)

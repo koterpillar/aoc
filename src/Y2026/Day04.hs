@@ -1,13 +1,13 @@
-module Y2026.Day04
-  ( tasks
-  ) where
+module Y2026.Day04 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 type Barcode = [Maybe Char]
 
@@ -16,9 +16,10 @@ parser =
   linesP
     &** charactersP
     &** pureP
-          (\case
-             '?' -> Nothing
-             c -> Just c)
+      ( \case
+          '?' -> Nothing
+          c -> Just c
+      )
 
 minInstruction :: Barcode -> Int
 minInstruction b =
@@ -26,11 +27,11 @@ minInstruction b =
 
 mkInstruction :: Barcode -> Int -> Maybe [Char]
 mkInstruction b l = traverse findSymbol $ transpose $ chunksOf l b
-  where
-    findSymbol = sameSymbol . nubOrd . join . map toList
-    sameSymbol []  = Just '-'
-    sameSymbol [x] = Just x
-    sameSymbol _   = Nothing
+ where
+  findSymbol = sameSymbol . nubOrd . join . map toList
+  sameSymbol [] = Just '-'
+  sameSymbol [x] = Just x
+  sameSymbol _ = Nothing
 
 part1 = sum . map minInstruction
 

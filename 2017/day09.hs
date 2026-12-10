@@ -1,28 +1,23 @@
-import           Data.List.Utils
+import Data.Either
+import Data.List.Utils
+import Data.Map (Map)
+import qualified Data.Map as Map
+import Data.Maybe
+import Data.Set (Set)
+import qualified Data.Set as Set
+import Text.Parsec
+import Text.Parsec.String
 
-import           Data.Either
+import Utils
 
-import           Data.Map           (Map)
-import qualified Data.Map           as Map
-
-import           Data.Maybe
-
-import           Data.Set           (Set)
-import qualified Data.Set           as Set
-
-import           Text.Parsec
-import           Text.Parsec.String
-
-import           Utils
-
-newtype Garbage =
-  Garbage String
+newtype Garbage
+  = Garbage String
   deriving (Eq, Ord, Show)
 
 type Contained = Either Group Garbage
 
-newtype Group =
-  Group [Contained]
+newtype Group
+  = Group [Contained]
   deriving (Eq, Ord, Show)
 
 group :: Parser Group
@@ -47,15 +42,15 @@ garbageItem = (char '!' >> anyChar >> pure "") <|> (: []) <$> noneOf ">"
 
 totalScore :: Group -> Int
 totalScore = ts' 1
-  where
-    ts' ownScore (Group cs) =
-      ownScore + sum (map (ts' (ownScore + 1)) (lefts cs))
+ where
+  ts' ownScore (Group cs) =
+    ownScore + sum (map (ts' (ownScore + 1)) (lefts cs))
 
 totalGarbage :: Group -> Int
 totalGarbage = tg . Left
-  where
-    tg (Left (Group cs))   = sum $ map tg cs
-    tg (Right (Garbage g)) = length g
+ where
+  tg (Left (Group cs)) = sum $ map tg cs
+  tg (Right (Garbage g)) = length g
 
 parsegroup :: String -> Group
 parsegroup s =

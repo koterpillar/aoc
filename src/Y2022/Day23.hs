@@ -1,14 +1,14 @@
-module Y2022.Day23
-  ( tasks
-  ) where
+module Y2022.Day23 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 type Grid = Grid2 ()
 
@@ -20,8 +20,8 @@ proposals =
 
 countEmpty :: Grid2 a -> Int
 countEmpty g = (xmax - xmin + 1) * (ymax - ymin + 1) - length g
-  where
-    (Position2 xmin ymin, Position2 xmax ymax) = boundsG g
+ where
+  (Position2 xmin ymin, Position2 xmax ymax) = boundsG g
 
 type St = (Grid, [Proposal])
 
@@ -29,13 +29,13 @@ shift xs = tail xs ++ [head xs]
 
 step :: St -> St
 step (g, ps) = (g2, shift ps)
-  where
-    g2 = foldr (uncurry chooseMove) g $ Map.toList g1
-    g1 =
-      mapFromListS
-        [(walk d p, [p]) | p <- Map.keys g, d <- maybeToList $ elfStep g ps p]
-    chooseMove p' [p] = Map.delete p . Map.insert p' ()
-    chooseMove _ _    = id
+ where
+  g2 = foldr (uncurry chooseMove) g $ Map.toList g1
+  g1 =
+    mapFromListS
+      [(walk d p, [p]) | p <- Map.keys g, d <- maybeToList $ elfStep g ps p]
+  chooseMove p' [p] = Map.delete p . Map.insert p' ()
+  chooseMove _ _ = id
 
 elfStep :: Grid -> [Proposal] -> Position2 -> Maybe Direction4
 elfStep g ps p =
@@ -60,5 +60,5 @@ tasks =
     [ run dotGridP part1 [ex scraper 110, part 1]
     , run dotGridP part2 [ex scraper 20, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

@@ -1,12 +1,12 @@
-module Y2022.Day25
-  ( tasks
-  ) where
+module Y2022.Day25 (
+  tasks,
+) where
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
-newtype Snafu =
-  Snafu [Int]
+newtype Snafu
+  = Snafu [Int]
   deriving (Eq, Ord)
 
 snChars = "=-012"
@@ -25,11 +25,11 @@ toInt (Snafu xs) = foldr (\x r -> x + 5 * r) 0 xs
 
 fromInt :: Int -> Snafu
 fromInt = Snafu . unfoldr f
-  where
-    f 0 = Nothing
-    f n =
-      let q = wrapRange (-2) 2 n
-       in Just (q, (n - q) `div` 5)
+ where
+  f 0 = Nothing
+  f n =
+    let q = wrapRange (-2) 2 n
+     in Just (q, (n - q) `div` 5)
 
 part1 = show . fromInt . sum . map toInt
 

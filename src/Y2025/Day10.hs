@@ -1,21 +1,22 @@
-module Y2025.Day10
-  ( tasks
-  ) where
+module Y2025.Day10 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Path
-import           Utils
-import           Z3A
+import AOC
+import Path
+import Utils
+import Z3A
 
 data Machine = Machine
-  { mLights  :: Set Int
+  { mLights :: Set Int
   , mButtons :: [Set Int]
   , mJoltage :: Map Int Int
-  } deriving (Eq, Ord, Show, Generic)
+  }
+  deriving (Eq, Generic, Ord, Show)
 
 instance Hashable Machine
 
@@ -23,20 +24,20 @@ parser :: Parser Text [Machine]
 parser =
   linesP
     &** fmap
-          (\(t, (b, j)) -> Machine t b j)
-          (tsplitP "] " &* (lightsP &+ (tsplitP " {" &* (buttonsP &+ joltageP))))
+      (\(t, (b, j)) -> Machine t b j)
+      (tsplitP "] " &* (lightsP &+ (tsplitP " {" &* (buttonsP &+ joltageP))))
 
 lightsP :: Parser Text (Set Int)
 lightsP = pureP (Text.drop 1) &* charactersP &* pureP mkSet
-  where
-    mkSet = Set.fromList . map fst . filter (\(_, c) -> c == '#') . zip [0 ..]
+ where
+  mkSet = Set.fromList . map fst . filter (\(_, c) -> c == '#') . zip [0 ..]
 
 buttonsP :: Parser Text [Set Int]
 buttonsP =
   wordsP
     &** fmap
-          Set.fromList
-          (pureP (Text.drop 1 . Text.dropEnd 1) &* tsplitP "," &** integerP)
+      Set.fromList
+      (pureP (Text.drop 1 . Text.dropEnd 1) &* tsplitP "," &** integerP)
 
 joltageP :: Parser Text (Map Int Int)
 joltageP =
@@ -46,12 +47,12 @@ joltageP =
 
 solve1 :: Machine -> Int
 solve1 m = length $ fromJustE "solve1" $ aStarDepthGoal moves estimate init
-  where
-    init = mLights m
-    moves l = [toggle l b | b <- mButtons m]
-    estimate lights
-      | Set.null lights = 0
-      | otherwise = 1
+ where
+  init = mLights m
+  moves l = [toggle l b | b <- mButtons m]
+  estimate lights
+    | Set.null lights = 0
+    | otherwise = 1
 
 toggle :: Set Int -> Set Int -> Set Int
 toggle a b = Set.difference a b `Set.union` Set.difference b a
@@ -87,5 +88,5 @@ tasks =
     [ run parser part1 [ex scraper 7, part 1]
     , run parser part2 [ex scraper 33, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

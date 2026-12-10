@@ -1,9 +1,9 @@
-module Y2020.Day08
-  ( tasks
-  ) where
+module Y2020.Day08 (
+  tasks,
+) where
 
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data Instruction
   = Acc Int
@@ -15,8 +15,8 @@ parseInstruction :: Parser Text Instruction
 parseInstruction =
   uncurry ($)
     <$> wordsP
-          &* choiceP [("acc", Acc), ("jmp", Jmp), ("nop", Nop)]
-          &+ (pureP (terase "+") &* integerP)
+      &* choiceP [("acc", Acc), ("jmp", Jmp), ("nop", Nop)]
+      &+ (pureP (terase "+") &* integerP)
 
 type Program = Map Int Instruction
 
@@ -24,26 +24,27 @@ parseProgram :: Parser Text Program
 parseProgram = mapFromList . zipN 0 <$> linesP &** parseInstruction
 
 data CPU = CPU
-  { cPC      :: Int
-  , cAcc     :: Int
+  { cPC :: Int
+  , cAcc :: Int
   , cVisited :: Set Int
-  } deriving (Eq, Show)
+  }
+  deriving (Eq, Show)
 
 mkCPU :: CPU
-mkCPU = CPU {cPC = 0, cAcc = 0, cVisited = mempty}
+mkCPU = CPU{cPC = 0, cAcc = 0, cVisited = mempty}
 
 markVisited :: CPU -> CPU
-markVisited cpu = cpu {cVisited = setInsert (cPC cpu) (cVisited cpu)}
+markVisited cpu = cpu{cVisited = setInsert (cPC cpu) (cVisited cpu)}
 
 data Error
   = PastTheEnd
   | OutOfBounds
-  deriving (Ord, Eq, Show)
+  deriving (Eq, Ord, Show)
 
 execute :: Instruction -> CPU -> CPU
-execute (Nop _) cpu = (markVisited cpu) {cPC = cPC cpu + 1}
-execute (Acc n) cpu = (markVisited cpu) {cPC = cPC cpu + 1, cAcc = cAcc cpu + n}
-execute (Jmp n) cpu = (markVisited cpu) {cPC = cPC cpu + n}
+execute (Nop _) cpu = (markVisited cpu){cPC = cPC cpu + 1}
+execute (Acc n) cpu = (markVisited cpu){cPC = cPC cpu + 1, cAcc = cAcc cpu + n}
+execute (Jmp n) cpu = (markVisited cpu){cPC = cPC cpu + n}
 
 getInstruction :: Program -> CPU -> Instruction
 getInstruction program cpu = mapLookupE "instruction" (cPC cpu) program
@@ -52,7 +53,7 @@ looped :: CPU -> Bool
 looped cpu = setMember (cPC cpu) (cVisited cpu)
 
 isOOB :: Program -> CPU -> Bool
-isOOB program CPU {..} = cPC == length program
+isOOB program CPU{..} = cPC == length program
 
 step :: Program -> CPU -> CPU
 step program cpu = execute (getInstruction program cpu) cpu
@@ -64,8 +65,8 @@ data Result
   deriving (Eq, Show)
 
 rCPU :: Result -> CPU
-rCPU (Loop cpu)      = cpu
-rCPU (OOB cpu)       = cpu
+rCPU (Loop cpu) = cpu
+rCPU (OOB cpu) = cpu
 rCPU (StrageOOB cpu) = cpu
 
 runProgram :: Program -> CPU -> Result
@@ -83,7 +84,7 @@ findLoop program =
 flipInstruction :: Instruction -> Maybe Instruction
 flipInstruction (Nop n) = Just $ Jmp n
 flipInstruction (Jmp n) = Just $ Nop n
-flipInstruction _       = Nothing
+flipInstruction _ = Nothing
 
 runFlip :: Program -> CPU -> Result
 runFlip program cpu
@@ -100,17 +101,17 @@ runOneFlip program cpu =
       let cpu' = execute i' cpu
           result' = runProgram program cpu'
        in case result' of
-            r@OOB {} -> r
-            r        -> runFlip program $ execute instr cpu
-  where
-    instr = getInstruction program cpu
-    flipped = flipInstruction instr
+            r@OOB{} -> r
+            r -> runFlip program $ execute instr cpu
+ where
+  instr = getInstruction program cpu
+  flipped = flipInstruction instr
 
 findOOB :: Program -> Int
 findOOB program =
   case runFlip program mkCPU of
     OOB cpu -> cAcc cpu
-    r       -> error $ "No OOB, got: " ++ show r
+    r -> error $ "No OOB, got: " ++ show r
 
 tasks =
   Tasks
@@ -118,5 +119,5 @@ tasks =
     [ run parseProgram findLoop [ex scraper 5, part 1]
     , run parseProgram findOOB [ex scraper 8, part 2]
     ]
-  where
-    scraper = CodeBlock 0
+ where
+  scraper = CodeBlock 0

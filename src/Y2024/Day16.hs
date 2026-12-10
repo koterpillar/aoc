@@ -1,35 +1,35 @@
-module Y2024.Day16
-  ( tasks
-  ) where
+module Y2024.Day16 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Path
-import           Utils
+import AOC
+import Grid
+import Path
+import Utils
 
 data Item
   = Wall
   | Start
   | End
-  deriving (Ord, Eq, Show, Enum, Bounded)
+  deriving (Bounded, Enum, Eq, Ord, Show)
 
 instance GridItem Item where
-  showInGrid Wall  = '#'
+  showInGrid Wall = '#'
   showInGrid Start = 'S'
-  showInGrid End   = 'E'
+  showInGrid End = 'E'
 
 type Grid = Grid2 Item
 
 parser :: Parser Text Grid
 parser = charGridP
 
-data Deer =
-  Deer Position2 Direction4
-  deriving (Ord, Eq, Show, Generic)
+data Deer
+  = Deer Position2 Direction4
+  deriving (Eq, Generic, Ord, Show)
 
 instance Hashable Deer
 
@@ -42,35 +42,35 @@ mkSeen = Set.fromList . map (\(Deer p _) -> p)
 
 bestPath :: Seen -> Grid -> Maybe Path
 bestPath ps g = (start :) <$> aStarGoal (moves g) (score2 ps) remaining start
-  where
-    start = Deer deerStart E
-    deerStart = fromJustE "deerStart" $ findTuple (== Start) $ Map.toList g
-    deerEnd = fromJustE "deerEnd" $ findTuple (== End) $ Map.toList g
-    remaining (Deer p _) = manhattanDistance p deerEnd
+ where
+  start = Deer deerStart E
+  deerStart = fromJustE "deerStart" $ findTuple (== Start) $ Map.toList g
+  deerEnd = fromJustE "deerEnd" $ findTuple (== End) $ Map.toList g
+  remaining (Deer p _) = manhattanDistance p deerEnd
 
 bestPaths :: Grid -> [Path]
 bestPaths g =
   case bestPath mempty g of
     Nothing -> []
     Just p1 -> p1 : unfoldr go (mkSeen p1)
-      where
-        go ps =
-          case bestPath ps g of
-            Nothing -> Nothing
-            Just p
-              | score p == p1score ->
+     where
+      go ps =
+        case bestPath ps g of
+          Nothing -> Nothing
+          Just p
+            | score p == p1score ->
                 let s = mkSeen p
                  in if s `Set.isSubsetOf` ps
                       then Nothing
                       else Just (p, s <> ps)
-              | otherwise -> Nothing
-        p1score = score p1
+            | otherwise -> Nothing
+      p1score = score p1
 
 moves :: Grid -> Deer -> Path
 moves g (Deer p d) =
   turns ++ [Deer (walk d p) d | Map.lookup (walk d p) g /= Just Wall]
-  where
-    turns = [Deer p $ turnLeft d, Deer p $ turnRight d]
+ where
+  turns = [Deer p $ turnLeft d, Deer p $ turnRight d]
 
 score1 :: Deer -> Deer -> Int
 score1 (Deer p1 d1) (Deer p2 d2)
@@ -79,11 +79,11 @@ score1 (Deer p1 d1) (Deer p2 d2)
 
 score2 :: Seen -> Deer -> Deer -> Int
 score2 seen d1 d2 = score1 d1 d2 * 1000000 + seenScore d1 + seenScore d2
-  where
-    seenScore (Deer p _) =
-      if Set.member p seen
-        then 1
-        else 0
+ where
+  seenScore (Deer p _) =
+    if Set.member p seen
+      then 1
+      else 0
 
 score :: Path -> Int
 score = sum . zipWithTail score1
@@ -98,8 +98,8 @@ part2 g =
 
 displayPath :: Grid -> Path -> Text
 displayPath g s = displayG $ fmap showInGrid g `Map.union` Map.fromList g'
-  where
-    g' = [(p, showInGrid d) | Deer p d <- s]
+ where
+  g' = [(p, showInGrid d) | Deer p d <- s]
 
 tasks =
   Tasks
@@ -107,6 +107,6 @@ tasks =
     [ run parser part1 [ex scraper 7036, ex scraper2 11048, part 1]
     , run parser part2 [ex scraper 45, ex scraper2 64, part 2]
     ]
-  where
-    scraper = CodeBlock 0
-    scraper2 = CodeBlock 2
+ where
+  scraper = CodeBlock 0
+  scraper2 = CodeBlock 2

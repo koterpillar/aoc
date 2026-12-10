@@ -1,15 +1,14 @@
-module Y2020.Day19
-  ( tasks
-  ) where
+module Y2020.Day19 (
+  tasks,
+) where
 
-import           Control.Monad.State
+import Control.Monad.State
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import qualified Data.Map            as Map
-import qualified Data.Set            as Set
-import qualified Data.Text           as Text
-
-import           AOC
-import           Utils
+import AOC
+import Utils
 
 data Rule
   = RChar Char
@@ -20,8 +19,9 @@ data Rule
 
 ruleP :: Parser Text Rule
 ruleP =
-  (RChar
-     <$> filterP (Text.isPrefixOf "\"") &* pureP (Text.replace "\"" "") &* charP)
+  ( RChar
+      <$> filterP (Text.isPrefixOf "\"") &* pureP (Text.replace "\"" "") &* charP
+  )
     &| (RRecurse <$> (tsplitP " | " &** wordsP &** integerP))
 
 type Rules = Map Int Rule
@@ -41,14 +41,14 @@ getRule rules idx = mapLookupE "rule" idx rules
 
 matcher :: Rules -> Int -> StateParser Message ()
 matcher rules idx = go (getRule rules idx)
-  where
-    go (RChar c) = unconsSP_ >>= guardSP ("Expected: " <> [c]) . (== c)
-    go (RRecurse rs) = foldr1 altSP $ map goSeq rs
-    go (RMany i) = void $ manySP (matcher rules i)
-    go (RBalanced a b) = do
-      as <- length <$> manySP (matcher rules a)
-      replicateM_ as (matcher rules b)
-    goSeq = traverse_ $ matcher rules
+ where
+  go (RChar c) = unconsSP_ >>= guardSP ("Expected: " <> [c]) . (== c)
+  go (RRecurse rs) = foldr1 altSP $ map goSeq rs
+  go (RMany i) = void $ manySP (matcher rules i)
+  go (RBalanced a b) = do
+    as <- length <$> manySP (matcher rules a)
+    replicateM_ as (matcher rules b)
+  goSeq = traverse_ $ matcher rules
 
 matches :: Rules -> Message -> Bool
 matches rules = isRight . runParse (stateP $ matcher rules 0)
@@ -64,21 +64,21 @@ mkr2set :: Set String -> Rule2
 mkr2set alts =
   case Set.toList $ Set.map length alts of
     [l] -> R2Set l alts
-    ls  -> error $ "mkr2set: lengths differ: " ++ show alts
+    ls -> error $ "mkr2set: lengths differ: " ++ show alts
 
 r2unset :: Rule2 -> Set String
 r2unset (R2Set _ s) = s
-r2unset r           = error $ "expected R2Set, found: " ++ show r
+r2unset r = error $ "expected R2Set, found: " ++ show r
 
-setConcat :: (Ord el, Monoid el) => Set el -> Set el -> Set el
+setConcat :: (Monoid el, Ord el) => Set el -> Set el -> Set el
 setConcat a b = Set.map (uncurry mappend) $ Set.cartesianProduct a b
 
 convert :: Rules -> Rule2
 convert rules = go Set.empty 0
-  where
-    go seen idx
-      | idx `Set.member` seen = error $ "loop detected: " ++ show idx
-      | otherwise =
+ where
+  go seen idx
+    | idx `Set.member` seen = error $ "loop detected: " ++ show idx
+    | otherwise =
         case getRule rules idx of
           RChar c -> mkr2set $ Set.singleton [c]
           RRecurse rs ->
@@ -91,14 +91,14 @@ convert rules = go Set.empty 0
                   $ map (foldr1 setConcat . map r2unset) rsets
           RMany i -> R2Many $ go seen' i
           RBalanced a b -> R2Balanced (go seen' a) (go seen' b)
-      where
-        seen' = Set.insert idx seen
+   where
+    seen' = Set.insert idx seen
 
 structure :: Rule2 -> Rule2
-structure (R2Set l _)      = r2dummy l
-structure (R2Magic a b)    = R2Magic (structure a) (structure b)
+structure (R2Set l _) = r2dummy l
+structure (R2Magic a b) = R2Magic (structure a) (structure b)
 structure (R2Balanced a b) = R2Balanced (structure a) (structure b)
-structure (R2Many a)       = R2Many (structure a)
+structure (R2Many a) = R2Many (structure a)
 
 r2dummy :: Int -> Rule2
 r2dummy l = mkr2set $ Set.singleton $ replicate l 'x'
@@ -172,5 +172,5 @@ tasks =
         [ex scraper testGoodMessages]
     , run parser (countValid2 doFixups) [ex scraper 12, part 2]
     ]
-  where
-    scraper = CodeBlock 4
+ where
+  scraper = CodeBlock 4

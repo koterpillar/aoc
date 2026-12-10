@@ -1,16 +1,14 @@
-{-# LANGUAGE RankNTypes      #-}
+{-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE TemplateHaskell #-}
 
-import           Control.Lens
+import Control.Lens
+import Data.Either
+import Data.List.Split
+import qualified Data.Map as M
+import Data.Maybe
 
-import           Data.Either
-
-import           Data.List.Split
-import qualified Data.Map        as M
-import           Data.Maybe
-
-import           Utils
+import Utils
 
 type Register = Char
 
@@ -28,7 +26,7 @@ data Instruction
   | Sub Expr Expr
   | Mul Expr Expr
   | Jnz Expr Expr
-  deriving (Ord, Eq, Show)
+  deriving (Eq, Ord, Show)
 
 type Registers = M.Map Register Value
 
@@ -37,11 +35,12 @@ type Program = [Instruction]
 type Address = Int
 
 data Computer = Computer
-  { _cRegisters   :: Registers
-  , _cProgram     :: Program
-  , _cIP          :: Address
+  { _cRegisters :: Registers
+  , _cProgram :: Program
+  , _cIP :: Address
   , _cMulExecuted :: Int
-  } deriving (Eq, Ord, Show)
+  }
+  deriving (Eq, Ord, Show)
 
 makeLenses ''Computer
 
@@ -49,12 +48,12 @@ registers :: [Register]
 registers = ['a' .. 'h']
 
 boot :: Program -> Computer
-boot instructions = Computer {..}
-  where
-    _cRegisters = M.fromList $ zip registers (repeat 0)
-    _cProgram = instructions
-    _cIP = 0
-    _cMulExecuted = 0
+boot instructions = Computer{..}
+ where
+  _cRegisters = M.fromList $ zip registers (repeat 0)
+  _cProgram = instructions
+  _cIP = 0
+  _cMulExecuted = 0
 
 stopped :: Computer -> Bool
 stopped c =
@@ -76,34 +75,34 @@ cAdvance = cIP +~ 1
 eval :: Computer -> Expr -> Value
 eval comp expr =
   case expr of
-    (SValue val)    -> val
+    (SValue val) -> val
     (SRegister reg) -> comp ^. cRegister reg
 
 step :: Computer -> Computer
 step c = go (c ^. cInstruction) c
-  where
-    go (Set (SRegister x) y) = cAdvance . (cRegister x .~ eval c y)
-    go (Sub (SRegister x) y) = cAdvance . (cRegister x -~ eval c y)
-    go (Mul (SRegister x) y) =
-      cAdvance . (cRegister x *~ eval c y) . (cMulExecuted +~ 1)
-    go (Jnz x y) =
-      if eval c x /= 0
-        then cIP +~ eval c y
-        else cAdvance
+ where
+  go (Set (SRegister x) y) = cAdvance . (cRegister x .~ eval c y)
+  go (Sub (SRegister x) y) = cAdvance . (cRegister x -~ eval c y)
+  go (Mul (SRegister x) y) =
+    cAdvance . (cRegister x *~ eval c y) . (cMulExecuted +~ 1)
+  go (Jnz x y) =
+    if eval c x /= 0
+      then cIP +~ eval c y
+      else cAdvance
 
 parse :: [String] -> Program
 parse = map (parseInstr . splitOn " ")
-  where
-    parseInstr ["set", src, dst] = Set (parseExpr src) (parseExpr dst)
-    parseInstr ["sub", src, dst] = Sub (parseExpr src) (parseExpr dst)
-    parseInstr ["mul", src, dst] = Mul (parseExpr src) (parseExpr dst)
-    parseInstr ["jnz", src, dst] = Jnz (parseExpr src) (parseExpr dst)
-    parseReg [r] = r
-    parseReg e   = error $ e ++ " is not a register"
-    parseExpr src =
-      if head src `elem` registers
-        then SRegister $ parseReg src
-        else SValue $ read src
+ where
+  parseInstr ["set", src, dst] = Set (parseExpr src) (parseExpr dst)
+  parseInstr ["sub", src, dst] = Sub (parseExpr src) (parseExpr dst)
+  parseInstr ["mul", src, dst] = Mul (parseExpr src) (parseExpr dst)
+  parseInstr ["jnz", src, dst] = Jnz (parseExpr src) (parseExpr dst)
+  parseReg [r] = r
+  parseReg e = error $ e ++ " is not a register"
+  parseExpr src =
+    if head src `elem` registers
+      then SRegister $ parseReg src
+      else SValue $ read src
 
 readProgram :: IO Program
 readProgram = fmap parse readLines

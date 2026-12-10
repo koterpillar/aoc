@@ -1,14 +1,14 @@
-module Y2022.Day09
-  ( tasks
-  ) where
+module Y2022.Day09 (
+  tasks,
+) where
 
-import qualified Data.Map  as Map
-import qualified Data.Set  as Set
-import qualified Data.Text as Text
+import Data.Map qualified as Map
+import Data.Set qualified as Set
+import Data.Text qualified as Text
 
-import           AOC
-import           Grid
-import           Utils
+import AOC
+import Grid
+import Utils
 
 type Move = (Direction4, Int)
 
@@ -21,8 +21,8 @@ initRope :: Int -> RopeState
 initRope n = replicate n $ Position2 0 0
 
 foldCollect :: (b -> a -> a) -> a -> [b] -> [a]
-foldCollect _ a []     = [a]
-foldCollect f a (b:bs) = a : foldCollect f (f b a) bs
+foldCollect _ a [] = [a]
+foldCollect f a (b : bs) = a : foldCollect f (f b a) bs
 
 towards :: Int -> Int -> Int
 towards a b
@@ -36,9 +36,9 @@ dragTowards p1@(Position2 x1 y1) p2@(Position2 x2 y2)
   | otherwise = Position2 (towards x1 x2) (towards y1 y2)
 
 dragRope :: Direction4 -> RopeState -> RopeState
-dragRope d (h:t) = r
-  where
-    r = walk d h : zipWith dragTowards r t
+dragRope d (h : t) = r
+ where
+  r = walk d h : zipWith dragTowards r t
 
 mkSteps :: [Move] -> [Direction4]
 mkSteps = concatMap $ \(d, n) -> replicate n d
