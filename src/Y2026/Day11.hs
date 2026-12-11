@@ -7,7 +7,6 @@ import Data.Set qualified as Set
 import Data.Text qualified as Text
 
 import AOC
-import Ranges qualified
 import Utils
 
 data Op = Add | Sub deriving (Show)
@@ -65,40 +64,57 @@ rop :: Op -> Int -> Int -> Int
 rop Add a b = b - a
 rop Sub a b = a - b
 
-type Ranges = Ranges.Ranges
+newtype Ranges = Ranges
+  { rlist :: [(Int, Int)]
+  }
+  deriving (Eq, Ord, Show)
+
+lengthInclusive :: Ranges -> Int
+lengthInclusive = sum . map (succ . uncurry Prelude.subtract) . rlist
 
 rangeRop :: Op -> Int -> Ranges -> Ranges
-rangeRop o n = Ranges.stitch . Ranges.fromList . map (uncurry go) . Ranges.toList
- where
-  f = rop o n
-  go x1 x2 = (y1, y2)
-   where
-    [y1, y2'] = sort $ map f [x1, pred x2]
-    y2 = succ y2'
+rangeRop Add a = Ranges . map (\(x1, x2) -> (x1 - a, x2 - a)) . rlist
+rangeRop Sub a = Ranges . reverse . map (\(x1, x2) -> (a - x2, a - x1)) . rlist
 
 rangeIa :: Maybe If -> Ranges -> Ranges
-rangeIa c = Ranges.fromList . traceShowF ("ia",) . go c . Ranges.toList
+rangeIa c = Ranges . go c . rlist
  where
   go Nothing x = x
   go c@(Just (If Lt n)) (x@(x1, x2) : r)
     | x1 >= n = []
-    | x2 >= n = [(x1, n)]
+    | x2 >= n = [(x1, pred n)]
     | otherwise = x : go c r
   go (Just (If Gt n)) (x@(x1, x2) : r)
     | x1 > n = x : r
-    | x2 > succ n = (succ n, x2) : r
+    | x2 > n = (succ n, x2) : r
     | otherwise = go c r
   go _ [] = []
 
+union2 :: Ranges -> Ranges -> Ranges
+union2 (Ranges a) (Ranges b) = Ranges $ go a b
+ where
+  go :: [(Int, Int)] -> [(Int, Int)] -> [(Int, Int)]
+  go [] x = x
+  go x [] = x
+  go x1@((a1, b1) : r1) x2@((a2, b2) : r2)
+    | b1 == pred a2 = (a1, b2) : go r1 r2
+    | b2 == pred a1 = (a2, b1) : go r1 r2
+    | b1 < a2 = (a1, b1) : go r1 x2
+    | b2 < a1 = (a2, b2) : go x1 r2
+    | otherwise = go ((min a1 a2, max b1 b2):r1) x2
+
 reval :: Instr -> Ranges -> Ranges
 reval (Instr o n Nothing) r = rangeRop o n r
-reval (Instr o n c) r = Ranges.union r1 r2
+reval (Instr o n c) r = union2 r1 r2
  where
   r1 = rangeIa c $ rangeRop o n r
   r2 = rangeIa (iaNot c) r
 
+tt :: Ranges -> Ranges
+tt r = (let l = length (rlist r) in if l > 20 then traceShow l else traceShowId) r
+
 part2 :: [Instr] -> Int
-part2 = Ranges.length . foldr (\i r -> traceShowId $ reval i r) (Ranges.singleton 2026 2027)
+part2 = lengthInclusive . foldr (\i r -> tt $ reval i r) (Ranges [(2026, 2026)])
 
 scraper :: ExampleScraper
 scraper = CodeBlock 0
@@ -107,5 +123,5 @@ tasks =
   Tasks
     (AOC 2026 11)
     [ run parser part1 [ex scraper 3545, part 1]
-    , run parser part2 [ex scraper 40, part 2]
+    , run parser part2 [ex scraper 40, part 2] & taskTimeout 600
     ]
