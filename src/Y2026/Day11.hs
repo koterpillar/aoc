@@ -101,7 +101,7 @@ union2 (Ranges a) (Ranges b) = Ranges $ go a b
     | b2 == pred a1 = (a2, b1) : go r1 r2
     | b1 < a2 = (a1, b1) : go r1 x2
     | b2 < a1 = (a2, b2) : go x1 r2
-    | otherwise = go ((min a1 a2, max b1 b2):r1) x2
+    | otherwise = go ((min a1 a2, max b1 b2) : r1) x2
 
 reval :: Instr -> Ranges -> Ranges
 reval (Instr o n Nothing) r = rangeRop o n r
