@@ -7,6 +7,7 @@ import Data.Set qualified as Set
 import Data.Text qualified as Text
 
 import AOC
+import Ranges qualified
 import Utils
 
 data Op = Add | Sub deriving (Show)
@@ -37,15 +38,23 @@ ifP = Parser go
   go ["if", "acc", ">", n] = Just <$> If Gt <$> runParse integerP n
 
 part1 :: [Instr] -> Int
-part1 = foldl' eval 2026
+part1 = flip eval 2026
 
-eval :: Int -> Instr -> Int
-eval acc (Instr o n iff) = evalIf iff acc $ op o n
+eval :: [Instr] -> Int -> Int
+eval = flip $ foldl' eval1
+
+eval1 :: Int -> Instr -> Int
+eval1 acc (Instr o n iff) = evalIf iff acc $ op o n
 
 ia :: Maybe If -> Int -> Bool
 ia Nothing _ = True
 ia (Just (If Lt n)) a = a < n
 ia (Just (If Gt n)) a = a > n
+
+iaNot :: Maybe If -> Maybe If
+iaNot = fmap $ \case
+  If Lt n -> If Gt $ pred n
+  If Gt n -> If Lt $ succ n
 
 evalIf :: Maybe If -> Int -> (Int -> Int) -> Int
 evalIf c a f
@@ -56,80 +65,40 @@ rop :: Op -> Int -> Int -> Int
 rop Add a b = b - a
 rop Sub a b = a - b
 
-reval :: Instr -> Set Int -> Set Int
-reval (Instr o n Nothing) r = Set.map (rop o n) r
-reval (Instr o n c) r = Set.filter (not . ia c) r `Set.union` Set.filter (ia c) (Set.map (rop o n) r)
+type Ranges = Ranges.Ranges
 
-part2a :: [Instr] -> Int
-part2a = length . foldr (\i r -> traceShowF length $ reval i r) (Set.singleton 2026)
-
--- l is included, r is not
-data Segment = Segment {l :: Maybe Int, r :: Maybe Int, a :: Int, b :: Int} deriving (Eq, Ord)
-
-instance Show Segment where
-  show s = "[" ++ maybe "∞" show s.l ++ ".." ++ maybe "∞" show s.r ++ ") " ++ show s.b ++ " " ++ signa s.a ++ "x"
-   where
-    signa 1 = "+"
-    signa (-1) = "-"
-
-sId :: Segment
-sId = Segment Nothing Nothing 1 0
-
-interpolate :: Int -> Int -> Int -> Int -> Int -> Int
-interpolate a1 a2 b1 b2 a = (a - a1) * (b2 - b1) `div` (a2 - a1)
-
-sApplyIm :: Int -> Segment -> Int
-sApplyIm x s = x * s.a + s.b
-
-sApplyImRev :: Int -> Segment -> Int
-sApplyImRev y s = s.a * (y - s.b) -- assume |a| is 1
-
-sInL :: Int -> Segment -> Bool
-sInL x s = all ((>=) x) s.l
-
-sInR :: Int -> Segment -> Bool
-sInR x s = all ((<) x) s.r
-
-sIn :: Int -> Segment -> Bool
-sIn x s = sInL x s && sInR x s
-
-sApply :: Int -> Segment -> Maybe Int
-sApply x s = if sIn x s then Just $ sApplyIm x s else Nothing
-
-sNotEmpty :: Segment -> Bool
-sNotEmpty s = and $ (<) <$> s.l <*> s.r
-
-sSplit :: Int -> Segment -> ([Segment], [Segment])
-sSplit y s = flipY $ (v [s{r = Just $ pred x}], v [s{l = Just x}])
+rangeRop :: Op -> Int -> Ranges -> Ranges
+rangeRop o n = Ranges.stitch . Ranges.fromList . map (uncurry go) . Ranges.toList
  where
-  flipY (s1, s2) = if s.a > 0 then (s1, s2) else (s2, s1)
-  x = sApplyImRev y s
-  v = filter sNotEmpty
+  f = rop o n
+  go x1 x2 = (y1, y2)
+   where
+    [y1, y2'] = sort $ map f [x1, pred x2]
+    y2 = succ y2'
 
-seval :: [Segment] -> Instr -> [Segment]
-seval ss i = traceShowF length $ sort $ concatMap (seval1 i) ss
+rangeIa :: Maybe If -> Ranges -> Ranges
+rangeIa c = Ranges.fromList . traceShowF ("ia",) . go c . Ranges.toList
+ where
+  go Nothing x = x
+  go c@(Just (If Lt n)) (x@(x1, x2) : r)
+    | x1 >= n = []
+    | x2 >= n = [(x1, n)]
+    | otherwise = x : go c r
+  go (Just (If Gt n)) (x@(x1, x2) : r)
+    | x1 > n = x : r
+    | x2 > succ n = (succ n, x2) : r
+    | otherwise = go c r
+  go _ [] = []
 
-seval1 :: Instr -> Segment -> [Segment]
-seval1 (Instr Add v Nothing) s = [s{b = v + s.b}]
-seval1 (Instr Sub v Nothing) s = [s{b = v - s.b, a = negate s.a}]
-seval1 i@(Instr _ _ (Just (If c v))) s =
-  let (s1, s2) = sSplit v s
-      i' = uncond i
-   in case c of
-        Lt -> concatMap (seval1 i') s1 ++ s2
-        Gt -> s1 ++ concatMap (seval1 i') s2
+reval :: Instr -> Ranges -> Ranges
+reval (Instr o n Nothing) r = rangeRop o n r
+reval (Instr o n c) r = Ranges.union r1 r2
+ where
+  r1 = rangeIa c $ rangeRop o n r
+  r2 = rangeIa (iaNot c) r
 
-sInput :: [Instr] -> [Segment]
-sInput = foldl' seval [sId]
-
-part1s :: [Instr] -> Int
-part1s = fromSingleE "part1s" . mapMaybe (sApply 2026) . sInput
-
-sContainsY :: Int -> Segment -> Bool
-sContainsY y s = flip sIn s $ sApplyImRev y s
-
-part2s :: [Instr] -> Int
-part2s = countIf (sContainsY 2026) . sInput
+part2 :: [Instr] -> Int
+part2 = Ranges.length . foldr (\i r -> traceShowId $ reval i r) (Ranges.singleton 2026 2027)
 
 scraper :: ExampleScraper
 scraper = CodeBlock 0
@@ -138,7 +107,5 @@ tasks =
   Tasks
     (AOC 2026 11)
     [ run parser part1 [ex scraper 3545, part 1]
-    , run parser part2a [ex scraper 40]
-    , run parser part1s [ex scraper 3545, part 1] & taskTimeout 60
-    , run parser part2s [ex scraper 40, part 2]
+    , run parser part2 [ex scraper 40, part 2]
     ]

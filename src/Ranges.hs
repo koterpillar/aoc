@@ -3,6 +3,8 @@ module Ranges where
 import Data.List (uncons)
 import Data.List.Extra (unsnoc)
 
+import Utils.Trace
+
 -- Ranges are a list of non-overlapping half-open intervals [a, b)
 newtype Ranges = Ranges
   { toList :: [(Int, Int)]
@@ -41,6 +43,15 @@ union = _apply _add1
 
 fromList :: [(Int, Int)] -> Ranges
 fromList = foldr (union . uncurry singleton) empty
+
+stitch :: Ranges -> Ranges
+stitch = Ranges.unsafeFromList . go . Ranges.toList
+ where
+  go [] = []
+  go [r] = [r]
+  go ((x1, x2) : (x3, x4) : r)
+    | x3 == succ x2 = go $ (x1, x4) : r
+    | otherwise = (x1, x2) : go ((x3, x4) : r)
 
 _remove1 :: Int -> Int -> Ranges -> Ranges
 _remove1 a b = unsafeFromList . go . toList
