@@ -1,3 +1,4 @@
+{-# LANGUAGE AllowAmbiguousTypes #-}
 module Ranges where
 
 import Data.List (uncons)
@@ -5,55 +6,76 @@ import Data.List.Extra (unsnoc)
 
 import Utils.Trace
 
--- Ranges are a list of non-overlapping half-open intervals [a, b)
-newtype Ranges = Ranges
+-- Ranges are an ordered list of non-overlapping intervals.
+-- Type parameter means how the right boundary of each is treated: I means
+-- closed [a, b] (inclusive), E means half-open [a, b) (exclusive)
+
+data I
+data E
+newtype Ranges b = Ranges
   { toList :: [(Int, Int)]
   }
   deriving (Eq, Ord, Show)
 
-empty :: Ranges
+type RangesI = Ranges I
+type RangesE = Ranges E
+
+empty :: Ranges b
 empty = Ranges []
 
-_mk1 :: Int -> Int -> (Int, Int)
-_mk1 a b
-  | a == b = error $ "singleton: empty interval " <> show (a, b)
-  | a > b = error $ "singleton: negative interval " <> show (a, b)
-  | otherwise = (a, b)
+class Boundary boundary where
+  _touching :: Int -> Int
+  _mk1 :: Int -> Int -> (Int, Int)
+  _length1 :: Int -> Int -> Int
+  _inRange :: (Int, Int) -> Int -> Bool
 
-unsafeFromList :: [(Int, Int)] -> Ranges
-unsafeFromList = Ranges . map (uncurry _mk1)
+instance Boundary I where
+  _touching = succ
+  _mk1 a b
+    | a > b = error $ "Ranges.one I: negative interval " <> show (a, b)
+    | otherwise = (a, b)
+  _length1 a b = succ $ b - a
+  _inRange (a, b) x = a <= x && x <= b
 
-singleton :: Int -> Int -> Ranges
-singleton a b = Ranges [_mk1 a b]
+instance Boundary E where
+  _touching = id
+  _mk1 a b
+    | a > b = error $ "Ranges.one E: negative interval " <> show (a, b)
+    | a == b = error $ "Ranges.one E: empty interval " <> show (a, b)
+    | otherwise = (a, b)
+  _length1 a b = b - a
+  _inRange (a, b) x = a <= x && x < b
 
-_apply :: (Int -> Int -> Ranges -> Ranges) -> Ranges -> Ranges -> Ranges
+-- Doesn't check that the intervals are ordered and non-intersecting
+unsafeFromList :: forall b. Boundary b => [(Int, Int)] -> Ranges b
+unsafeFromList = Ranges . map (uncurry $ _mk1 @b)
+
+one :: forall b. Boundary b => Int -> Int -> Ranges b
+one a b = Ranges [_mk1 @b a b]
+
+singleton :: Int -> Ranges I
+singleton a = Ranges [(a, a)]
+
+_apply :: (Int -> Int -> Ranges b -> Ranges b) -> Ranges b -> Ranges b -> Ranges b
 _apply f y x = foldr (uncurry f) x $ toList y
 
-_add1 :: Int -> Int -> Ranges -> Ranges
-_add1 a b = unsafeFromList . go a b . toList
+union :: forall b. Boundary b => Ranges b -> Ranges b -> Ranges b
+union (Ranges a) (Ranges b) = Ranges $ go a b
  where
-  go a b [] = [(a, b)]
-  go a b ((c, d) : rs)
-    | b < c = (a, b) : (c, d) : rs
-    | d < a = (c, d) : go a b rs
-    | otherwise = go (min a c) (max b d) rs
+  go :: [(Int, Int)] -> [(Int, Int)] -> [(Int, Int)]
+  go [] x = x
+  go x [] = x
+  go x1@((a1, b1) : r1) x2@((a2, b2) : r2)
+    | a2 == _touching @b b1 = (a1, b2) : go r1 r2
+    | a1 == _touching @b b2 = (a2, b1) : go r1 r2
+    | b1 < a2 = (a1, b1) : go r1 x2
+    | b2 < a1 = (a2, b2) : go x1 r2
+    | otherwise = go ((min a1 a2, max b1 b2) : r1) x2
 
-union :: Ranges -> Ranges -> Ranges
-union = _apply _add1
+fromList :: forall b. Boundary b => [(Int, Int)] -> Ranges b
+fromList = foldr (union @b . uncurry one) empty
 
-fromList :: [(Int, Int)] -> Ranges
-fromList = foldr (union . uncurry singleton) empty
-
-stitch :: Ranges -> Ranges
-stitch = Ranges.unsafeFromList . go . Ranges.toList
- where
-  go [] = []
-  go [r] = [r]
-  go ((x1, x2) : (x3, x4) : r)
-    | x3 == succ x2 = go $ (x1, x4) : r
-    | otherwise = (x1, x2) : go ((x3, x4) : r)
-
-_remove1 :: Int -> Int -> Ranges -> Ranges
+_remove1 :: Int -> Int -> Ranges E -> Ranges E
 _remove1 a b = unsafeFromList . go . toList
  where
   go [] = []
@@ -65,22 +87,17 @@ _remove1 a b = unsafeFromList . go . toList
     | d <= b = (c, a) : go rs
     | otherwise = (c, a) : (b, d) : go rs
 
-subtract :: Ranges -> Ranges -> Ranges
+subtract :: Ranges E -> Ranges E -> Ranges E
 subtract = _apply _remove1
 
-minimum :: Ranges -> Maybe Int
+minimum :: Ranges b -> Maybe Int
 minimum = fmap (fst . fst) . uncons . toList
 
-maximum :: Ranges -> Maybe Int
+maximum :: Ranges I -> Maybe Int
 maximum = fmap (snd . snd) . unsnoc . toList
 
-length :: Ranges -> Int
-length = sum . map (uncurry Prelude.subtract) . toList
+length :: forall b. Boundary b => Ranges b -> Int
+length = sum . map (uncurry $ _length1 @b) . toList
 
-lengthInclusive :: Ranges -> Int
-lengthInclusive = sum . map (succ . uncurry Prelude.subtract) . toList
-
-member :: Int -> Ranges -> Bool
-member x (Ranges rs) = any inRange rs
- where
-  inRange (a, b) = a <= x && x < b
+member :: forall b. Boundary b => Int -> Ranges b -> Bool
+member x (Ranges rs) = any (flip (_inRange @b) x) rs
