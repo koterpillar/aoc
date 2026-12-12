@@ -6,7 +6,7 @@ module Y2026.Day12 (
 
 import Control.Monad (filterM)
 import Control.Monad.Identity
-import Data.Map.Strict qualified as Map
+import Data.Map qualified as Map
 import Data.Semigroup
 import Data.Set qualified as Set
 import Data.Text qualified as Text
@@ -31,14 +31,6 @@ mkRoom c a b = (c, (b, a))
 parser :: Parser Text Input
 parser = Map.fromList <$> tsplitP "\n\n\n" &** tsplitP "\n\n" &* ap3P mkRoom (pureP $ Text.head . Text.drop 6) charGridP charGridP
 
-roomMax :: Grid2 i -> Int
-roomMax r = b
- where
-  (Position2 0 0, Position2 b _) = boundsG r
-
-roomSize :: Grid2 i -> Int
-roomSize = succ . roomMax
-
 pathMRoom :: MRoom -> Position2 -> Position2 -> Maybe Int
 pathMRoom r p1 p2 = fmap (succ . length) $ aStarDepthGoal go (manhattanDistance p2) p1
  where
@@ -49,8 +41,8 @@ pathMRoom r p1 p2 = fmap (succ . length) $ aStarDepthGoal go (manhattanDistance 
     guard $ inRoom p' && not (Map.member p' r)
     pure p'
 
-astarM :: forall a c m. (Monad m, Ord a, Show a) => (a -> m [(a, Int)]) -> (a -> m Bool) -> a -> m [(a, Int)]
-astarM expand isGoal start = go [(start, 0)] mempty
+astarM :: forall a c m. (Monad m, Monoid c, Ord a, Ord c, Show a) => (a -> m [(a, c)]) -> (a -> m Bool) -> a -> m [(a, c)]
+astarM expand isGoal start = go [(start, mempty)] mempty
  where
   go [] closed = filterM (isGoal . fst) $ Map.toList closed
   go ((a, c) : open) closed = do
@@ -59,7 +51,7 @@ astarM expand isGoal start = go [(start, 0)] mempty
     if g
       then go open closed'
       else do
-        next <- filter (\(b, c) -> maybe True (\c' -> c' > c) $ Map.lookup b closed) . map (second (+ c)) <$> expand a
+        next <- filter (\(b, c) -> maybe True (\c' -> c' > c) $ Map.lookup b closed) . map (second (<> c)) <$> expand a
         let open' = foldr (uncurry pqInsert) open next
         go open' closed'
 
@@ -70,24 +62,34 @@ pqInsert a c (e@(_, c') : es)
   | otherwise = (a, c) : e : es
 
 iSize :: Int -> Input -> Int
-iSize z i = roomSize (fst $ targetRoom i) ^ succ z
+iSize z i = succ b ^ succ z
+ where
+  r = (fst $ fromJustE "room" $ listToMaybe $ toList i)
+  (Position2 0 0, Position2 b _) = boundsG r
 
 isOut :: Int -> Input -> Position2 -> Position2 -> Bool
 isOut z i start p = manhattanDistance start p > 1 && or [p.x < 0, p.y < 0, p.x >= s, p.y >= s]
  where
   s = iSize z i
 
-sameBorder :: Grid2 i -> Position2 -> Position2 -> Bool
-sameBorder r p1 p2 = or $ map (\f -> f p1 && f p2) [\p -> p.x == 0, \p -> p.y == 0, \p -> p.x == s, \p -> p.y == s]
+sameBorder :: Int -> Input -> Position2 -> Position2 -> Bool
+sameBorder z i op ip = or $ map (\f -> f os op && f is ip) [\s p -> p.x == 0, \s p -> p.y == 0, \s p -> p.x == pred s, \s p -> p.y == pred s]
  where
-  s = roomMax r
+  os = iSize 0 i
+  is = iSize (pred z) i
 
-type Traversals = Map Position2 [(Position2, Int)]
+type Traversals' c = Map Position2 [(Position2, c)]
 
-type Go m = Int -> Room -> m Traversals
+type Go m = Int -> Room -> m (Traversals' (Sum Int))
 
-traversals :: Input -> Int -> Room -> (Traversals)
-traversals i z0 r0 = stateMemo2 go (\rgo -> rgo z0 r0)
+exampleInput :: Int -> Input
+exampleInput w = Map.singleton 'X' $ (mk (), mk 'x')
+ where
+  mk :: a -> Grid2 a
+  mk a = Map.fromList [(Position2 x y, a) | x <- [0 .. pred w], y <- [0 .. pred w]]
+
+traversals :: Input -> Int -> Room -> (Traversals' Int)
+traversals i z0 r0 = fmap (fmap (fmap getSum)) $ stateMemo2 go (\rgo -> rgo z0 r0)
  where
   starts :: Monad m => Go m -> Int -> Room -> m [Position2]
   starts _ 0 (r, _) = pure $ filter (flip Map.notMember r) (borderG r)
@@ -95,11 +97,10 @@ traversals i z0 r0 = stateMemo2 go (\rgo -> rgo z0 r0)
     fmap join $
       for (borderG r) $ \op -> do
         let ir = mapLookupE "ir" (mapLookupE "ir index" op r) i
-        ips <- filter (sameBorder r op) . Map.keys <$> rgo (pred z) ir
-        -- traceShowM $ ("starts", z, "op", op, "ips", ips)
+        ips <- filter (sameBorder z i op) . Map.keys <$> rgo (pred z) ir
         pure $ map (unzoomP z i op) ips
 
-  expand :: Monad m => Go m -> Int -> Room -> Position2 -> Position2 -> m [(Position2, Int)]
+  expand :: Monad m => Go m -> Int -> Room -> Position2 -> Position2 -> m [(Position2, Sum Int)]
   expand _ 0 (r, _) start p = pure $ do
     d <- allDir4
     let p' = walk d p
@@ -131,12 +132,12 @@ unzoomP z i = omap2 (\o i -> o * s + i)
   s = iSize (pred z) i
 
 paths :: Int -> Input -> [((Position2, Position2), Int)]
-paths z i = [((p1, p2), d) | (p1, ps) <- Map.toList t, (p2, d) <- ps]
- where
-  t = traversals i z $ targetRoom i
+paths z i = mapLookupE "targetRoom" 'T' $ allTraversals z i
 
-targetRoom :: Input -> Room
-targetRoom = mapLookupE "targetRoom" 'T'
+allTraversals :: Int -> Input -> Map Char [((Position2, Position2), Int)]
+allTraversals z i = Map.map (toPaths . traversals i z) i
+ where
+  toPaths t = [((p1, p2), d) | (p1, ps) <- Map.toList t, (p2, d) <- ps]
 
 across :: Int -> Input -> Position2 -> Position2 -> Bool
 across z i p1 p2 = p1.x == 0 && p2.x == iSize z i
@@ -155,6 +156,9 @@ tasks =
   Tasks
     (AOC 2026 12)
     [ run parser (solve 0) [ex scraper 6]
+    , run parser (iSize 0) [ex scraper 5]
+    , run parser (iSize 1) [ex scraper 25]
     , run parser (solve 1) [ex scraper 40]
-    , run parser (solve 8) [ex scraper 19472200, part 1]
+    , run parser (iSize 9) [ex scraper 9765625]
+    , run parser (solve 9) [ex scraper 19472200, part 1] & taskTimeout 20
     ]
