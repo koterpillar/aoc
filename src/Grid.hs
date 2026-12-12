@@ -91,6 +91,11 @@ wrapBounds = uncurry $ omap3 wrapRange
 pointBounds :: (Foldable f, Functor f) => f Position2 -> (Position2, Position2)
 pointBounds ps = (omapF minimum ps, omapF maximum ps)
 
+borderG :: Grid2 i -> [Position2]
+borderG g = [Position2 x y | x <- [x1, x2], y <- [y1 .. y2]] ++ [Position2 x y | x <- [succ x1 .. pred x2], y <- [y1, y2]]
+ where
+  (Position2 x1 y1, Position2 x2 y2) = boundsG g
+
 shrinkWithG :: Int -> (a -> a -> a) -> Grid2 a -> Grid2 a
 shrinkWithG scale fn = Map.mapKeysWith fn $ pointDiv scale
 
