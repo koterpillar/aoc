@@ -21,34 +21,13 @@ module Harness (
 ) where
 
 import Control.Exception (evaluate)
-import Data.Set qualified as Set
-import Data.String (IsString (..))
 import Data.Text qualified as Text
-import Data.Text.Encoding qualified as Text
-import Data.Text.IO qualified as Text
-import Data.Text.Lazy qualified as LazyText
-import Data.Text.Lazy.Builder qualified as LazyText
 import Data.Time (
   NominalDiffTime,
-  UTCTime (..),
   diffUTCTime,
   getCurrentTime,
-  nominalDiffTimeToSeconds,
-  toGregorian,
  )
 import Data.Void (Void)
-import GHC.Clock (getMonotonicTime, getMonotonicTimeNSec)
-import GHC.Clock qualified as Time
-import GHC.IO.Exception (IOException)
-import HTMLEntities.Decoder (htmlEncodedText)
-import Network.HTTP.Client.Conduit (Request (..))
-import Network.HTTP.Simple
-import System.Directory (
-  createDirectoryIfMissing,
-  doesFileExist,
- )
-import System.FilePath (takeDirectory)
-import System.IO (isEOF)
 import System.Timeout qualified as Time
 
 import Harness.Base
@@ -60,14 +39,6 @@ import Utils
 -- | https://www.reddit.com/r/adventofcode/comments/z9dhtd/please_include_your_contact_info_in_the_useragent/
 userAgent :: Text
 userAgent = "github.com/koterpillar/aoc by a@koterpillar.com"
-
-readIfExists :: Text -> IO (Maybe Text)
-readIfExists fileName = do
-  let fileName' = Text.unpack fileName
-  exists <- doesFileExist fileName'
-  if exists
-    then Just <$> Text.readFile fileName'
-    else pure Nothing
 
 class Eq a => AnswerLike a where
   answerToText :: a -> Text
