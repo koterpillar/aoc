@@ -4,7 +4,7 @@ module Y2024.Day19 (
 
 import Data.Text qualified as Text
 
-import AOC
+import Harness
 import Memo
 import Utils
 

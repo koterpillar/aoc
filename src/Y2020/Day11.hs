@@ -2,8 +2,8 @@ module Y2020.Day11 (
   tasks,
 ) where
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 data Seat

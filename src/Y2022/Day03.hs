@@ -5,7 +5,7 @@ module Y2022.Day03 (
 import Data.Set qualified as Set
 import Data.Text qualified as Text
 
-import AOC
+import Harness
 import Utils
 
 type Item = Char

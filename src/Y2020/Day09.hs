@@ -2,7 +2,7 @@ module Y2020.Day09 (
   tasks,
 ) where
 
-import AOC
+import Harness
 import Utils
 
 isValid :: [Int] -> Int -> Bool

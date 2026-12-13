@@ -4,9 +4,9 @@ module Y2021.Day20 (
 
 import Data.Text qualified as Text
 
-import AOC
 import Bit
 import Grid
+import Harness
 import Utils
 
 data Grid = Grid

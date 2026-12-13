@@ -4,7 +4,7 @@ module Y2021.Day14 (
 
 import Data.Text qualified as Text
 
-import AOC
+import Harness
 import Utils
 
 type Element = Char

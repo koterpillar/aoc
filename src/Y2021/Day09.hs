@@ -2,8 +2,8 @@ module Y2021.Day09 (
   tasks,
 ) where
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 type Floor = Map Position2 Int

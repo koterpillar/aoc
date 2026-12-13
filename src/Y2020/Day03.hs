@@ -2,8 +2,8 @@ module Y2020.Day03 (
   tasks,
 ) where
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 type Grid = Grid2 ()

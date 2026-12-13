@@ -7,9 +7,9 @@ import Data.Map qualified as Map
 import Data.Set qualified as Set
 import Data.Text qualified as Text
 
-import AOC
 import Bit
 import Graph
+import Harness
 import Memo
 import Utils
 

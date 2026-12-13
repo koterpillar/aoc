@@ -2,7 +2,7 @@ module Y2022.Day01 (
   tasks,
 ) where
 
-import AOC
+import Harness
 import Utils
 
 parser :: Parser Text [[Int]]

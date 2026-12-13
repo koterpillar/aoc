@@ -2,7 +2,7 @@ module Y2022.Day04 (
   tasks,
 ) where
 
-import AOC
+import Harness
 import Utils
 
 type Range = (Int, Int)

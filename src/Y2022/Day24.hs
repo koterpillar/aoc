@@ -6,8 +6,8 @@ module Y2022.Day24 (
 
 import Data.Map qualified as Map
 
-import AOC
 import Grid
+import Harness
 import Path
 import Utils
 

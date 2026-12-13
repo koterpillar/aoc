@@ -2,7 +2,7 @@ module Y2021.Day01 (
   tasks,
 ) where
 
-import AOC
+import Harness
 import Utils
 
 part1 = countTrue . zipWithTail (<)

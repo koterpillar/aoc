@@ -6,9 +6,9 @@ import Data.Map.Strict qualified as Map
 import Data.Text qualified as Text
 import Numeric
 
-import AOC
 import Graph
 import Grid
+import Harness
 import Utils
 import Y2017.Knot
 

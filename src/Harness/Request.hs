@@ -1,27 +1,6 @@
-{-# LANGUAGE GADTs #-}
+module Harness.Request (ExampleScraper (..), Answer (..), getExample, getInput, getAnswer, submitAnswer) where
 
-module AOC (
-  getExample,
-  getInput,
-  Puzzle (..),
-  ExampleScraper (..),
-  Tasks (..),
-  Task,
-  Step,
-  AnswerLike,
-  run,
-  run_,
-  ex,
-  ex_,
-  given,
-  real,
-  part_,
-  part,
-  taskTimeout,
-  processTasks,
-  module Miniparse,
-) where
-
+import Control.Exception (evaluate)
 import Data.Set qualified as Set
 import Data.String (IsString (..))
 import Data.Text qualified as Text
@@ -30,11 +9,13 @@ import Data.Text.IO qualified as Text
 import Data.Text.Lazy qualified as LazyText
 import Data.Text.Lazy.Builder qualified as LazyText
 import Data.Time (
+  NominalDiffTime,
   UTCTime (..),
   getCurrentTime,
   toGregorian,
  )
 import Data.Void (Void)
+import GHC.Clock (getMonotonicTimeNSec)
 import GHC.IO.Exception (IOException)
 import HTMLEntities.Decoder (htmlEncodedText)
 import Network.HTTP.Client.Conduit (Request (..))
@@ -46,22 +27,15 @@ import System.Directory (
 import System.FilePath (takeDirectory)
 import System.IO (isEOF)
 import System.Timeout qualified as Time
+import Text.Printf (printf)
 
 import Miniparse
 import Utils
+import Harness.Base
 
 -- | https://www.reddit.com/r/adventofcode/comments/z9dhtd/please_include_your_contact_info_in_the_useragent/
 userAgent :: Text
 userAgent = "github.com/koterpillar/aoc by a@koterpillar.com"
-
-data Puzzle = AOC
-  { aocYear :: Integer
-  , aocDay :: Int
-  }
-  deriving (Eq, Ord)
-
-instance Show Puzzle where
-  show (AOC year day) = "AOC year " <> show year <> ", day " <> show day
 
 baseURL :: Puzzle -> Text
 baseURL (AOC year day) =
@@ -218,7 +192,10 @@ selectExample (Inline text) = const text
 newtype Answer = Answer
   { answerPart :: Int
   }
-  deriving (Eq, Ord, Show)
+  deriving (Eq, Ord)
+
+instance Show Answer where
+  show (Answer part) = "Answer part " <> show part
 
 instance CacheFileName Answer where
   cacheFileName (Answer part) = "answer-" <> tshow part
@@ -302,124 +279,3 @@ instance CacheFileName Input where
 
 getInput :: Puzzle -> IO Text
 getInput puzzle = withCacheFile puzzle Input $ aocRequest puzzle "/input"
-
-class
-  Eq a =>
-  AnswerLike a
-  where
-  answerToText :: a -> Text
-
-instance AnswerLike Text where
-  answerToText = id
-
-instance AnswerLike String where
-  answerToText = Text.pack
-
-instance AnswerLike Int where
-  answerToText = Text.pack . show
-
-instance AnswerLike Integer where
-  answerToText = Text.pack . show
-
-instance AnswerLike () where
-  answerToText () = mempty
-
-data Tasks
-  = Tasks Puzzle [Task]
-
-data Task = Task
-  { timeout :: Int
-  , action :: Puzzle -> IO ()
-  }
-
-processTasks :: Tasks -> IO ()
-processTasks (Tasks puzzle tasks) = do
-  Text.putStrLn $ tshow puzzle
-  for_ tasks $ \task -> do
-    result <- Time.timeout (task.timeout * 1000000) (task.action puzzle)
-    when (isNothing result)
-      $ terror
-      $ "Task: timeout after " <> tshow task.timeout <> " seconds"
-
-data StepInput raw input where
-  Example :: ExampleScraper -> StepInput Text input
-  Actual :: StepInput Text input
-  Given :: input -> StepInput raw input
-
-data StepAction answer where
-  Check :: (Eq answer, Show answer) => answer -> StepAction answer
-  Display :: AnswerLike answer => StepAction answer
-  Submit :: AnswerLike answer => Int -> StepAction answer
-
-data Step raw input answer
-  = Step (StepInput raw input) (StepAction answer)
-
-run ::
-  Parser Text input -> (input -> answer) -> [Step Text input answer] -> Task
-run = runSteps
-
-run_ :: (input -> answer) -> [Step Void input answer] -> Task
-run_ = runSteps $ Parser $ \case {}
-
-runSteps ::
-  forall raw input answer.
-  Parser raw input -> (input -> answer) -> [Step raw input answer] -> Task
-runSteps parser solve steps =
-  Task 5 $ \puzzle ->
-    for_ steps $ \(Step source action) -> execute puzzle source action
- where
-  loadInput :: Puzzle -> StepInput raw input -> IO input
-  loadInput _ (Given x) = pure x
-  loadInput puzzle (Example scraper) =
-    justParse parser <$> getExample puzzle scraper
-  loadInput puzzle Actual = justParse parser <$> getInput puzzle
-  execute :: Puzzle -> StepInput raw input -> StepAction answer -> IO ()
-  execute puzzle source action = do
-    result <- solve <$> loadInput puzzle source
-    case action of
-      Check expected -> assertEqual (inputName source) expected result
-      Display -> Text.putStrLn $ answerToText result
-      Submit n -> do
-        let text = answerToText result
-        Text.putStrLn text
-        let answer = Answer n
-        getAnswer puzzle answer >>= \case
-          Just expected ->
-            assertEqual ("Answer part " <> tshow n) expected text
-          Nothing -> submitAnswer puzzle answer text
-  inputName :: StepInput raw input -> Text
-  inputName (Example scraper) = tshow scraper
-  inputName Actual = "Actual input"
-  inputName (Given _) = "Given input"
-
-ex ::
-  (Eq answer, Show answer) =>
-  ExampleScraper ->
-  answer ->
-  Step Text input answer
-ex scraper expected = Step (Example scraper) (Check expected)
-
-ex_ :: AnswerLike answer => ExampleScraper -> Step Text input answer
-ex_ scraper = Step (Example scraper) Display
-
-given :: (Eq answer, Show answer) => input -> answer -> Step raw input answer
-given input expected = Step (Given input) (Check expected)
-
-real :: (Eq answer, Show answer) => answer -> Step Text input answer
-real expected = Step Actual (Check expected)
-
-part_ :: AnswerLike answer => Step Text input answer
-part_ = Step Actual Display
-
-part :: AnswerLike answer => Int -> Step Text input answer
-part n = Step Actual (Submit n)
-
-taskTimeout :: Int -> Task -> Task
-taskTimeout seconds task = task{timeout = seconds}
-
-assertEqual :: (Eq a, Show a) => Text -> a -> a -> IO ()
-assertEqual message expected actual
-  | expected == actual = Text.putStrLn $ message <> " OK"
-  | otherwise =
-      terror $
-        message <> " is " <> tshow actual <> ", but expected " <> tshow expected

@@ -7,8 +7,8 @@ import Data.Monoid
 import Data.Set qualified as Set
 import Data.Text qualified as Text
 
-import AOC
 import Grid
+import Harness
 import Memo
 import Path
 import Utils

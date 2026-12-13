@@ -2,7 +2,7 @@ module Y2020.Day08 (
   tasks,
 ) where
 
-import AOC
+import Harness
 import Utils
 
 data Instruction

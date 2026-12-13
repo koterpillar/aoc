@@ -8,8 +8,8 @@ import Data.Set qualified as Set
 import Data.Text qualified as Text
 import Linear (Trace (diagonal))
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 parser :: Parser Text (Grid2 Char)

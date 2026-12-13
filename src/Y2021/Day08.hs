@@ -4,7 +4,7 @@ module Y2021.Day08 (
 
 import Data.Foldable
 
-import AOC
+import Harness
 import Utils
 
 data Wire

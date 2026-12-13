@@ -5,8 +5,8 @@ module Y2021.Day13 (
 import Data.Map qualified as Map
 import Data.Text qualified as Text
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 data Fold

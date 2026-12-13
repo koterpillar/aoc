@@ -8,7 +8,7 @@ import Data.STRef
 import Data.Vector.Unboxed.Mutable (MVector)
 import Data.Vector.Unboxed.Mutable qualified as MVector
 
-import AOC
+import Harness
 import Utils
 
 data State s = State

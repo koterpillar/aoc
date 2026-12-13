@@ -2,7 +2,7 @@ module Y2020.Day01 (
   tasks,
 ) where
 
-import AOC
+import Harness
 import Path
 import Utils
 

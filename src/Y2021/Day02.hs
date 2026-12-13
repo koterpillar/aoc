@@ -2,8 +2,8 @@ module Y2021.Day02 (
   tasks,
 ) where
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 type Movement = (Direction4, Int)

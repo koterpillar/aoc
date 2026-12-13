@@ -4,8 +4,8 @@ module Y2021.Day25 (
 
 import Data.Map qualified as Map
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 type Grid = (Grid2 Direction4, Position2)

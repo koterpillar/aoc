@@ -7,8 +7,8 @@ import Control.Parallel.Strategies (parMap, rpar)
 import Data.Map qualified as Map
 import Data.Set qualified as Set
 
-import AOC
 import Grid (middleDot)
+import Harness
 import Memo
 import Utils
 

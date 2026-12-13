@@ -6,8 +6,8 @@ import Control.Monad.State
 import Data.Map.Strict qualified as Map
 import Data.Text qualified as Text
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 mapmap :: (a -> b) -> [[a]] -> [[b]]

@@ -2,7 +2,7 @@ module Y2021.Day10 (
   tasks,
 ) where
 
-import AOC
+import Harness
 import Utils
 
 data SyntaxError

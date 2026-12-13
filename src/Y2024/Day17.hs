@@ -8,7 +8,7 @@ import Data.Set qualified as Set
 import Data.Text qualified as Text
 import GHC.Base (VecElem (Int16ElemRep))
 
-import AOC
+import Harness
 import Path
 import Utils
 

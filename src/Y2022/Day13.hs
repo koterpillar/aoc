@@ -4,7 +4,7 @@ module Y2022.Day13 (
 
 import Data.Aeson
 
-import AOC
+import Harness
 import Utils
 
 data Packet

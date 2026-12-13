@@ -2,7 +2,7 @@ module Y2021.Day07 (
   tasks,
 ) where
 
-import AOC
+import Harness
 import Utils
 
 type Crabs = [Int]

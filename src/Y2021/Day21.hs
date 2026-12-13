@@ -4,7 +4,7 @@ module Y2021.Day21 (
 
 import Data.Map qualified as Map
 
-import AOC
+import Harness
 import Quantum (Collapse (..), Quantum)
 import Quantum qualified
 import Utils

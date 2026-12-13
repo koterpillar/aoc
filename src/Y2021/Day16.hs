@@ -4,8 +4,8 @@ module Y2021.Day16 (
 
 import Control.Monad.State
 
-import AOC
 import Bit
+import Harness
 import Utils
 
 data Packet

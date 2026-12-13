@@ -6,8 +6,8 @@ module Y2021.Day22 (
 
 import Control.Monad (foldM)
 
-import AOC
 import Bit
+import Harness
 import Utils
 
 data Range = Range

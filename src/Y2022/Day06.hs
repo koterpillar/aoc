@@ -4,7 +4,7 @@ module Y2022.Day06 (
 
 import Data.Set qualified as Set
 
-import AOC
+import Harness
 import Utils
 
 part1 :: Ord a => [a] -> Int

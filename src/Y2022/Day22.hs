@@ -10,8 +10,8 @@ import Data.Map qualified as Map
 import Data.Set qualified as Set
 import Data.Text qualified as Text
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 data GI0

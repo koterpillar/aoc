@@ -4,8 +4,8 @@ module Y2021.Day04 (
 
 import Data.Text qualified as Text
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 bSize :: Int

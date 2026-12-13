@@ -6,8 +6,8 @@ import Control.Monad (zipWithM)
 import Data.Bits
 import Data.Char
 
-import AOC
 import Bit
+import Harness
 import Utils
 
 data BitMask

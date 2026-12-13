@@ -2,8 +2,8 @@ module Y2020.Day18 (
   tasks,
 ) where
 
-import AOC
 import Evaluator
+import Harness
 import Utils
 
 data Op

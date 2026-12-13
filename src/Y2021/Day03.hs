@@ -2,8 +2,8 @@ module Y2021.Day03 (
   tasks,
 ) where
 
-import AOC
 import Bit
+import Harness
 import Utils
 
 leastCommon :: [Bit] -> Maybe Bit

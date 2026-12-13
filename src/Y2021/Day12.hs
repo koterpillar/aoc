@@ -5,7 +5,7 @@ module Y2021.Day12 (
 import Data.Map qualified as Map
 import Data.Text qualified as Text
 
-import AOC
+import Harness
 import Path
 import Utils
 

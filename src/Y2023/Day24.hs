@@ -8,7 +8,7 @@ import Data.Set qualified as Set
 import Data.Text qualified as Text
 import Data.Tuple.Extra
 
-import AOC
+import Harness
 import Utils
 
 data V3 a

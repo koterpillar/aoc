@@ -2,8 +2,8 @@ import Data.Map qualified as Map
 import Data.Text qualified as Text
 import System.Environment (getArgs)
 
-import AOC
 import AllTasks
+import Harness
 import Utils
 
 data Selector

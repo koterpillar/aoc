@@ -9,7 +9,7 @@ import Control.Monad
 import Control.Monad.State.Strict
 import Data.Map qualified as Map
 
-import AOC
+import Harness
 import Utils
 
 type Cube = [Int]

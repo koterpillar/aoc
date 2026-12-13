@@ -4,8 +4,8 @@ module Y2020.Day12 (
 
 import Data.Char
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 data Instruction

@@ -9,7 +9,7 @@ import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
 import Data.Text qualified as Text
 
-import AOC
+import Harness
 import Quantum (Collapse (..), Quantum)
 import Quantum qualified
 import Utils hiding (Map)

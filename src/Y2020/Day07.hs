@@ -4,8 +4,8 @@ module Y2020.Day07 (
 
 import Data.Text qualified as Text
 
-import AOC
 import Graph
+import Harness
 import Memo
 import Utils
 

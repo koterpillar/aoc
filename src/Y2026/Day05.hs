@@ -7,7 +7,8 @@ import Data.Set qualified as Set
 import Data.Text qualified as Text
 import Numeric
 
-import AOC
+import Harness
+
 import Utils
 
 data Button

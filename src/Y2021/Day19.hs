@@ -10,7 +10,7 @@ import Linear.Matrix
 import Linear.V4 (V4 (..))
 import Linear.Vector hiding (basis)
 
-import AOC
+import Harness
 import Utils
 
 manhattanLength :: Position3 -> Int

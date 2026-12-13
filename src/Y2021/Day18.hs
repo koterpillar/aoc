@@ -4,7 +4,7 @@ module Y2021.Day18 (
 
 import Data.Aeson
 
-import AOC
+import Harness
 import Utils
 
 data Snail a

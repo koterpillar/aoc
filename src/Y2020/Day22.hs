@@ -4,7 +4,7 @@ module Y2020.Day22 (
 
 import Control.Monad.State
 
-import AOC
+import Harness
 import Utils
 
 type Card = Int

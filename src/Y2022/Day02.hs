@@ -2,7 +2,7 @@ module Y2022.Day02 (
   tasks,
 ) where
 
-import AOC
+import Harness
 import Utils
 
 data RPS

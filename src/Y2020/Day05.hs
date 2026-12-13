@@ -5,7 +5,7 @@ module Y2020.Day05 (
 import Data.Text qualified as Text
 import Numeric
 
-import AOC
+import Harness
 import Utils
 
 parseCodes :: Parser Text [Int]

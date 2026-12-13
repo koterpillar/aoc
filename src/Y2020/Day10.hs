@@ -4,7 +4,7 @@ module Y2020.Day10 (
 
 import Data.Map.Strict qualified as Map
 
-import AOC
+import Harness
 import Memo
 import Utils
 

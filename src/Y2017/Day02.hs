@@ -2,7 +2,7 @@ module Y2017.Day02 (
   tasks,
 ) where
 
-import AOC
+import Harness
 import Utils
 
 lineChecksum :: [Int] -> Int

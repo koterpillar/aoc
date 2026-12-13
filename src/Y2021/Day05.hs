@@ -2,8 +2,8 @@ module Y2021.Day05 (
   tasks,
 ) where
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 type VentLine = (Position2, Position2)

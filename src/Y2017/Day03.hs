@@ -2,8 +2,8 @@ module Y2017.Day03 (
   tasks,
 ) where
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 start = Position2 0 0

@@ -5,8 +5,8 @@ module Y2021.Day11 (
 import Control.Monad.State
 import Data.Map qualified as Map
 
-import AOC
 import Grid
+import Harness
 import Utils
 
 type Grid = Grid2 (Int, Bool)

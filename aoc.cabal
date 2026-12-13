@@ -25,13 +25,15 @@ source-repository head
 library
   exposed-modules:
       AllTasks
-      AOC
       Bit
       Cycle
       Evaluator
       Graph
       Grid
       Grid.Pixel
+      Harness
+      Harness.Base
+      Harness.Request
       Memo
       Miniparse
       Miniparse.Base

@@ -2,7 +2,7 @@ module Y2021.Day06 (
   tasks,
 ) where
 
-import AOC
+import Harness
 import Utils
 
 type Pond = Map Int Int

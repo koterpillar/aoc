@@ -8,8 +8,8 @@ import Data.Set qualified as Set
 import Data.Text qualified as Text
 import System.Random
 
-import AOC
 import Graph
+import Harness
 import Path
 import Utils
 

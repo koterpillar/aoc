@@ -4,7 +4,7 @@ module Y2020.Day04 (
 
 import Data.Text qualified as Text
 
-import AOC
+import Harness
 import Utils
 
 type Passport = Map Text Text

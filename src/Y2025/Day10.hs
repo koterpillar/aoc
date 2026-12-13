@@ -6,7 +6,7 @@ import Data.Map qualified as Map
 import Data.Set qualified as Set
 import Data.Text qualified as Text
 
-import AOC
+import Harness
 import Path
 import Utils
 import Z3A

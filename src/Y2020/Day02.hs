@@ -4,7 +4,7 @@ module Y2020.Day02 (
 
 import Data.Text qualified as Text
 
-import AOC
+import Harness
 import Miniparse
 import Utils
 

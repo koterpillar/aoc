@@ -4,8 +4,8 @@ module Y2021.Day15 (
 
 import Data.Text qualified as Text
 
-import AOC
 import Grid
+import Harness
 import Path
 import Utils
 

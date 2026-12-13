@@ -4,7 +4,7 @@ module Y2017.Day01 (
 
 import Data.Char
 
-import AOC
+import Harness
 import Utils
 
 go' :: Eq a => [a] -> [a]
