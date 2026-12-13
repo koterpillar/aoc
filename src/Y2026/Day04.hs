@@ -7,7 +7,6 @@ import Data.Set qualified as Set
 import Data.Text qualified as Text
 
 import Harness
-
 import Utils
 
 type Barcode = [Maybe Char]

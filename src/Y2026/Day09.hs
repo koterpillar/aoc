@@ -6,9 +6,8 @@ import Data.Map qualified as Map
 import Data.Set qualified as Set
 import Data.Text qualified as Text
 
-import Harness
-
 import Grid
+import Harness
 import Path
 import Utils
 

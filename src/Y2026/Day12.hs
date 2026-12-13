@@ -11,9 +11,8 @@ import Data.Semigroup
 import Data.Set qualified as Set
 import Data.Text qualified as Text
 
-import Harness
-
 import Grid
+import Harness
 import Memo
 import Path
 import Utils

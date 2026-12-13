@@ -1,5 +1,4 @@
-
-module Harness.Base (Puzzle(..)) where
+module Harness.Base (Puzzle (..)) where
 
 data Puzzle = AOC
   { aocYear :: Integer
