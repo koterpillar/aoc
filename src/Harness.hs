@@ -36,10 +36,6 @@ import Harness.Request
 import Miniparse
 import Utils
 
--- | https://www.reddit.com/r/adventofcode/comments/z9dhtd/please_include_your_contact_info_in_the_useragent/
-userAgent :: Text
-userAgent = "github.com/koterpillar/aoc by a@koterpillar.com"
-
 class Eq a => AnswerLike a where
   answerToText :: a -> Text
 

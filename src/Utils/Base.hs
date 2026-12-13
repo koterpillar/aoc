@@ -1,24 +1,8 @@
 module Utils.Base where
 
-import Control.Applicative (liftA2, (<|>))
-import Data.Bifunctor (bimap, first, second)
-import Data.Char (chr, isDigit, isLower, isUpper, ord)
-import Data.Containers.ListUtils (nubInt, nubOrd)
-import Data.Either
-import Data.Either.Extra
-import Data.Foldable (for_, toList, traverse_)
-import Data.Function (on, (&))
-import Data.Functor (($>))
 import Data.List
-import Data.Map (Map)
-import Data.Map qualified as Map
 import Data.Maybe
 import Data.Monoid (Sum (..))
-import Data.Set (Set)
-import Data.Set qualified as Set
-import Data.Traversable (for)
-import Data.Tuple
-import Lens.Micro.Platform
 
 import Utils.Trace
 

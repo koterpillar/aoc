@@ -54,7 +54,7 @@ module Utils (
   whileM,
 ) where
 
-import Control.Applicative (liftA2, (<|>))
+import Control.Applicative ((<|>))
 import Control.Arrow ((&&&), (***))
 import Control.Monad
 import Control.Monad.Extra

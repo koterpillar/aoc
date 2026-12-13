@@ -7,11 +7,6 @@ import Data.Text.Encoding qualified as Text
 import Data.Text.IO qualified as Text
 import Data.Text.Lazy qualified as LazyText
 import Data.Text.Lazy.Builder qualified as LazyText
-import Data.Time (
-  UTCTime (..),
-  getCurrentTime,
-  toGregorian,
- )
 import HTMLEntities.Decoder (htmlEncodedText)
 import Network.HTTP.Client.Conduit (Request (..))
 import Network.HTTP.Simple
@@ -255,11 +250,6 @@ submitAnswer puzzle (Answer part) result =
           else do
             logMessage UnexpectedSubmissionResponse
             terror $ submissionResult page
-
-currentYear :: IO Integer
-currentYear = do
-  (y, _, _) <- toGregorian . utctDay <$> getCurrentTime
-  pure y
 
 data Input
   = Input

@@ -1,11 +1,9 @@
 module Miniparse.Base where
 
-import Control.Applicative
 import Data.Aeson qualified as Aeson
 import Data.Map qualified as Map
 import Data.Text qualified as Text
 import Data.Text.Encoding qualified as Text
-import Data.Text.Read qualified
 
 import Bit
 import Grid

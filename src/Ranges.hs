@@ -3,8 +3,6 @@ module Ranges where
 import Data.List (uncons)
 import Data.List.Extra (unsnoc)
 
-import Utils.Trace
-
 -- Ranges are a list of non-overlapping half-open intervals [a, b)
 newtype Ranges = Ranges
   { toList :: [(Int, Int)]

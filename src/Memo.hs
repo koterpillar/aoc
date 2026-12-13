@@ -13,7 +13,6 @@ module Memo (
 ) where
 
 import Control.Monad.State
-import Data.HashMap.Strict (HashMap)
 import Data.HashMap.Strict qualified as HashMap
 import Data.Hashable (Hashable (..))
 import Data.IORef
