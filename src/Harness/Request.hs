@@ -29,9 +29,10 @@ import System.IO (isEOF)
 import System.Timeout qualified as Time
 import Text.Printf (printf)
 
+import Harness.Base
+import Harness.Log
 import Miniparse
 import Utils
-import Harness.Base
 
 -- | https://www.reddit.com/r/adventofcode/comments/z9dhtd/please_include_your_contact_info_in_the_useragent/
 userAgent :: Text
@@ -252,17 +253,16 @@ submitAnswer puzzle (Answer part) result =
     page <- aocRequest' request
     if Text.isInfixOf "That's the right answer" page
       then do
-        Text.putStrLn "Submitted OK"
+        logMessage SubmissionSucceeded
         pure True
       else
         if Text.isInfixOf "That's not the right answer" page
           then do
-            Text.putStrLn "Submitted KO"
-            Text.putStrLn $ submissionResult page
+            logMessage $ SubmissionRejected (submissionResult page)
             -- FIXME: Error after this
             pure False
           else do
-            Text.putStrLn "Unexpected response:"
+            logMessage UnexpectedSubmissionResponse
             terror $ submissionResult page
 
 currentYear :: IO Integer

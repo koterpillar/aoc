@@ -31,11 +31,14 @@ import Data.Text.Lazy.Builder qualified as LazyText
 import Data.Time (
   NominalDiffTime,
   UTCTime (..),
+  diffUTCTime,
   getCurrentTime,
-  toGregorian, diffUTCTime, nominalDiffTimeToSeconds,
+  nominalDiffTimeToSeconds,
+  toGregorian,
  )
 import Data.Void (Void)
-import GHC.Clock (getMonotonicTimeNSec, getMonotonicTime)
+import GHC.Clock (getMonotonicTime, getMonotonicTimeNSec)
+import GHC.Clock qualified as Time
 import GHC.IO.Exception (IOException)
 import HTMLEntities.Decoder (htmlEncodedText)
 import Network.HTTP.Client.Conduit (Request (..))
@@ -47,13 +50,12 @@ import System.Directory (
 import System.FilePath (takeDirectory)
 import System.IO (isEOF)
 import System.Timeout qualified as Time
-import Text.Printf (printf)
 
 import Harness.Base
+import Harness.Log
 import Harness.Request
 import Miniparse
 import Utils
-import qualified GHC.Clock as Time
 
 -- | https://www.reddit.com/r/adventofcode/comments/z9dhtd/please_include_your_contact_info_in_the_useragent/
 userAgent :: Text
@@ -123,19 +125,16 @@ data StepAction answer where
 
 processTasks :: Tasks -> IO ()
 processTasks (Tasks puzzle tasks) = do
-  Text.putStrLn $ tshow puzzle
-  for_ (zip [1 ..] tasks) $ \(i, Task timeout parser solve steps) -> do
-    Text.putStrLn $ "Task " <> tshow i
+  logMessage $ PuzzleStarted puzzle
+  for_ (zip [1 ..] tasks) $ \(i, Task timeout parser solve steps) ->
     for_ (zip [1 ..] steps) $ \(j, step) -> do
-      Text.putStrLn $ "Task " <> tshow i <> " step " <> tshow j
+      logMessage $ StepStarted i j
       result <- timed timeout $ processStep puzzle parser solve step
       case result of
         Timeout elapsed -> do
-          Text.putStrLn $ "Timed out " <> showTime elapsed
+          logMessage $ StepTimedOut elapsed
           error "Timeout"
-        TakenTime elapsed answer -> do
-          Text.putStrLn answer
-          Text.putStrLn $ "OK " <> showTime elapsed
+        TakenTime elapsed answer -> logMessage $ StepSucceeded elapsed answer
 
 processStep :: Puzzle -> Parser raw input -> (input -> answer) -> Step raw input answer -> IO Text
 processStep puzzle parser solve (Step source action) = do
@@ -154,7 +153,7 @@ processAction _ source (Check expected) actual = pure $ checkedResult (inputName
 processAction _ _ Display actual = pure $ answerToText actual
 processAction puzzle _ (Submit part) actual = do
   let text = answerToText actual
-  Text.putStrLn text
+  logMessage $ AnswerDisplayed text
   let ai = Answer part
   getAnswer puzzle ai >>= \case
     Just expected -> pure $ checkedResult (tshow ai) expected text
@@ -200,9 +199,3 @@ timed timeout action = do
   pure $ case result of
     Just r -> TakenTime elapsed r
     Nothing -> Timeout elapsed
-
-showTime :: NominalDiffTime -> Text
-showTime elapsed
-  | elapsed >= 60 = let (minutes, seconds) = (floor elapsed :: Integer) `divMod` 60 in Text.pack $ printf "%d:%02d" minutes seconds
-  | elapsed >= 1 = let seconds = floor elapsed :: Integer in tshow seconds <> "s"
-  | otherwise = let ms = floor (elapsed * 1000) :: Integer in tshow ms <> "ms"

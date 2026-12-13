@@ -33,6 +33,7 @@ library
       Grid.Pixel
       Harness
       Harness.Base
+      Harness.Log
       Harness.Request
       Memo
       Miniparse
@@ -215,6 +216,7 @@ library
   build-depends:
       MissingH
     , aeson
+    , ansi-terminal
     , astar
     , base >=4.7 && <5
     , base64-bytestring
@@ -261,6 +263,7 @@ executable main
   build-depends:
       MissingH
     , aeson
+    , ansi-terminal
     , aoc
     , astar
     , base >=4.7 && <5
