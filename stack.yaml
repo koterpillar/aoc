@@ -1,4 +1,4 @@
-resolver: lts-24.73
+resolver: lts-25.3
 packages:
 - .
 extra-deps:
